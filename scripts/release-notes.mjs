@@ -8,6 +8,19 @@ const rows = Object.values(APPS).map((a) =>
 
 console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/AstroOffice/v${v}/docs/images/banner.png)
 
+**La primera versión de AstroOffice**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.
+
+## ✨ Qué incluye
+
+- 📝 **AstroWriter**: procesador de textos con plantillas, tablas, imágenes, índice automático y exportación a Word (.docx), PDF, HTML y Markdown.
+- 📊 **AstroSheets**: hojas de cálculo con 87 funciones en español e inglés, gráficos, formato condicional y compatibilidad con Excel (.xlsx).
+- 🎞️ **AstroSlides**: presentaciones con 8 temas, transiciones, modo presentador y exportación a PowerPoint (.pptx) y PDF.
+- 🗒️ **AstroNotes**: notas en Markdown con cuadernos, etiquetas, tareas y búsqueda instantánea.
+- 🎬 **AstroClip**: editor de video con línea de tiempo multipista, textos animados, filtros, fundidos y música.
+- 🎨 **AstroPhoto**: editor de fotos con capas, modos de fusión, selecciones, pinceles con presión, ajustes y filtros.
+
+Todo funciona sin conexión: tus archivos nunca salen de tu equipo.
+
 ## 🚀 Instalador completo (recomendado)
 
 Descarga el instalador, elige qué apps quieres y él se encarga del resto:
