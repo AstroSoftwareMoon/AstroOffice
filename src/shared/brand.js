@@ -23,7 +23,7 @@ export const APPS = {
     name: 'AstroSheets',
     short: 'Sheets',
     kind: 'Hojas de cálculo',
-    description: 'Más de 70 funciones (en español e inglés), gráficos, varias hojas, relleno inteligente e importación/exportación XLSX y CSV.',
+    description: 'Más de 80 funciones (en español e inglés), gráficos, varias hojas, relleno inteligente e importación/exportación XLSX y CSV.',
     colors: ['#10B981', '#0EA5A4'],
     ext: 'asx',
   },
