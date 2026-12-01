@@ -61,7 +61,7 @@ const SETUP = {
     await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
   }
   // Banner
-  const { APPS, appIconSVG, suiteIconSVG } = await import(path.join(root, 'src/shared/brand.js'));
+  const { APPS, appIconSVG, suiteIconSVG } = await import(require('node:url').pathToFileURL(path.join(root, 'src/shared/brand.js')).href);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 560 } });
   const icons = Object.keys(APPS).map((k) => `<div class="ap"><div class="ic">${appIconSVG(k)}</div><span>${APPS[k].name.replace('Astro', '')}</span></div>`).join('');

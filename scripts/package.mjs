@@ -4,9 +4,10 @@
 //   macOS:   .dmg + .zip      Linux: .AppImage + .zip
 import { build, Platform, Arch } from 'electron-builder';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { APPS } from '../src/shared/brand.js';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const dirOnly = args.includes('--dir');
 const ids = args.filter((a) => !a.startsWith('--'));
