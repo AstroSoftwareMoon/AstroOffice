@@ -1,14 +1,24 @@
 name: Publicar versión
 
-# Crea una versión: git tag v1.0.0 && git push origin v1.0.0
+# Publicar una versión (cualquiera de las dos formas):
+#  · En GitHub: Releases → «Draft a new release» → etiqueta v1.0.0 → «Publish release».
+#  · Desde la terminal: git tag v1.0.0 && git push origin v1.0.0
+# El flujo compila en Windows, macOS y Linux y sube todos los instaladores a esa versión.
 # También se puede lanzar a mano (solo compila y deja los archivos como artefactos).
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# Si una misma etiqueta dispara el flujo dos veces (etiqueta + versión), solo se ejecuta una.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -78,6 +88,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
           name: AstroOffice ${{ github.ref_name }}
           body_path: notes.md
           files: out/*
