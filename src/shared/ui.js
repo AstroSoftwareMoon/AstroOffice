@@ -43,13 +43,13 @@ export const isMac = () => document.documentElement.classList.contains('platform
 export const modKey = () => (isMac() ? '⌘' : 'Ctrl');
 
 /* ------------------------------------------------------------------ Tema */
-export async function initTheme(appId) {
+export async function initTheme(appId, fallback = 'system') {
   const app = APPS[appId];
   const root = document.documentElement;
   root.style.setProperty('--accent', app.colors[0]);
   root.style.setProperty('--accent-2', app.colors[1]);
   root.classList.add('platform-' + (astro.platform || 'web'));
-  const saved = (await astro.store.get('theme')) || 'system';
+  const saved = (await astro.store.get('theme')) || fallback;
   applyTheme(saved);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', async () => {
     if (((await astro.store.get('theme')) || 'system') === 'system') applyTheme('system');

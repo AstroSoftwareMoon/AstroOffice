@@ -1,10 +1,36 @@
 // Fábrica del proceso principal compartida por AstroWriter, AstroSheets,
 // AstroSlides y AstroNotes. Cada app llama a createAstroApp({...}).
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, screen, protocol } = require('electron');
+const { Readable } = require('node:stream');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const MAX_FILE = 300 * 1024 * 1024;
+const MEDIA_TYPES = {
+  mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', ogv: 'video/ogg',
+  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', opus: 'audio/ogg',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
+};
+
+// Protocolo astromedia://media/<ruta codificada>: sirve audio/vídeo/imagen locales
+// por partes (Range), para poder reproducir archivos grandes sin cargarlos en memoria.
+function mediaResponse(req) {
+  const u = new URL(req.url);
+  const p = decodeURIComponent(u.pathname.slice(1));
+  const ext = path.extname(p).slice(1).toLowerCase();
+  if (!MEDIA_TYPES[ext] || !path.isAbsolute(p) || !fs.existsSync(p)) return new Response('No encontrado', { status: 404 });
+  const size = fs.statSync(p).size;
+  const headers = { 'Content-Type': MEDIA_TYPES[ext], 'Accept-Ranges': 'bytes', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  if (range) {
+    let start = range[1] ? +range[1] : size - +range[2];
+    let end = range[1] && range[2] ? +range[2] : size - 1;
+    start = Math.max(0, start); end = Math.min(end, size - 1);
+    if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+    return new Response(Readable.toWeb(fs.createReadStream(p, { start, end })), { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) } });
+  }
+  return new Response(Readable.toWeb(fs.createReadStream(p)), { status: 200, headers: { ...headers, 'Content-Length': String(size) } });
+}
 
 function createStore(file) {
   let data = {};
@@ -26,6 +52,7 @@ function createAstroApp(cfg) {
   if (process.platform === 'win32') app.setAppUserModelId(`com.astrosoftwaremoon.${id}`);
 
   if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+  if (cfg.media) protocol.registerSchemesAsPrivileged([{ scheme: 'astromedia', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }]);
 
   const store = createStore(path.join(app.getPath('userData'), 'astro-store.json'));
   const granted = new Set();
@@ -182,6 +209,11 @@ function createAstroApp(cfg) {
     addRecent(rp);
     return readFile(rp);
   });
+  handle('file:pick-media', async (_e, opts = {}) => {
+    const r = await dialog.showOpenDialog(win, { title: opts.title || 'Importar', properties: ['openFile', 'multiSelections'], filters: opts.filters });
+    if (r.canceled) return [];
+    return r.filePaths.filter((p) => MEDIA_TYPES[path.extname(p).slice(1).toLowerCase()]).map((p) => ({ path: p, name: path.basename(p), size: fs.statSync(p).size }));
+  });
   handle('file:pending', () => { const p = pending; pending = null; return p; });
   handle('recent:list', () => (store.get('_recent') || []).filter((r) => fs.existsSync(r.path)));
   handle('recent:add', (_e, p) => { if (granted.has(p)) addRecent(p); });
@@ -208,6 +240,7 @@ function createAstroApp(cfg) {
   if (extraHandlers) extraHandlers({ handle, getWin: () => win });
 
   app.whenReady().then(() => {
+    if (cfg.media) protocol.handle('astromedia', mediaResponse);
     if (process.platform === 'darwin') {
       Menu.setApplicationMenu(Menu.buildFromTemplate([
         { role: 'appMenu' }, { role: 'editMenu', label: 'Edición' }, { role: 'viewMenu', label: 'Vista' }, { role: 'windowMenu', label: 'Ventana' },

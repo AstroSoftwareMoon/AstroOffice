@@ -6,7 +6,22 @@
   "author": "AstroSoftwareMoon",
   "license": "MIT",
   "homepage": "https://github.com/AstroSoftwareMoon/AstroOffice",
-  "scripts": {},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "icons": "node scripts/gen-icons.mjs",
+    "dist": "node scripts/build.mjs && node scripts/package.mjs",
+    "dist:dir": "node scripts/build.mjs && node scripts/package.mjs --dir",
+    "test:formulas": "node scripts/test-formulas.mjs",
+    "screenshots": "node scripts/screenshots.cjs",
+    "start:writer": "node scripts/build.mjs writer --dev && electron dist/writer/main.js",
+    "start:sheets": "node scripts/build.mjs sheets --dev && electron dist/sheets/main.js",
+    "start:slides": "node scripts/build.mjs slides --dev && electron dist/slides/main.js",
+    "start:notes": "node scripts/build.mjs notes --dev && electron dist/notes/main.js",
+    "start:clip": "node scripts/build.mjs clip --dev && electron dist/clip/main.js",
+    "start:canvas": "node scripts/build.mjs canvas --dev && electron dist/canvas/main.js",
+    "start:installer": "node scripts/build.mjs installer --dev && electron dist/installer/main.js"
+  },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -29,5 +44,9 @@
   },
   "overrides": {
     "image-size": "^2.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AstroSoftwareMoon/AstroOffice.git"
   }
 }

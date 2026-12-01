@@ -1,0 +1,84 @@
+name: Publicar versión
+
+# Crea una versión: git tag v1.0.0 && git push origin v1.0.0
+# También se puede lanzar a mano (solo compila y deja los archivos como artefactos).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compilar (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Ajustar versión a la etiqueta
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - run: npm ci
+
+      - name: Compilar interfaces
+        run: npm run build
+
+      - name: Empaquetar apps e instalador
+        run: node scripts/package.mjs
+
+      - name: Reunir archivos
+        shell: bash
+        run: |
+          mkdir -p out
+          find release -maxdepth 2 -type f \( -name '*.exe' -o -name '*.zip' -o -name '*.dmg' -o -name '*.AppImage' \) -exec cp {} out/ \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astrooffice-${{ matrix.os }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    name: Publicar en GitHub Releases
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Sumas de verificación SHA-256
+        run: |
+          cd out
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Notas de la versión
+        run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: AstroOffice ${{ github.ref_name }}
+          body_path: notes.md
+          files: out/*
+          fail_on_unmatched_files: true

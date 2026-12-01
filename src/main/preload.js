@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('astro', {
     save: (opts) => ipcRenderer.invoke('file:save', opts),
     read: (path) => ipcRenderer.invoke('file:read', path),
     fromDropped: (file) => ipcRenderer.invoke('file:read-dropped', webUtils.getPathForFile(file)),
+    pickMedia: (opts) => ipcRenderer.invoke('file:pick-media', opts),
+    pathOf: (file) => webUtils.getPathForFile(file),
   },
   recent: {
     list: () => ipcRenderer.invoke('recent:list'),
