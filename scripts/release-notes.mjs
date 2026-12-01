@@ -6,7 +6,7 @@ const base = `https://github.com/AstroSoftwareMoon/AstroOffice/releases/download
 const rows = Object.values(APPS).map((a) =>
   `| **${a.name}** — ${a.kind} | [Instalador .exe](${base}/${a.name}-Setup-${v}-win-x64.exe) · [.zip](${base}/${a.name}-${v}-win-x64.zip) | [Apple Silicon](${base}/${a.name}-${v}-mac-arm64.dmg) · [Intel](${base}/${a.name}-${v}-mac-x64.dmg) | [AppImage](${base}/${a.name}-${v}-linux-x86_64.AppImage) · [.zip](${base}/${a.name}-${v}-linux-x64.zip) |`);
 
-console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/AstroOffice/main/docs/images/banner.png)
+console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/AstroOffice/v${v}/docs/images/banner.png)
 
 ## 🚀 Instalador completo (recomendado)
 
