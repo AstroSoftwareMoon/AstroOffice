@@ -1,0 +1,35 @@
+// Compila (bundle) el proceso principal, el preload y la interfaz de cada app con esbuild.
+// Uso: node scripts/build.mjs [writer sheets slides notes installer] [--watch] [--dev]
+import * as esbuild from 'esbuild';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'installer'];
+const args = process.argv.slice(2);
+const dev = args.includes('--dev');
+const targets = args.filter((a) => !a.startsWith('--'));
+const ids = targets.length ? targets : ALL;
+
+const srcDir = (id) => path.join(root, id === 'installer' ? 'src/installer' : `src/apps/${id}`);
+
+async function buildOne(id) {
+  const out = path.join(root, 'dist', id);
+  await fs.rm(out, { recursive: true, force: true });
+  await fs.mkdir(out, { recursive: true });
+  const common = { bundle: true, minify: !dev, sourcemap: dev ? 'inline' : false, logLevel: 'warning', legalComments: 'none' };
+  await Promise.all([
+    esbuild.build({ ...common, entryPoints: [path.join(srcDir(id), 'main.js')], outfile: path.join(out, 'main.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
+    esbuild.build({ ...common, entryPoints: [id === 'installer' ? path.join(srcDir(id), 'preload.js') : path.join(root, 'src/main/preload.js')], outfile: path.join(out, 'preload.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
+    esbuild.build({
+      ...common, entryPoints: [path.join(srcDir(id), 'renderer.js')], outfile: path.join(out, 'renderer.js'), platform: 'browser', format: 'esm', target: 'chrome120',
+      loader: { '.woff2': 'file', '.woff': 'file', '.ttf': 'file', '.png': 'file', '.svg': 'text' }, assetNames: 'assets/[name]-[hash]',
+      define: { 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
+    }),
+  ]);
+  await fs.copyFile(path.join(srcDir(id), 'index.html'), path.join(out, 'index.html'));
+  await fs.copyFile(path.join(root, 'build/icons', `${id}.png`), path.join(out, 'icon.png'));
+  console.log(`✔ ${id}`);
+}
+
+for (const id of ids) await buildOne(id);

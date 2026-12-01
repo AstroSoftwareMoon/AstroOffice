@@ -1,0 +1,226 @@
+// Fábrica del proceso principal compartida por AstroWriter, AstroSheets,
+// AstroSlides y AstroNotes. Cada app llama a createAstroApp({...}).
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, screen } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const MAX_FILE = 300 * 1024 * 1024;
+
+function createStore(file) {
+  let data = {};
+  try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* primera ejecución */ }
+  let timer = null;
+  const flush = () => {
+    try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data)); } catch (e) { console.error('store', e); }
+  };
+  return {
+    get: (k) => data[k],
+    set: (k, v) => { data[k] = v; clearTimeout(timer); timer = setTimeout(flush, 300); },
+    flush: () => { clearTimeout(timer); flush(); },
+  };
+}
+
+function createAstroApp(cfg) {
+  const { id, name, extensions, background = '#0d0e1c', extraHandlers } = cfg;
+  app.setName(name);
+  if (process.platform === 'win32') app.setAppUserModelId(`com.astrosoftwaremoon.${id}`);
+
+  if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+
+  const store = createStore(path.join(app.getPath('userData'), 'astro-store.json'));
+  const granted = new Set();
+  let win = null;
+  let dirty = false;
+  let pending = null;
+
+  const fileFromArgv = (argv) => argv.slice(1).find((a) => {
+    if (!a || a.startsWith('-')) return false;
+    const ext = path.extname(a).slice(1).toLowerCase();
+    return extensions.includes(ext) && fs.existsSync(a) && fs.statSync(a).isFile();
+  });
+
+  const requestOpen = (file) => {
+    if (!file) return;
+    granted.add(path.resolve(file));
+    if (win && !win.webContents.isLoading()) win.webContents.send('file:open-request', path.resolve(file));
+    else pending = path.resolve(file);
+  };
+
+  app.on('second-instance', (_e, argv) => {
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    requestOpen(fileFromArgv(argv));
+  });
+  app.on('open-file', (e, file) => { e.preventDefault(); requestOpen(file); });
+
+  const readFile = (p) => {
+    const st = fs.statSync(p);
+    if (st.size > MAX_FILE) throw new Error('El archivo es demasiado grande.');
+    return { path: p, name: path.basename(p), data: fs.readFileSync(p) };
+  };
+  const addRecent = (p) => {
+    const list = (store.get('_recent') || []).filter((r) => r.path !== p);
+    list.unshift({ path: p, name: path.basename(p), time: Date.now() });
+    store.set('_recent', list.slice(0, 15));
+    if (process.platform !== 'linux') app.addRecentDocument(p);
+  };
+  const toBuffer = (data) => (typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(data));
+
+  function createWindow() {
+    const saved = store.get('_bounds');
+    const area = screen.getPrimaryDisplay().workAreaSize;
+    win = new BrowserWindow({
+      width: saved?.width || Math.min(1440, area.width - 80),
+      height: saved?.height || Math.min(920, area.height - 60),
+      x: saved?.x, y: saved?.y,
+      minWidth: 920, minHeight: 600,
+      show: false,
+      frame: process.platform === 'darwin',
+      titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
+      backgroundColor: nativeTheme.shouldUseDarkColors ? background : '#eef0f8',
+      title: name,
+      icon: path.join(__dirname, 'icon.png'),
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'),
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+        spellcheck: true,
+      },
+    });
+    if (saved?.maximized) win.maximize();
+    win.once('ready-to-show', () => win.show());
+    win.loadFile(path.join(__dirname, 'index.html'));
+    win.webContents.session.setSpellCheckerLanguages?.(['es-ES', 'en-US'].filter((l) => win.webContents.session.availableSpellCheckerLanguages.includes(l)));
+
+    const sendState = () => win && win.webContents.send('win:state', { maximized: win.isMaximized(), fullscreen: win.isFullScreen() });
+    win.on('maximize', sendState); win.on('unmaximize', sendState);
+    win.on('enter-full-screen', sendState); win.on('leave-full-screen', sendState);
+
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+      return { action: 'deny' };
+    });
+    win.webContents.on('will-navigate', (e) => e.preventDefault());
+
+    // Menú contextual con sugerencias ortográficas y edición básica.
+    win.webContents.on('context-menu', (_e, p) => {
+      if (!p.isEditable && !p.selectionText) return;
+      const items = [];
+      for (const s of p.dictionarySuggestions || []) items.push({ label: s, click: () => win.webContents.replaceMisspelling(s) });
+      if (p.misspelledWord) {
+        items.push({ label: 'Añadir al diccionario', click: () => win.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
+        items.push({ type: 'separator' });
+      }
+      items.push({ role: 'cut', label: 'Cortar', enabled: p.editFlags.canCut }, { role: 'copy', label: 'Copiar', enabled: p.editFlags.canCopy },
+        { role: 'paste', label: 'Pegar', enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll', label: 'Seleccionar todo' });
+      if (cfg.customContextMenu && !p.misspelledWord) return; // la app muestra su propio menú
+      Menu.buildFromTemplate(items).popup({ window: win });
+    });
+
+    win.on('close', (e) => {
+      store.set('_bounds', { ...win.getNormalBounds(), maximized: win.isMaximized() });
+      store.flush();
+      if (!dirty) return;
+      const r = dialog.showMessageBoxSync(win, {
+        type: 'warning', buttons: ['Salir sin guardar', 'Cancelar'], defaultId: 1, cancelId: 1,
+        title: name, message: 'Hay cambios sin guardar.', detail: '¿Quieres cerrar de todos modos? Los cambios se perderán.',
+      });
+      if (r === 1) e.preventDefault();
+    });
+    win.on('closed', () => { win = null; });
+  }
+
+  const fromWin = (e) => e.sender === win?.webContents;
+  const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromWin(e)) throw new Error('origen no permitido'); return fn(e, ...a); });
+
+  handle('app:info', () => ({ id, name, version: app.getVersion(), platform: process.platform, electron: process.versions.electron, chrome: process.versions.chrome }));
+  ipcMain.on('win:minimize', (e) => fromWin(e) && win.minimize());
+  ipcMain.on('win:toggle-maximize', (e) => fromWin(e) && (win.isMaximized() ? win.unmaximize() : win.maximize()));
+  ipcMain.on('win:close', (e) => fromWin(e) && win.close());
+  ipcMain.on('win:fullscreen', (e, on) => fromWin(e) && win.setFullScreen(!!on));
+  ipcMain.on('doc:dirty', (e, d) => { if (fromWin(e)) { dirty = !!d; win.setDocumentEdited?.(dirty); } });
+  ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\//i.test(String(url))) shell.openExternal(url); });
+
+  handle('file:open', async (_e, opts = {}) => {
+    const r = await dialog.showOpenDialog(win, { title: opts.title || 'Abrir', properties: ['openFile'], filters: opts.filters });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const p = r.filePaths[0];
+    granted.add(p);
+    addRecent(p);
+    return readFile(p);
+  });
+  handle('file:save', async (_e, opts) => {
+    let p = opts.path && granted.has(opts.path) ? opts.path : null;
+    if (!p) {
+      const r = await dialog.showSaveDialog(win, {
+        title: opts.title || 'Guardar como',
+        defaultPath: path.join(opts.path ? path.dirname(opts.path) : app.getPath('documents'), opts.defaultName || 'documento'),
+        filters: opts.filters,
+      });
+      if (r.canceled || !r.filePath) return null;
+      p = r.filePath;
+    }
+    fs.writeFileSync(p, toBuffer(opts.data));
+    granted.add(p);
+    if (opts.recent !== false) addRecent(p);
+    return { path: p, name: path.basename(p) };
+  });
+  handle('file:read', (_e, p) => {
+    const rp = path.resolve(String(p));
+    const known = granted.has(rp) || (store.get('_recent') || []).some((r) => r.path === rp);
+    if (!known) throw new Error('Ruta no autorizada');
+    granted.add(rp);
+    addRecent(rp);
+    return readFile(rp);
+  });
+  handle('file:read-dropped', (_e, p) => {
+    if (!p) return null;
+    const rp = path.resolve(String(p));
+    const ext = path.extname(rp).slice(1).toLowerCase();
+    if (!(cfg.dropExtensions || extensions).includes(ext)) throw new Error('Tipo de archivo no compatible');
+    granted.add(rp);
+    addRecent(rp);
+    return readFile(rp);
+  });
+  handle('file:pending', () => { const p = pending; pending = null; return p; });
+  handle('recent:list', () => (store.get('_recent') || []).filter((r) => fs.existsSync(r.path)));
+  handle('recent:add', (_e, p) => { if (granted.has(p)) addRecent(p); });
+  handle('recent:clear', () => { store.set('_recent', []); if (process.platform !== 'linux') app.clearRecentDocuments(); });
+  handle('store:get', (_e, k) => (String(k).startsWith('_') ? null : store.get(k)));
+  handle('store:set', (_e, k, v) => { if (!String(k).startsWith('_')) store.set(k, v); });
+  handle('export:pdf', async (_e, opts = {}) => {
+    const r = await dialog.showSaveDialog(win, {
+      title: 'Exportar a PDF',
+      defaultPath: path.join(app.getPath('documents'), (opts.defaultName || 'documento') + '.pdf'),
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    });
+    if (r.canceled || !r.filePath) return null;
+    const pdf = await win.webContents.printToPDF({
+      printBackground: true,
+      landscape: !!opts.landscape,
+      pageSize: opts.pageSize || 'A4',
+      margins: { marginType: 'none' },
+      preferCSSPageSize: true,
+    });
+    fs.writeFileSync(r.filePath, pdf);
+    return r.filePath;
+  });
+  if (extraHandlers) extraHandlers({ handle, getWin: () => win });
+
+  app.whenReady().then(() => {
+    if (process.platform === 'darwin') {
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        { role: 'appMenu' }, { role: 'editMenu', label: 'Edición' }, { role: 'viewMenu', label: 'Vista' }, { role: 'windowMenu', label: 'Ventana' },
+      ]));
+    } else {
+      Menu.setApplicationMenu(null);
+    }
+    pending = fileFromArgv(process.argv) || null;
+    if (pending) granted.add(path.resolve(pending));
+    createWindow();
+    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+  });
+  app.on('window-all-closed', () => { store.flush(); if (process.platform !== 'darwin') app.quit(); });
+}
+
+module.exports = { createAstroApp };

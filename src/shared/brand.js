@@ -1,0 +1,150 @@
+// Identidad visual de AstroOffice: colores e iconos (SVG) de cada aplicación.
+// Este archivo es la única fuente de verdad de los logos: lo usan las apps,
+// el instalador y el script que genera los PNG/ICO de empaquetado.
+
+export const SUITE = {
+  name: 'AstroOffice',
+  tagline: 'Tu universo de productividad',
+  repo: 'AstroSoftwareMoon/AstroOffice',
+};
+
+export const APPS = {
+  writer: {
+    id: 'writer',
+    name: 'AstroWriter',
+    short: 'Writer',
+    kind: 'Procesador de textos',
+    description: 'Documentos con estilo: páginas reales, plantillas, tablas, imágenes, esquema y exportación a DOCX, PDF y Markdown.',
+    colors: ['#4F7BFF', '#7C4DFF'],
+    ext: 'awd',
+  },
+  sheets: {
+    id: 'sheets',
+    name: 'AstroSheets',
+    short: 'Sheets',
+    kind: 'Hojas de cálculo',
+    description: 'Más de 70 funciones (en español e inglés), gráficos, varias hojas, relleno inteligente e importación/exportación XLSX y CSV.',
+    colors: ['#10B981', '#0EA5A4'],
+    ext: 'asx',
+  },
+  slides: {
+    id: 'slides',
+    name: 'AstroSlides',
+    short: 'Slides',
+    kind: 'Presentaciones',
+    description: 'Diapositivas con temas, formas, imágenes, transiciones, modo presentador y exportación a PowerPoint (PPTX) y PDF.',
+    colors: ['#FF7A45', '#FF3D71'],
+    ext: 'asl',
+  },
+  notes: {
+    id: 'notes',
+    name: 'AstroNotes',
+    short: 'Notes',
+    kind: 'Notas y Markdown',
+    description: 'Cuadernos, etiquetas, búsqueda instantánea, tareas y vista previa Markdown en vivo. Tus ideas, siempre a mano.',
+    colors: ['#B15CFF', '#FF5CC8'],
+    ext: 'md',
+  },
+};
+
+const sparkles = (fill = '#fff') => `
+  <g fill="${fill}">
+    <path d="M410 92l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" opacity=".9"/>
+    <circle cx="380" cy="150" r="5" opacity=".55"/>
+    <circle cx="112" cy="420" r="4" opacity=".4"/>
+  </g>`;
+
+function frame(id, [c1, c2], glyph) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+    <radialGradient id="glow-${id}" cx=".28" cy=".2" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh-${id}" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0b0b2a" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg-${id})"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glow-${id})"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+  ${sparkles()}
+  <g filter="url(#sh-${id})">${glyph}</g>
+</svg>`;
+}
+
+const GLYPHS = {
+  writer: (c) => `
+    <path d="M150 112h150l70 70v206a24 24 0 0 1-24 24H150a24 24 0 0 1-24-24V136a24 24 0 0 1 24-24z" fill="#fff"/>
+    <path d="M300 112v50a20 20 0 0 0 20 20h50z" fill="${c[1]}" opacity=".35"/>
+    <rect x="164" y="214" width="160" height="18" rx="9" fill="${c[0]}"/>
+    <rect x="164" y="254" width="182" height="14" rx="7" fill="${c[1]}" opacity=".45"/>
+    <rect x="164" y="286" width="150" height="14" rx="7" fill="${c[1]}" opacity=".45"/>
+    <rect x="164" y="318" width="170" height="14" rx="7" fill="${c[1]}" opacity=".45"/>
+    <rect x="164" y="350" width="104" height="14" rx="7" fill="${c[1]}" opacity=".45"/>`,
+  sheets: (c) => `
+    <rect x="112" y="112" width="288" height="288" rx="36" fill="#fff"/>
+    <path d="M112 184h288M112 256h288M112 328h288M208 112v288M304 112v288" stroke="${c[1]}" stroke-opacity=".28" stroke-width="8"/>
+    <rect x="112" y="112" width="288" height="72" rx="36" fill="${c[0]}" opacity=".18"/>
+    <rect x="228" y="270" width="36" height="104" rx="10" fill="${c[0]}"/>
+    <rect x="280" y="226" width="36" height="148" rx="10" fill="${c[1]}"/>
+    <rect x="332" y="300" width="36" height="74" rx="10" fill="${c[0]}" opacity=".6"/>
+    <rect x="140" y="300" width="56" height="16" rx="8" fill="${c[1]}" opacity=".5"/>
+    <rect x="140" y="340" width="40" height="16" rx="8" fill="${c[1]}" opacity=".5"/>`,
+  slides: (c) => `
+    <rect x="96" y="118" width="320" height="216" rx="28" fill="#fff"/>
+    <rect x="240" y="334" width="32" height="56" fill="#fff"/>
+    <rect x="176" y="380" width="160" height="22" rx="11" fill="#fff"/>
+    <path d="M226 178v100l84-50z" fill="${c[1]}"/>
+    <circle cx="372" cy="160" r="16" fill="${c[0]}" opacity=".6"/>
+    <rect x="132" y="292" width="88" height="12" rx="6" fill="${c[0]}" opacity=".45"/>`,
+  notes: (c) => `
+    <rect x="132" y="96" width="256" height="320" rx="32" fill="#fff"/>
+    <rect x="132" y="96" width="56" height="320" rx="28" fill="${c[0]}" opacity=".22"/>
+    <g fill="${c[0]}"><circle cx="160" cy="150" r="10"/><circle cx="160" cy="216" r="10"/><circle cx="160" cy="282" r="10"/><circle cx="160" cy="348" r="10"/></g>
+    <path d="M218 172l18 18 34-36" stroke="${c[1]}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="166" width="70" height="14" rx="7" fill="${c[1]}" opacity=".5"/>
+    <path d="M218 252l18 18 34-36" stroke="${c[1]}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="246" width="56" height="14" rx="7" fill="${c[1]}" opacity=".5"/>
+    <rect x="218" y="320" width="138" height="14" rx="7" fill="${c[1]}" opacity=".3"/>
+    <path d="M330 96h40v86l-20-16-20 16z" fill="${c[1]}"/>`,
+};
+
+export function appIconSVG(id) {
+  const app = APPS[id];
+  return frame(id, app.colors, GLYPHS[id](app.colors));
+}
+
+// Logo de la suite: un planeta con anillo orbital y una estrella.
+export function suiteIconSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B1446"/><stop offset="1" stop-color="#0A0A24"/>
+    </linearGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C6CFF"/><stop offset=".55" stop-color="#5B5BF0"/><stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF5CC8"/><stop offset=".5" stop-color="#FFB86B"/><stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".35" cy=".3" r=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#sbg)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="#8B7BFF" stroke-opacity=".35" stroke-width="3"/>
+  <g fill="#fff"><circle cx="110" cy="120" r="3" opacity=".7"/><circle cx="400" cy="380" r="3" opacity=".5"/><circle cx="130" cy="390" r="2.5" opacity=".6"/><circle cx="370" cy="110" r="2" opacity=".6"/>
+  <path d="M396 132l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/></g>
+  <path d="M106 300c-20-40 90-110 200-140s180-20 160 20" stroke="url(#ring)" stroke-width="18" fill="none" stroke-linecap="round" opacity=".55"/>
+  <circle cx="256" cy="262" r="112" fill="url(#planet)"/>
+  <circle cx="256" cy="262" r="112" fill="url(#shine)"/>
+  <path d="M466 200c20 40-90 110-200 140S86 360 106 320" stroke="url(#ring)" stroke-width="18" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+
+export function iconDataURL(svg) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}

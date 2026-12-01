@@ -1,0 +1,41 @@
+// Preload (sandbox) compartido por las apps: expone una API mínima y segura.
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+const on = (channel, cb) => {
+  const fn = (_e, ...args) => cb(...args);
+  ipcRenderer.on(channel, fn);
+  return () => ipcRenderer.removeListener(channel, fn);
+};
+
+contextBridge.exposeInMainWorld('astro', {
+  platform: process.platform,
+  info: () => ipcRenderer.invoke('app:info'),
+  win: {
+    minimize: () => ipcRenderer.send('win:minimize'),
+    toggleMaximize: () => ipcRenderer.send('win:toggle-maximize'),
+    close: () => ipcRenderer.send('win:close'),
+    fullscreen: (on) => ipcRenderer.send('win:fullscreen', !!on),
+    onState: (cb) => on('win:state', cb),
+  },
+  file: {
+    open: (opts) => ipcRenderer.invoke('file:open', opts),
+    save: (opts) => ipcRenderer.invoke('file:save', opts),
+    read: (path) => ipcRenderer.invoke('file:read', path),
+    fromDropped: (file) => ipcRenderer.invoke('file:read-dropped', webUtils.getPathForFile(file)),
+  },
+  recent: {
+    list: () => ipcRenderer.invoke('recent:list'),
+    add: (path) => ipcRenderer.invoke('recent:add', path),
+    clear: () => ipcRenderer.invoke('recent:clear'),
+  },
+  store: {
+    get: (key) => ipcRenderer.invoke('store:get', key),
+    set: (key, value) => ipcRenderer.invoke('store:set', key, value),
+  },
+  exportPDF: (opts) => ipcRenderer.invoke('export:pdf', opts),
+  htmlToDocx: (html, opts) => ipcRenderer.invoke('convert:docx', html, opts),
+  openExternal: (url) => ipcRenderer.send('shell:open-external', url),
+  setDirty: (dirty) => ipcRenderer.send('doc:dirty', !!dirty),
+  onOpenFile: (cb) => on('file:open-request', cb),
+  pendingFile: () => ipcRenderer.invoke('file:pending'),
+});
