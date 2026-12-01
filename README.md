@@ -1,0 +1,153 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="AstroOffice — Tu universo de productividad" width="100%">
+</p>
+
+<p align="center">
+  <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Editor de video · Editor de fotos<br>
+  Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
+</p>
+
+<p align="center">
+  <a href="https://github.com/AstroSoftwareMoon/AstroOffice/releases/latest"><b>⬇️ Descargar AstroOffice</b></a> ·
+  <a href="#-el-instalador">El instalador</a> ·
+  <a href="#-las-aplicaciones">Las apps</a> ·
+  <a href="#-desarrollo">Desarrollo</a>
+</p>
+
+---
+
+## ⬇️ Descarga
+
+Todo se publica en **[GitHub Releases](https://github.com/AstroSoftwareMoon/AstroOffice/releases/latest)**. Tienes dos opciones:
+
+| | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| **🚀 Instalador completo** (eliges qué apps instalar) | `AstroOffice-Setup-<versión>-win-x64.exe` | `AstroOffice-Setup-<versión>-mac-arm64.dmg` / `-x64.dmg` | `AstroOffice-Setup-<versión>-linux-x86_64.AppImage` |
+| **📦 Cada app por separado** | `AstroWriter-Setup-<versión>-win-x64.exe`, … | `AstroWriter-<versión>-mac-arm64.dmg`, … | `AstroWriter-<versión>-linux-x86_64.AppImage`, … |
+
+Cada versión incluye `SHA256SUMS.txt`; el instalador comprueba automáticamente la integridad de todo lo que descarga.
+
+> Los binarios aún no están firmados digitalmente. En **Windows**, si SmartScreen avisa, pulsa *Más información → Ejecutar de todas formas*. En **macOS**, la primera vez abre la app con *clic derecho → Abrir*.
+
+## 🚀 El instalador
+
+Un asistente al estilo de los grandes paquetes creativos: eliges exactamente qué quieres instalar y él se encarga de descargarlo, verificarlo e integrarlo en tu sistema.
+
+<p align="center">
+  <img src="docs/images/installer-welcome.png" width="49%" alt="Bienvenida del instalador">
+  <img src="docs/images/installer.png" width="49%" alt="Selección de componentes">
+</p>
+
+- **Selección por componentes** con tarjetas, tamaños de descarga y espacio en disco, y atajos *Todo / Oficina / Creativo*.
+- **Descarga desde GitHub Releases** de la versión que elijas (estable o preliminar), con reintentos y **verificación SHA-256**.
+- **Modo sin conexión**: si junto al instalador hay una carpeta `packages/` con los `.zip` de las apps, los usa directamente.
+- **Sin permisos de administrador**: instala para tu usuario (`%LOCALAPPDATA%\Programs\AstroOffice`, `~/Applications/AstroOffice` o `~/.local/share/AstroOffice`).
+- **Integración con el sistema**: accesos directos en el escritorio y en el menú Inicio/aplicaciones, asociación de tipos de archivo y entrada en *Agregar o quitar programas* de Windows.
+- **Modificar, actualizar y desinstalar**: vuelve a abrirlo para añadir o quitar apps, o desinstala desde Windows.
+- Cada tarjeta tiene un enlace **«Descargar por separado»** al instalador independiente de esa app.
+
+## ✨ Las aplicaciones
+
+<p align="center"><img src="docs/images/icons.png" alt="Iconos de las apps" width="90%"></p>
+
+### 📝 AstroWriter — procesador de textos
+<img src="docs/images/writer.png" alt="AstroWriter" width="100%">
+
+Página real (A4, Carta, Oficio; vertical u horizontal), **plantillas** (informe, carta, currículum, acta, trabajo académico), temas de documento, estilos de título, tablas con barra contextual, imágenes ajustables, listas de tareas, citas, bloques de código, **índice automático**, saltos de página, buscar y reemplazar con resaltado, esquema lateral, contador de palabras, **lectura en voz alta**, modo enfoque, corrección ortográfica, recuperación automática y paleta de comandos.
+**Abre** `.awd`, `.docx`, `.html`, `.md`, `.txt` · **Exporta** a **Word (.docx)**, **PDF**, HTML, Markdown y texto.
+
+### 📊 AstroSheets — hojas de cálculo
+<img src="docs/images/sheets.png" alt="AstroSheets" width="100%">
+
+Motor de fórmulas propio con **más de 80 funciones en español y en inglés** (`SUMA`/`SUM`, `SI`/`IF`, `BUSCARV`/`VLOOKUP`, `BUSCARX`, `SUMAR.SI.CONJUNTO`, `PAGO`, fechas, texto…), separadores `;` o `,`, referencias absolutas y entre hojas, autocompletado de funciones, selección de referencias con el ratón, **relleno inteligente** (series, días, meses), varias hojas, formatos de número (moneda, %, fecha…), bordes, **formato condicional** (escalas de color, barras de datos), **gráficos** (columnas, barras, líneas, circular, anillo, radar, polar), ordenar, quitar duplicados, inmovilizar paneles, suma/promedio de la selección en la barra de estado.
+**Abre y exporta** `.asx`, **Excel (.xlsx, con fórmulas y estilos)** y CSV · exporta a PDF.
+
+### 🎞️ AstroSlides — presentaciones
+<img src="docs/images/slides.png" alt="AstroSlides" width="100%">
+
+8 temas, diseños de diapositiva, cuadros de texto, formas, imágenes, iconos y tablas; mover, redimensionar y **girar** con guías inteligentes; panel de propiedades; fondos de color, degradado o imagen; 6 **transiciones**; notas del orador; **modo presentación** a pantalla completa y **vista del moderador** con cronómetro.
+**Exporta** a **PowerPoint (.pptx)** con notas y transiciones, y a **PDF**.
+
+### 🗒️ AstroNotes — notas en Markdown
+<img src="docs/images/notes.png" alt="AstroNotes" width="100%">
+
+Cuadernos con colores, **#etiquetas** automáticas, favoritas, notas fijadas, papelera, búsqueda instantánea con resaltado, tareas con barra de progreso, vista **editar / dividida / previa**, continuación automática de listas, exportación a Markdown, HTML y PDF y copias de seguridad.
+
+### 🎬 AstroClip — editor de video
+<img src="docs/images/clip-dark.png" alt="AstroClip" width="100%">
+
+**Línea de tiempo multipista** (video, superposición, texto, audio y música), recortar arrastrando los bordes, **dividir** en el cabezal, imán de ajuste, zoom de la línea de tiempo, **textos animados** (título, subtítulo, tercio inferior, neón, máquina de escribir…), **filtros** y ajustes de color, efecto Ken Burns, fundidos, volumen por clip, formatos **16:9, 9:16, 1:1 y 4:5** y exportación de video (**WebM/MP4**) y de fotogramas en PNG. Todo se procesa en tu equipo: nada se sube a internet.
+
+### 🎨 AstroPhoto — editor de fotos (tu «Photoshop»)
+<img src="docs/images/photo-dark.png" alt="AstroPhoto" width="100%">
+
+**Capas** con 16 **modos de fusión**, opacidad, bloqueo y miniaturas; selecciones **rectangular, elíptica y lazo** (invertir, capa vía copiar, recortar); **pincel y borrador** con dureza, flujo y **presión del lápiz**; bote de pintura con tolerancia; **degradados** lineales y radiales; formas; texto; cuentagotas; herramienta de recorte con guías de tercios; **ajustes** (brillo/contraste, tono/saturación, exposición y temperatura, niveles, intensidad…) con vista previa en directo; **filtros** (desenfoque, enfocar, pixelar, ruido, viñeta, umbral, posterizar, relieve, bordes); rotar, voltear, tamaño de imagen y de lienzo; **historial** navegable; pegar imágenes del portapapeles; exporta a **PNG, JPG y WebP** y guarda proyectos con capas (`.aph`).
+
+## 🌗 Modo claro y oscuro
+
+Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀️/🌙 de la barra de título (automático → claro → oscuro).
+
+<p align="center">
+  <img src="docs/images/writer-dark.png" width="49%" alt="AstroWriter en modo oscuro">
+  <img src="docs/images/sheets-dark.png" width="49%" alt="AstroSheets en modo oscuro">
+  <img src="docs/images/slides-dark.png" width="49%" alt="AstroSlides en modo oscuro">
+  <img src="docs/images/notes-dark.png" width="49%" alt="AstroNotes en modo oscuro">
+  <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
+  <img src="docs/images/clip.png" width="49%" alt="AstroClip en modo claro">
+</p>
+
+## ⌨️ Atajos comunes
+
+| Atajo | Acción |
+| --- | --- |
+| `Ctrl+Shift+P` / `Ctrl+K` | Paleta de comandos (busca cualquier acción) |
+| `Ctrl+N` · `Ctrl+O` · `Ctrl+S` | Nuevo · Abrir · Guardar |
+| `Ctrl+Z` · `Ctrl+Y` | Deshacer · Rehacer |
+| `Ctrl+F` · `Ctrl+H` | Buscar · Reemplazar |
+| `F5` (Slides) · `Espacio` (Clip) | Presentar · Reproducir |
+| `B` `E` `M` `L` `G` `T` (Photo) | Pincel, borrador, selección, lazo, bote, texto… |
+
+En macOS usa `⌘` en lugar de `Ctrl`.
+
+## 🔒 Privacidad y seguridad
+
+- Todo funciona **sin conexión** y tus documentos nunca salen de tu equipo (la única conexión es la del instalador a GitHub Releases).
+- Las ventanas usan `contextIsolation`, `sandbox` y una política CSP estricta; el contenido pegado o importado se sanea con DOMPurify.
+- El instalador extrae los paquetes de forma segura (bloquea rutas y enlaces simbólicos maliciosos) y verifica SHA-256.
+
+## 🛠️ Desarrollo
+
+Requisitos: **Node.js 22** y npm.
+
+```bash
+npm install
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:clip, start:photo, start:installer
+npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
+npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
+```
+
+Estructura:
+
+```
+src/
+  shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
+  main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
+  apps/        writer · sheets · slides · notes · clip · photo
+  installer/   instalador modular (descargas, verificación, extracción, accesos directos)
+scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
+.github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)
+```
+
+### Publicar una versión
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub Actions compila en **Windows, macOS (Intel y Apple Silicon) y Linux**, genera para cada app su instalador propio y su `.zip`, crea el instalador completo `AstroOffice-Setup`, calcula `SHA256SUMS.txt` y lo publica todo en Releases con una tabla de descargas.
+
+## 📄 Licencia
+
+[MIT](LICENSE) © 2026 AstroSoftwareMoon

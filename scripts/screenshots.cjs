@@ -1,0 +1,85 @@
+// Genera las capturas del README (modo claro y oscuro) y el banner.
+// Uso: xvfb-run -a node scripts/screenshots.cjs [carpeta-con-videos-de-ejemplo]
+const { _electron: electron, chromium } = require('playwright');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const root = path.join(__dirname, '..');
+const out = path.join(root, 'docs', 'images');
+const media = process.argv[2];
+fs.mkdirSync(out, { recursive: true });
+
+const setTheme = (win, t) => win.evaluate((th) => { document.documentElement.dataset.theme = th; }, t);
+const SETUP = {
+  writer: async (win) => { await win.click('text=Informe profesional'); await win.waitForTimeout(700); await win.click('.doc-editor h2'); },
+  sheets: async (win) => { await win.click('text=Presupuesto mensual'); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
+  slides: async (win) => { await win.click('text=Pitch de startup'); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
+  notes: async () => {},
+  clip: async (win) => {
+    if (!media) return;
+    await win.evaluate(async (d) => {
+      const T = globalThis.__astroTest;
+      const a = await T.addMedia({ name: 'aurora.mp4', path: d + '/aurora.mp4' });
+      const g = await T.addMedia({ name: 'galaxia.mp4', path: d + '/galaxia.mp4' });
+      const m = await T.addMedia({ name: 'musica.mp3', path: d + '/musica.mp3' });
+      T.addMediaClip(a); T.addMediaClip(g); T.addMediaClip(m, 'a2', 0);
+      T.addText({ name: 'Título', style: { font: "'Montserrat Variable'", size: 96, weight: 800, color: '#ffffff', y: 46, shadow: true, anim: 'none' }, text: 'Mi viaje espacial' });
+      T.addText({ name: 'Sub', style: { font: "'Inter Variable'", size: 38, weight: 600, color: '#ffffff', y: 86, box: 'rgba(0,0,0,0.55)', anim: 'none' }, text: 'Editado con AstroClip' });
+      T.seek(2);
+    }, media);
+    await win.waitForTimeout(1500);
+  },
+  photo: async (win) => {
+    const b = await win.locator('.canvas-box canvas').nth(1).boundingBox();
+    await win.evaluate(() => globalThis.__astroTest.addLayer('Trazos'));
+    await win.mouse.move(b.x + b.width * 0.15, b.y + b.height * 0.78); await win.mouse.down();
+    for (let i = 0; i <= 24; i++) await win.mouse.move(b.x + b.width * (0.15 + i * 0.029), b.y + b.height * (0.8 - Math.sin(i / 3.5) * 0.08));
+    await win.mouse.up();
+    await win.keyboard.press('u');
+    await win.mouse.move(b.x + b.width * 0.72, b.y + b.height * 0.12); await win.mouse.down();
+    await win.mouse.move(b.x + b.width * 0.88, b.y + b.height * 0.34, { steps: 4 }); await win.mouse.up();
+    await win.keyboard.press('b');
+  },
+  installer: async (win) => { await win.click('#accept-license'); await win.click('.footer .btn.primary'); await win.waitForTimeout(500); },
+};
+
+(async () => {
+  for (const [id, setup] of Object.entries(SETUP)) {
+    const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', id, 'main.js'), '--no-sandbox'] });
+    const win = await app.firstWindow();
+    await win.setViewportSize({ width: 1440, height: 900 });
+    await win.waitForTimeout(2200);
+    if (id === 'installer') await win.screenshot({ path: path.join(out, 'installer-welcome.png') });
+    await setup(win);
+    await win.waitForTimeout(800);
+    for (const th of id === 'installer' ? ['light'] : ['light', 'dark']) {
+      await setTheme(win, th);
+      await win.waitForTimeout(500);
+      await win.screenshot({ path: path.join(out, `${id}${th === 'dark' ? '-dark' : ''}.png`) });
+    }
+    console.log('📸', id);
+    await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+  }
+  // Banner
+  const { APPS, appIconSVG, suiteIconSVG } = await import(path.join(root, 'src/shared/brand.js'));
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1600, height: 560 } });
+  const icons = Object.keys(APPS).map((k) => `<div class="ap"><div class="ic">${appIconSVG(k)}</div><span>${APPS[k].name.replace('Astro', '')}</span></div>`).join('');
+  await page.setContent(`<html><body style="margin:0;font-family:system-ui,'Segoe UI',sans-serif">
+  <div style="width:1600px;height:560px;position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 500px at 0% 0%,#3b1e8f 0%,transparent 60%),radial-gradient(800px 500px at 100% 100%,#0e5f78 0%,transparent 60%),radial-gradient(600px 400px at 85% 10%,rgba(255,92,200,.45),transparent 60%),#0a0a22">
+    <svg style="position:absolute;inset:0" width="1600" height="560">${Array.from({ length: 160 }, () => `<circle cx="${Math.random() * 1600}" cy="${Math.random() * 560}" r="${Math.random() * 1.6 + 0.3}" fill="#fff" opacity="${Math.random() * 0.7 + 0.2}"/>`).join('')}</svg>
+    <div style="position:absolute;left:90px;top:92px;display:flex;align-items:center;gap:30px">
+      <div style="width:150px;height:150px;filter:drop-shadow(0 20px 40px rgba(124,108,255,.6))">${suiteIconSVG().replace('width="512" height="512"', 'width="150" height="150"')}</div>
+      <div><div style="font-size:84px;font-weight:800;letter-spacing:-2px">AstroOffice</div>
+      <div style="font-size:28px;opacity:.85;margin-top:4px">Tu universo de productividad · suite ofimática y creativa</div></div>
+    </div>
+    <div style="position:absolute;left:90px;bottom:70px;display:flex;gap:34px">${icons}</div>
+    <style>.ap{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:19px;font-weight:600;opacity:.95}.ic svg{width:96px;height:96px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}</style>
+  </div></body></html>`);
+  await page.screenshot({ path: path.join(out, 'banner.png') });
+  const p2 = await browser.newPage({ viewport: { width: 1600, height: 300 } });
+  await p2.setContent(`<html><body style="margin:0;background:transparent;display:flex;gap:40px;padding:30px">${Object.keys(APPS).map((k) => `<div style="width:200px;height:200px">${appIconSVG(k).replace('width="512" height="512"', 'width="200" height="200"')}</div>`).join('')}</body></html>`);
+  await p2.screenshot({ path: path.join(out, 'icons.png'), omitBackground: true, clip: { x: 0, y: 0, width: 6 * 240 + 30, height: 260 } });
+  await browser.close();
+  console.log('📸 banner');
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -39,7 +39,7 @@ export function themeBackgroundPNG(t, slideBg) {
       g.fillStyle = rg; g.fillRect(0, 0, W, H);
     }
   }
-  return c.toDataURL('image/png');
+  return c.toDataURL('image/jpeg', 0.92);
 }
 
 export const GRADIENTS = [

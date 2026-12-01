@@ -2,7 +2,7 @@
   "name": "astrooffice",
   "version": "1.0.0",
   "private": true,
-  "description": "AstroOffice — suite ofimática moderna: AstroWriter, AstroSheets, AstroSlides y AstroNotes, con instalador modular.",
+  "description": "AstroOffice — suite ofimática y creativa: AstroWriter, AstroSheets, AstroSlides, AstroNotes, AstroClip y AstroPhoto, con instalador modular.",
   "author": "AstroSoftwareMoon",
   "license": "MIT",
   "homepage": "https://github.com/AstroSoftwareMoon/AstroOffice",
@@ -20,7 +20,8 @@
     "start:notes": "node scripts/build.mjs notes --dev && electron dist/notes/main.js",
     "start:clip": "node scripts/build.mjs clip --dev && electron dist/clip/main.js",
     "start:photo": "node scripts/build.mjs photo --dev && electron dist/photo/main.js",
-    "start:installer": "node scripts/build.mjs installer --dev && electron dist/installer/main.js"
+    "start:installer": "node scripts/build.mjs installer --dev && electron dist/installer/main.js",
+    "test": "node scripts/test-formulas.mjs && node scripts/selftest.cjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",
