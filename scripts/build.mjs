@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const ALL = ['writer', 'sheets', 'slides', 'notes', 'clip', 'canvas', 'installer'];
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'clip', 'photo', 'installer'];
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const targets = args.filter((a) => !a.startsWith('--'));

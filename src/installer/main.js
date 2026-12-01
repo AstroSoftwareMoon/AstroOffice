@@ -18,7 +18,7 @@ const APP_META = {
   slides: { name: 'AstroSlides', ext: 'asl' },
   notes: { name: 'AstroNotes', ext: null },
   clip: { name: 'AstroClip', ext: 'acp' },
-  canvas: { name: 'AstroCanvas', ext: 'aci' },
+  photo: { name: 'AstroPhoto', ext: 'aph' },
 };
 const plat = process.platform === 'win32' ? 'win' : process.platform === 'darwin' ? 'mac' : 'linux';
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';

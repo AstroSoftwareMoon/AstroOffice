@@ -189,7 +189,7 @@ function components() {
   }));
   const box = h('div', {},
     h('h2', {}, 'Elige tus aplicaciones'), h('p', { class: 'lead' }, 'Activa las apps que quieres instalar. Cada una también se puede descargar por separado desde la página de Releases.'),
-    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes']), preset('Creativo', 'palette', ['clip', 'canvas', 'slides']),
+    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes']), preset('Creativo', 'palette', ['clip', 'photo', 'slides']),
       h('button', { class: 'preset', onclick: () => { S.sel.clear(); refresh(); } }, icon('circle-off', 14), 'Ninguna')),
     grid);
   footerBtns(sum, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => go(0) }, icon('arrow-left'), 'Atrás'), nextBtn);
@@ -215,7 +215,7 @@ function options() {
       h('div', { class: 'note' }, `Espacio necesario aproximado: ${fmtSize(t.disk)}${S.info.free ? ' · disponible: ' + fmtSize(S.info.free) : ''}`)),
     opt('desktop', 'monitor', 'Acceso directo en el escritorio', 'Un icono por cada app instalada.'),
     opt('startMenu', 'layout-grid', S.info.platform === 'win' ? 'Accesos en el menú Inicio' : S.info.platform === 'mac' ? 'Añadir a Aplicaciones' : 'Añadir al menú de aplicaciones', 'Encuéntralas desde el buscador del sistema.'),
-    S.info.platform === 'win' ? opt('associate', 'file-check', 'Asociar tipos de archivo', 'Abre .awd, .asx, .asl, .acp y .aci con doble clic.') : null,
+    S.info.platform === 'win' ? opt('associate', 'file-check', 'Asociar tipos de archivo', 'Abre .awd, .asx, .asl, .acp y .aph con doble clic.') : null,
     opt('launch', 'rocket', 'Abrir al terminar', 'Lanza la primera app instalada.'),
     h('div', { class: 'card', style: { marginTop: '14px' } }, h('h4', {}, icon('package', 15), 'Se instalará'),
       h('div', { class: 'sel-apps' }, t.ids.map((id) => h('span', {}, h('img', { src: ICON(id) }), APPS[id].name, h('small', { style: { color: 'var(--text-3)' } }, ' v' + source(id).version))))));

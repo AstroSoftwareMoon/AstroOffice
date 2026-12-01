@@ -54,14 +54,14 @@ export const APPS = {
     colors: ['#22D3EE', '#6366F1'],
     ext: 'acp',
   },
-  canvas: {
-    id: 'canvas',
-    name: 'AstroCanvas',
-    short: 'Canvas',
-    kind: 'Editor de imágenes y dibujo',
-    description: 'Capas, pinceles con presión, formas, texto, degradados, ajustes y filtros. Retoca fotos o ilustra desde cero y exporta a PNG, JPG o WebP.',
+  photo: {
+    id: 'photo',
+    name: 'AstroPhoto',
+    short: 'Photo',
+    kind: 'Editor de fotos y dibujo',
+    description: 'Tu «Photoshop»: capas con modos de fusión, selecciones, pinceles con presión, degradados, texto, ajustes y filtros. Exporta a PNG, JPG o WebP.',
     colors: ['#FBBF24', '#F43F5E'],
-    ext: 'aci',
+    ext: 'aph',
   },
 };
 
@@ -135,7 +135,7 @@ const GLYPHS = {
     <rect x="150" y="386" width="212" height="22" rx="11" fill="#fff" opacity=".9"/>
     <rect x="150" y="386" width="120" height="22" rx="11" fill="${c[0]}"/>
     <circle cx="270" cy="397" r="16" fill="#fff" stroke="${c[0]}" stroke-width="6"/>`,
-  canvas: (c) => `
+  photo: (c) => `
     <path d="M256 104c-90 0-160 64-160 146 0 70 52 118 112 118 30 0 34-22 34-38 0-22 18-36 40-36h34c54 0 94-34 94-88 0-60-68-102-154-102z" fill="#fff"/>
     <circle cx="176" cy="224" r="20" fill="${c[0]}"/><circle cx="232" cy="168" r="20" fill="${c[1]}"/>
     <circle cx="306" cy="170" r="20" fill="#8b5cf6"/><circle cx="356" cy="222" r="20" fill="#22d3ee"/>

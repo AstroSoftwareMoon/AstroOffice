@@ -19,7 +19,7 @@
     "start:slides": "node scripts/build.mjs slides --dev && electron dist/slides/main.js",
     "start:notes": "node scripts/build.mjs notes --dev && electron dist/notes/main.js",
     "start:clip": "node scripts/build.mjs clip --dev && electron dist/clip/main.js",
-    "start:canvas": "node scripts/build.mjs canvas --dev && electron dist/canvas/main.js",
+    "start:photo": "node scripts/build.mjs photo --dev && electron dist/photo/main.js",
     "start:installer": "node scripts/build.mjs installer --dev && electron dist/installer/main.js"
   },
   "devDependencies": {
