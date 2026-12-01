@@ -45,6 +45,24 @@ export const APPS = {
     colors: ['#B15CFF', '#FF5CC8'],
     ext: 'md',
   },
+  clip: {
+    id: 'clip',
+    name: 'AstroClip',
+    short: 'Clip',
+    kind: 'Editor de video',
+    description: 'Línea de tiempo multipista, recortes, textos animados, filtros, transiciones y música. Exporta a MP4/WebM sin salir de tu equipo.',
+    colors: ['#22D3EE', '#6366F1'],
+    ext: 'acp',
+  },
+  canvas: {
+    id: 'canvas',
+    name: 'AstroCanvas',
+    short: 'Canvas',
+    kind: 'Editor de imágenes y dibujo',
+    description: 'Capas, pinceles con presión, formas, texto, degradados, ajustes y filtros. Retoca fotos o ilustra desde cero y exporta a PNG, JPG o WebP.',
+    colors: ['#FBBF24', '#F43F5E'],
+    ext: 'aci',
+  },
 };
 
 const sparkles = (fill = '#fff') => `
@@ -110,6 +128,19 @@ const GLYPHS = {
     <rect x="286" y="246" width="56" height="14" rx="7" fill="${c[1]}" opacity=".5"/>
     <rect x="218" y="320" width="138" height="14" rx="7" fill="${c[1]}" opacity=".3"/>
     <path d="M330 96h40v86l-20-16-20 16z" fill="${c[1]}"/>`,
+  clip: (c) => `
+    <rect x="96" y="132" width="320" height="236" rx="34" fill="#fff"/>
+    <g fill="${c[1]}" opacity=".35"><rect x="116" y="150" width="26" height="20" rx="5"/><rect x="116" y="330" width="26" height="20" rx="5"/><rect x="370" y="150" width="26" height="20" rx="5"/><rect x="370" y="330" width="26" height="20" rx="5"/></g>
+    <path d="M226 196v108l92-54z" fill="${c[1]}"/>
+    <rect x="150" y="386" width="212" height="22" rx="11" fill="#fff" opacity=".9"/>
+    <rect x="150" y="386" width="120" height="22" rx="11" fill="${c[0]}"/>
+    <circle cx="270" cy="397" r="16" fill="#fff" stroke="${c[0]}" stroke-width="6"/>`,
+  canvas: (c) => `
+    <path d="M256 104c-90 0-160 64-160 146 0 70 52 118 112 118 30 0 34-22 34-38 0-22 18-36 40-36h34c54 0 94-34 94-88 0-60-68-102-154-102z" fill="#fff"/>
+    <circle cx="176" cy="224" r="20" fill="${c[0]}"/><circle cx="232" cy="168" r="20" fill="${c[1]}"/>
+    <circle cx="306" cy="170" r="20" fill="#8b5cf6"/><circle cx="356" cy="222" r="20" fill="#22d3ee"/>
+    <path d="M330 300l70 96" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
+    <path d="M318 284l24 34" stroke="${c[1]}" stroke-width="30" stroke-linecap="round"/>`,
 };
 
 export function appIconSVG(id) {

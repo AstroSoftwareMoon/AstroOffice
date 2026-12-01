@@ -1,0 +1,346 @@
+// Instalador modular de AstroOffice: elige qué apps instalar y las descarga
+// desde GitHub Releases (o desde paquetes locales para instalar sin conexión).
+const { app, BrowserWindow, ipcMain, dialog, shell, net, nativeTheme, Menu } = require('electron');
+const path = require('node:path');
+// original-fs evita que Electron trate los app.asar de los paquetes como carpetas
+const fs = require('original-fs');
+const asarFs = require('node:fs');
+const os = require('node:os');
+const crypto = require('node:crypto');
+const { execFile, spawn } = require('node:child_process');
+const { extractZip, flattenSingleRoot } = require('./extract.js');
+
+const REPO = 'AstroSoftwareMoon/AstroOffice';
+const SUITE = 'AstroOffice';
+const APP_META = {
+  writer: { name: 'AstroWriter', ext: 'awd' },
+  sheets: { name: 'AstroSheets', ext: 'asx' },
+  slides: { name: 'AstroSlides', ext: 'asl' },
+  notes: { name: 'AstroNotes', ext: null },
+  clip: { name: 'AstroClip', ext: 'acp' },
+  canvas: { name: 'AstroCanvas', ext: 'aci' },
+};
+const plat = process.platform === 'win32' ? 'win' : process.platform === 'darwin' ? 'mac' : 'linux';
+const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
+const uninstallMode = process.argv.includes('--uninstall');
+
+app.setName('AstroOffice Setup');
+if (process.platform === 'win32') app.setAppUserModelId('com.astrosoftwaremoon.astrooffice.setup');
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let win = null;
+const statePath = () => path.join(app.getPath('userData'), 'installer-state.json');
+const readJSON = (p, d = null) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+const writeJSON = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(v, null, 2)); };
+
+function defaultDir() {
+  if (plat === 'win') return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', SUITE);
+  if (plat === 'mac') return path.join(os.homedir(), 'Applications', SUITE);
+  return path.join(os.homedir(), '.local', 'share', SUITE);
+}
+function installDir() { return readJSON(statePath(), {})?.dir || defaultDir(); }
+const manifestPath = (dir) => path.join(dir, 'astrooffice.json');
+function manifest(dir = installDir()) { return readJSON(manifestPath(dir), { components: {} }); }
+
+function exePath(dir, id) {
+  const name = APP_META[id].name;
+  if (plat === 'win') return path.join(dir, name, `${name}.exe`);
+  if (plat === 'mac') return path.join(dir, `${name}.app`);
+  return path.join(dir, name, name.toLowerCase());
+}
+function compDir(dir, id) { return plat === 'mac' ? path.join(dir, `${APP_META[id].name}.app`) : path.join(dir, APP_META[id].name); }
+const assetName = (id, version) => `${APP_META[id].name}-${version}-${plat}-${arch}.zip`;
+
+function packagesDirs() {
+  const base = process.env.PORTABLE_EXECUTABLE_DIR || (process.env.APPIMAGE ? path.dirname(process.env.APPIMAGE) : path.dirname(app.getPath('exe')));
+  return [path.join(base, 'packages'), base, path.join(process.cwd(), 'packages')];
+}
+function localPackages() {
+  const found = {};
+  for (const d of packagesDirs()) {
+    let names = [];
+    try { names = fs.readdirSync(d); } catch { continue; }
+    for (const id of Object.keys(APP_META)) {
+      const re = new RegExp(`^${APP_META[id].name}-([\\d.]+(?:-[\\w.]+)?)-${plat}-${arch}\\.zip$`);
+      for (const n of names) { const m = re.exec(n); if (m && !found[id]) found[id] = { path: path.join(d, n), version: m[1], size: fs.statSync(path.join(d, n)).size }; }
+    }
+  }
+  return found;
+}
+
+/* ---------------------------------------------------------- GitHub */
+async function fetchJSON(url) {
+  const r = await net.fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'AstroOffice-Installer' } });
+  if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
+  return r.json();
+}
+async function releases() {
+  const list = await fetchJSON(`https://api.github.com/repos/${REPO}/releases?per_page=15`);
+  return list.filter((r) => !r.draft).map((r) => ({
+    tag: r.tag_name, version: r.tag_name.replace(/^v/, ''), name: r.name || r.tag_name, prerelease: r.prerelease, published: r.published_at, page: r.html_url, notes: (r.body || '').slice(0, 4000),
+    assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })),
+  }));
+}
+async function checksums(rel) {
+  const a = rel.assets.find((x) => x.name === 'SHA256SUMS.txt');
+  if (!a) return {};
+  const r = await net.fetch(a.url);
+  if (!r.ok) return {};
+  const out = {};
+  for (const line of (await r.text()).split('\n')) { const m = /^([a-f0-9]{64})\s+\*?(.+)$/.exec(line.trim()); if (m) out[m[2].trim()] = m[1]; }
+  return out;
+}
+
+/* ---------------------------------------------------------- Descarga */
+async function download(url, dest, onProgress, signal) {
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const r = await net.fetch(url, { signal });
+      if (!r.ok) throw new Error(`Descarga fallida (${r.status})`);
+      const total = +r.headers.get('content-length') || 0;
+      const hash = crypto.createHash('sha256');
+      const out = fs.createWriteStream(dest);
+      const reader = r.body.getReader();
+      let got = 0; const t0 = Date.now();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        hash.update(value);
+        if (!out.write(Buffer.from(value))) await new Promise((res) => out.once('drain', res));
+        got += value.length;
+        onProgress(got, total, got / Math.max(0.001, (Date.now() - t0) / 1000));
+      }
+      await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
+      return hash.digest('hex');
+    } catch (e) {
+      lastErr = e;
+      if (signal?.aborted) throw new Error('Instalación cancelada');
+      await new Promise((res) => setTimeout(res, 1200 * attempt));
+    }
+  }
+  throw lastErr;
+}
+function sha256File(p) {
+  return new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(p).on('data', (d) => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
+}
+
+/* ---------------------------------------------------------- Integración con el sistema */
+const run = (cmd, args) => new Promise((res) => execFile(cmd, args, { windowsHide: true }, (err, stdout) => res(err ? null : stdout)));
+function startMenuDir() { return path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', SUITE); }
+function linuxDesktopFile(id) { return path.join(os.homedir(), '.local', 'share', 'applications', `astrooffice-${id}.desktop`); }
+
+async function integrate(dir, id, opts) {
+  const name = APP_META[id].name;
+  const exe = exePath(dir, id);
+  const created = [];
+  if (plat === 'win') {
+    const lnk = (p) => { fs.mkdirSync(path.dirname(p), { recursive: true }); shell.writeShortcutLink(p, 'create', { target: exe, icon: exe, iconIndex: 0, description: name, appUserModelId: `com.astrosoftwaremoon.${id}` }); created.push(p); };
+    if (opts.desktop) lnk(path.join(app.getPath('desktop'), `${name}.lnk`));
+    if (opts.startMenu) lnk(path.join(startMenuDir(), `${name}.lnk`));
+    const ext = APP_META[id].ext;
+    if (opts.associate && ext) {
+      const prog = `AstroOffice.${ext}`;
+      await run('reg', ['add', `HKCU\\Software\\Classes\\.${ext}`, '/ve', '/d', prog, '/f']);
+      await run('reg', ['add', `HKCU\\Software\\Classes\\${prog}`, '/ve', '/d', `Documento de ${name}`, '/f']);
+      await run('reg', ['add', `HKCU\\Software\\Classes\\${prog}\\DefaultIcon`, '/ve', '/d', `"${exe}",0`, '/f']);
+      await run('reg', ['add', `HKCU\\Software\\Classes\\${prog}\\shell\\open\\command`, '/ve', '/d', `"${exe}" "%1"`, '/f']);
+    }
+  } else if (plat === 'linux') {
+    const iconDir = path.join(dir, 'icons');
+    fs.mkdirSync(iconDir, { recursive: true });
+    const icon = path.join(iconDir, `${id}.png`);
+    fs.writeFileSync(icon, asarFs.readFileSync(path.join(__dirname, 'icons', `${id}.png`)));
+    let noSandbox = '';
+    try { if (fs.readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1') noSandbox = ' --no-sandbox'; } catch { /* sin restricción */ }
+    const entry = `[Desktop Entry]\nType=Application\nName=${name}\nComment=${opts.comment || ''}\nExec="${exe}"${noSandbox} %U\nIcon=${icon}\nTerminal=false\nCategories=Office;\nStartupWMClass=${name}\n`;
+    const df = linuxDesktopFile(id);
+    fs.mkdirSync(path.dirname(df), { recursive: true });
+    if (opts.startMenu) { fs.writeFileSync(df, entry, { mode: 0o755 }); created.push(df); }
+    if (opts.desktop) {
+      const desk = path.join(app.getPath('desktop'), `${name}.desktop`);
+      try { fs.writeFileSync(desk, entry, { mode: 0o755 }); created.push(desk); run('gio', ['set', desk, 'metadata::trusted', 'true']); } catch { /* sin escritorio */ }
+    }
+    run('update-desktop-database', [path.dirname(df)]);
+  } else if (plat === 'mac') {
+    run('xattr', ['-dr', 'com.apple.quarantine', exe]);
+    if (opts.desktop) {
+      const link = path.join(app.getPath('desktop'), name + '.app');
+      try { fs.rmSync(link, { force: true }); fs.symlinkSync(exe, link); created.push(link); } catch { /* ignorar */ }
+    }
+  }
+  return created;
+}
+
+async function registerUninstall(dir, m) {
+  if (plat !== 'win') return;
+  const src = process.env.PORTABLE_EXECUTABLE_FILE;
+  const setup = path.join(dir, 'AstroOffice Setup.exe');
+  if (src && fs.existsSync(src) && path.resolve(src) !== path.resolve(setup)) { try { fs.copyFileSync(src, setup); } catch { /* en uso */ } }
+  if (!fs.existsSync(setup)) return;
+  const key = `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${SUITE}`;
+  const size = Object.values(m.components).reduce((a, c) => a + (c.size || 0), 0);
+  const vals = [['DisplayName', 'REG_SZ', SUITE], ['DisplayVersion', 'REG_SZ', m.version || '1.0.0'], ['Publisher', 'REG_SZ', 'AstroSoftwareMoon'],
+    ['DisplayIcon', 'REG_SZ', `"${setup}",0`], ['InstallLocation', 'REG_SZ', dir], ['UninstallString', 'REG_SZ', `"${setup}" --uninstall`],
+    ['ModifyPath', 'REG_SZ', `"${setup}"`], ['URLInfoAbout', 'REG_SZ', `https://github.com/${REPO}`], ['NoRepair', 'REG_DWORD', '1'], ['EstimatedSize', 'REG_DWORD', String(Math.round(size / 1024))]];
+  for (const [n, t, v] of vals) await run('reg', ['add', key, '/v', n, '/t', t, '/d', v, '/f']);
+}
+
+/* ---------------------------------------------------------- Instalar / desinstalar */
+let abort = null;
+async function install({ components, dir, options, version }) {
+  const send = (ev) => win?.webContents.send('inst:progress', ev);
+  abort = new AbortController();
+  dir = path.resolve(dir);
+  fs.mkdirSync(dir, { recursive: true });
+  writeJSON(statePath(), { dir });
+  const m = manifest(dir);
+  m.version = version || m.version;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astrooffice-'));
+  const results = [];
+  try {
+    for (const c of components) {
+      const id = c.id;
+      try {
+        let zip = c.localPath;
+        if (!zip) {
+          zip = path.join(tmp, path.basename(new URL(c.url).pathname));
+          send({ id, phase: 'download', received: 0, total: c.size || 0 });
+          const digest = await download(c.url, zip, (got, total, speed) => send({ id, phase: 'download', received: got, total: total || c.size, speed }), abort.signal);
+          if (c.sha256) {
+            send({ id, phase: 'verify' });
+            if (digest !== c.sha256) throw new Error('La suma de verificación SHA-256 no coincide: el archivo está dañado.');
+          }
+        } else if (c.sha256) {
+          send({ id, phase: 'verify' });
+          if ((await sha256File(zip)) !== c.sha256) throw new Error('El paquete local no supera la verificación SHA-256.');
+        }
+        if (abort.signal.aborted) throw new Error('Instalación cancelada');
+        send({ id, phase: 'extract', done: 0 });
+        const target = compDir(dir, id);
+        const staging = path.join(tmp, id + '-x');
+        fs.rmSync(staging, { recursive: true, force: true });
+        await extractZip(zip, staging, (done, _t, n, total) => send({ id, phase: 'extract', files: n, totalFiles: total, done }));
+        flattenSingleRoot(staging);
+        fs.rmSync(target, { recursive: true, force: true });
+        if (plat === 'mac') {
+          const appBundle = fs.readdirSync(staging).find((n) => n.endsWith('.app'));
+          if (!appBundle) throw new Error('El paquete no contiene una aplicación de macOS');
+          fs.renameSync(path.join(staging, appBundle), target);
+        } else {
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          try { fs.renameSync(staging, target); } catch { fs.cpSync(staging, target, { recursive: true }); }
+        }
+        send({ id, phase: 'shortcut' });
+        const shortcuts = await integrate(dir, id, options);
+        m.components[id] = { version: c.version || version, path: target, exe: exePath(dir, id), installedAt: new Date().toISOString(), size: c.size || 0, shortcuts };
+        writeJSON(manifestPath(dir), m);
+        send({ id, phase: 'done' });
+        results.push({ id, ok: true });
+      } catch (e) {
+        const msg = e.code === 'EBUSY' || e.code === 'EPERM' ? 'La aplicación está abierta. Ciérrala y vuelve a intentarlo.' : e.message;
+        send({ id, phase: 'error', error: msg });
+        results.push({ id, ok: false, error: msg });
+        if (abort.signal.aborted) break;
+      }
+    }
+    await registerUninstall(dir, m);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    abort = null;
+  }
+  return results;
+}
+
+async function uninstall({ ids }) {
+  const dir = installDir();
+  const m = manifest(dir);
+  for (const id of ids) {
+    const c = m.components[id];
+    if (!c) continue;
+    for (const s of c.shortcuts || []) fs.rmSync(s, { force: true });
+    if (plat === 'linux') fs.rmSync(linuxDesktopFile(id), { force: true });
+    if (plat === 'win' && APP_META[id].ext) {
+      await run('reg', ['delete', `HKCU\\Software\\Classes\\.${APP_META[id].ext}`, '/f']);
+      await run('reg', ['delete', `HKCU\\Software\\Classes\\AstroOffice.${APP_META[id].ext}`, '/f']);
+    }
+    try { fs.rmSync(c.path, { recursive: true, force: true }); } catch (e) { return { ok: false, error: e.code === 'EBUSY' ? `Cierra ${APP_META[id].name} e inténtalo de nuevo.` : e.message }; }
+    delete m.components[id];
+  }
+  if (Object.keys(m.components).length) { writeJSON(manifestPath(dir), m); return { ok: true }; }
+  // Desinstalación completa
+  fs.rmSync(manifestPath(dir), { force: true });
+  fs.rmSync(path.join(dir, 'icons'), { recursive: true, force: true });
+  if (plat === 'win') {
+    await run('reg', ['delete', `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${SUITE}`, '/f']);
+    fs.rmSync(startMenuDir(), { recursive: true, force: true });
+    const setup = path.join(dir, 'AstroOffice Setup.exe');
+    if (fs.existsSync(setup)) {
+      // el propio instalador no puede borrarse mientras se ejecuta: se elimina al cerrar
+      spawn('cmd.exe', ['/c', 'ping 127.0.0.1 -n 4 > nul & rmdir /s /q', `"${dir}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true }).unref();
+    }
+  } else {
+    try { if (!fs.readdirSync(dir).length) fs.rmdirSync(dir); } catch { /* ignorar */ }
+  }
+  fs.rmSync(statePath(), { force: true });
+  return { ok: true, complete: true };
+}
+
+/* ---------------------------------------------------------- Ventana */
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1040, height: 680, resizable: false, maximizable: false, frame: false, show: false, title: 'Instalador de AstroOffice',
+    backgroundColor: '#0b0b1e', icon: path.join(__dirname, 'icon.png'),
+    titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  win.once('ready-to-show', () => win.show());
+  win.loadFile(path.join(__dirname, 'index.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.on('close', (e) => {
+    if (!abort) return;
+    const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Cancelar instalación', 'Continuar'], defaultId: 1, cancelId: 1, message: 'La instalación está en curso.', detail: '¿Quieres cancelarla y salir?' });
+    if (r === 1) e.preventDefault(); else abort.abort();
+  });
+}
+const fromWin = (e) => e.sender === win?.webContents;
+const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromWin(e)) throw new Error('origen no permitido'); return fn(...a); });
+
+handle('inst:info', () => {
+  const dir = installDir();
+  const m = manifest(dir);
+  for (const [id, c] of Object.entries(m.components)) if (!fs.existsSync(c.path)) delete m.components[id];
+  let free = null;
+  try { const st = fs.statfsSync(fs.existsSync(dir) ? dir : os.homedir()); free = st.bavail * st.bsize; } catch { /* sin datos */ }
+  return { version: app.getVersion(), platform: plat, arch, os: `${os.type()} ${os.release()}`, dir, defaultDir: defaultDir(), installed: m.components, suiteVersion: m.version, uninstall: uninstallMode, local: localPackages(), free, dark: nativeTheme.shouldUseDarkColors };
+});
+handle('inst:releases', async () => {
+  const list = await releases();
+  return list;
+});
+handle('inst:checksums', async (rel) => checksums(rel));
+handle('inst:choose-dir', async (cur) => {
+  const r = await dialog.showOpenDialog(win, { title: 'Carpeta de instalación', defaultPath: cur, properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const p = r.filePaths[0];
+  return path.basename(p).toLowerCase() === SUITE.toLowerCase() ? p : path.join(p, SUITE);
+});
+handle('inst:install', (payload) => install(payload));
+handle('inst:cancel', () => { abort?.abort(); });
+handle('inst:uninstall', (payload) => uninstall(payload));
+handle('inst:launch', (id) => {
+  const c = manifest().components[id];
+  if (!c) return false;
+  if (plat === 'mac') spawn('open', [c.exe], { detached: true, stdio: 'ignore' }).unref();
+  else spawn(c.exe, [], { detached: true, stdio: 'ignore', cwd: path.dirname(c.exe) }).unref();
+  return true;
+});
+handle('inst:open-dir', () => shell.openPath(installDir()));
+ipcMain.on('win:minimize', (e) => fromWin(e) && win.minimize());
+ipcMain.on('win:close', (e) => fromWin(e) && win.close());
+ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\/github\.com\//.test(String(url))) shell.openExternal(url); });
+
+app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('window-all-closed', () => app.quit());

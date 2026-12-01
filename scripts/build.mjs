@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const ALL = ['writer', 'sheets', 'slides', 'notes', 'installer'];
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'clip', 'canvas', 'installer'];
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const targets = args.filter((a) => !a.startsWith('--'));
@@ -19,8 +19,8 @@ async function buildOne(id) {
   await fs.mkdir(out, { recursive: true });
   const common = { bundle: true, minify: !dev, sourcemap: dev ? 'inline' : false, logLevel: 'warning', legalComments: 'none' };
   await Promise.all([
-    esbuild.build({ ...common, entryPoints: [path.join(srcDir(id), 'main.js')], outfile: path.join(out, 'main.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
-    esbuild.build({ ...common, entryPoints: [id === 'installer' ? path.join(srcDir(id), 'preload.js') : path.join(root, 'src/main/preload.js')], outfile: path.join(out, 'preload.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
+    esbuild.build({ ...common, entryPoints: [path.join(srcDir(id), 'main.js')], outfile: path.join(out, 'main.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'original-fs'] }),
+    esbuild.build({ ...common, entryPoints: [id === 'installer' ? path.join(srcDir(id), 'preload.js') : path.join(root, 'src/main/preload.js')], outfile: path.join(out, 'preload.js'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'original-fs'] }),
     esbuild.build({
       ...common, entryPoints: [path.join(srcDir(id), 'renderer.js')], outfile: path.join(out, 'renderer.js'), platform: 'browser', format: 'esm', target: 'chrome120',
       loader: { '.woff2': 'file', '.woff': 'file', '.ttf': 'file', '.png': 'file', '.svg': 'text' }, assetNames: 'assets/[name]-[hash]',
@@ -29,6 +29,11 @@ async function buildOne(id) {
   ]);
   await fs.copyFile(path.join(srcDir(id), 'index.html'), path.join(out, 'index.html'));
   await fs.copyFile(path.join(root, 'build/icons', `${id}.png`), path.join(out, 'icon.png'));
+  if (id === 'installer') {
+    // iconos de cada app para los accesos directos de Linux
+    await fs.mkdir(path.join(out, 'icons'), { recursive: true });
+    for (const a of ALL.filter((x) => x !== 'installer')) await fs.copyFile(path.join(root, 'build/icons', `${a}.png`), path.join(out, 'icons', `${a}.png`));
+  }
   console.log(`✔ ${id}`);
 }
 
