@@ -4,6 +4,10 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.2': [
+    '📅 Nueva app: **AstroAgenda**, agenda y calendario con recordatorios y archivos .ics.',
+    '🧹 Sin compilaciones duplicadas al publicar (ya no aparecen avisos rojos falsos en GitHub).',
+  ],
   '1.0.1': [
     '🎨 Nuevo logo de AstroOffice.',
     '🌐 El instalador ya no se queda en «sin conexión» cuando GitHub limita las consultas: usa una vía de respaldo y muestra el motivo exacto con un botón para reintentar.',
@@ -24,6 +28,7 @@ ${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c
 - 📊 **AstroSheets**: hojas de cálculo con 87 funciones en español e inglés, gráficos, formato condicional y compatibilidad con Excel (.xlsx).
 - 🎞️ **AstroSlides**: presentaciones con 8 temas, transiciones, modo presentador y exportación a PowerPoint (.pptx) y PDF.
 - 🗒️ **AstroNotes**: notas en Markdown con cuadernos, etiquetas, tareas y búsqueda instantánea.
+- 📅 **AstroAgenda**: calendario con vistas de día, semana, mes y lista, eventos repetidos, recordatorios e importación/exportación .ics.
 - ✉️ **AstroMail**: correo de Gmail, Yahoo, iCloud y cualquier servidor IMAP/SMTP, con bloqueo de rastreadores y contraseñas cifradas.
 - 🎬 **AstroClip**: editor de video con línea de tiempo multipista, textos animados, filtros, fundidos y música.
 - 🎨 **AstroPhoto**: editor de fotos con capas, modos de fusión, selecciones, pinceles con presión, ajustes y filtros.

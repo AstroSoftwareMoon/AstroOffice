@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
-  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Editor de video · Editor de fotos<br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · Editor de video · Editor de fotos<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
 </p>
 
@@ -81,6 +81,11 @@ Conecta **Gmail, Yahoo, iCloud, Zoho, GMX, Fastmail** o cualquier servidor **IMA
 
 > Para Gmail, Yahoo e iCloud necesitas una **contraseña de aplicación** (la app te explica cómo crearla). Las cuentas personales de Outlook/Hotmail exigen inicio de sesión de Microsoft (OAuth), que todavía no está soportado.
 
+### 📅 AstroAgenda — agenda y calendario
+<img src="docs/images/agenda.png" alt="AstroAgenda" width="100%">
+
+Vistas de **día, semana, mes y lista**, mini calendario, varios **calendarios de colores** que puedes mostrar u ocultar, eventos de **día completo** y con hora, **repeticiones** (diarias, semanales, mensuales y anuales, con fecha de fin y opción de eliminar solo una), **recordatorios** con aviso del sistema, crear eventos **arrastrando** en la cuadrícula y moverlos o alargarlos con el ratón, búsqueda, línea de la hora actual, atajos (T, D, W, M, L) e **importación/exportación .ics** compatible con Google Calendar, Outlook y Apple Calendar.
+
 ### 🎬 AstroClip — editor de video
 <img src="docs/images/clip-dark.png" alt="AstroClip" width="100%">
 
@@ -101,6 +106,7 @@ Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀�
   <img src="docs/images/slides-dark.png" width="49%" alt="AstroSlides en modo oscuro">
   <img src="docs/images/notes-dark.png" width="49%" alt="AstroNotes en modo oscuro">
   <img src="docs/images/mail-dark.png" width="49%" alt="AstroMail en modo oscuro">
+  <img src="docs/images/agenda-dark.png" width="49%" alt="AstroAgenda en modo oscuro">
   <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
   <img src="docs/images/clip.png" width="49%" alt="AstroClip en modo claro">
 </p>
@@ -130,7 +136,7 @@ Requisitos: **Node.js 22** y npm.
 
 ```bash
 npm install
-npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:clip, start:photo, start:installer
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:clip, start:photo, start:installer
 npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
 npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
 ```
@@ -141,7 +147,7 @@ Estructura:
 src/
   shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
   main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
-  apps/        writer · sheets · slides · notes · mail · clip · photo
+  apps/        writer · sheets · slides · notes · mail · agenda · clip · photo
   installer/   instalador modular (descargas, verificación, extracción, accesos directos)
 scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)

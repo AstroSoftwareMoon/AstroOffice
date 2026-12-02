@@ -18,6 +18,7 @@ const APP_META = {
   slides: { name: 'AstroSlides', ext: 'asl' },
   notes: { name: 'AstroNotes', ext: null },
   mail: { name: 'AstroMail', ext: null },
+  agenda: { name: 'AstroAgenda', ext: null },
   clip: { name: 'AstroClip', ext: 'acp' },
   photo: { name: 'AstroPhoto', ext: 'aph' },
 };

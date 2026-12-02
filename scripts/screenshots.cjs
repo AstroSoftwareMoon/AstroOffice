@@ -15,6 +15,7 @@ const SETUP = {
   sheets: async (win) => { await win.click('text=Presupuesto mensual'); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
   slides: async (win) => { await win.click('text=Pitch de startup'); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
   notes: async () => {},
+  agenda: async (win) => { await win.click('.tev >> nth=1'); await win.waitForTimeout(400); },
   mail: async (win) => { const b = await win.$('text=Explorar la demo'); if (b) await b.click(); await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
   clip: async (win) => {
     if (!media) return;

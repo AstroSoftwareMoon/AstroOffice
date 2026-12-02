@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-agenda" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FB7185"/><stop offset="1" stop-color="#E11D48"/>
+    </linearGradient>
+    <radialGradient id="glow-agenda" cx=".28" cy=".2" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh-agenda" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0b0b2a" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg-agenda)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glow-agenda)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+  
+  <g fill="#fff">
+    <path d="M410 92l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" opacity=".9"/>
+    <circle cx="380" cy="150" r="5" opacity=".55"/>
+    <circle cx="112" cy="420" r="4" opacity=".4"/>
+  </g>
+  <g filter="url(#sh-agenda)">
+    <rect x="104" y="124" width="304" height="282" rx="40" fill="#fff"/>
+    <path d="M104 164a40 40 0 0 1 40-40h224a40 40 0 0 1 40 40v40H104z" fill="#E11D48"/>
+    <rect x="168" y="96" width="24" height="64" rx="12" fill="#fff"/><rect x="320" y="96" width="24" height="64" rx="12" fill="#fff"/>
+    <text x="256" y="350" font-family="Arial, sans-serif" font-size="128" font-weight="800" fill="#E11D48" text-anchor="middle">31</text>
+    <circle cx="372" cy="372" r="46" fill="#FB7185" stroke="#fff" stroke-width="10"/>
+    <path d="M372 348v26l16 12" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

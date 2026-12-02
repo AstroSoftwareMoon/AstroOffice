@@ -54,6 +54,15 @@ export const APPS = {
     colors: ['#2DD4BF', '#3B82F6'],
     ext: 'eml',
   },
+  agenda: {
+    id: 'agenda',
+    name: 'AstroAgenda',
+    short: 'Agenda',
+    kind: 'Agenda y calendario',
+    description: 'Calendario con vistas de mes, semana, día y lista, eventos repetidos, recordatorios, calendarios de colores e importación/exportación .ics.',
+    colors: ['#FB7185', '#E11D48'],
+    ext: 'ics',
+  },
   clip: {
     id: 'clip',
     name: 'AstroClip',
@@ -143,6 +152,13 @@ const GLYPHS = {
     <path d="M112 350l100-82M400 350l-100-82" stroke="${c[0]}" stroke-width="14" stroke-linecap="round" opacity=".45"/>
     <circle cx="392" cy="150" r="40" fill="#ff4d6d"/>
     <text x="392" y="166" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">3</text>`,
+  agenda: (c) => `
+    <rect x="104" y="124" width="304" height="282" rx="40" fill="#fff"/>
+    <path d="M104 164a40 40 0 0 1 40-40h224a40 40 0 0 1 40 40v40H104z" fill="${c[1]}"/>
+    <rect x="168" y="96" width="24" height="64" rx="12" fill="#fff"/><rect x="320" y="96" width="24" height="64" rx="12" fill="#fff"/>
+    <text x="256" y="350" font-family="Arial, sans-serif" font-size="128" font-weight="800" fill="${c[1]}" text-anchor="middle">31</text>
+    <circle cx="372" cy="372" r="46" fill="${c[0]}" stroke="#fff" stroke-width="10"/>
+    <path d="M372 348v26l16 12" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   clip: (c) => `
     <rect x="96" y="132" width="320" height="236" rx="34" fill="#fff"/>
     <g fill="${c[1]}" opacity=".35"><rect x="116" y="150" width="26" height="20" rx="5"/><rect x="116" y="330" width="26" height="20" rx="5"/><rect x="370" y="150" width="26" height="20" rx="5"/><rect x="370" y="330" width="26" height="20" rx="5"/></g>

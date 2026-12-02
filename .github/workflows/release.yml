@@ -1,7 +1,8 @@
 name: Publicar versión
 
 # Publicar una versión (cualquiera de las dos formas):
-#  · En GitHub: Releases → «Draft a new release» → etiqueta v1.0.0 → «Publish release».
+#  · En GitHub: Releases → «Draft a new release» → etiqueta nueva v1.0.0 → «Publish release»
+#    (crear la etiqueta desde esa página lanza este flujo).
 #  · Desde la terminal: git tag v1.0.0 && git push origin v1.0.0
 # El flujo compila en Windows, macOS y Linux y sube todos los instaladores a esa versión.
 # También se puede lanzar a mano (solo compila y deja los archivos como artefactos).
@@ -12,17 +13,10 @@ on:
     # (los instaladores quedan como artefactos descargables en la pestaña Actions).
     branches: ['**']
     paths-ignore: ['**.md', 'docs/**']
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: write
-
-# Si una misma etiqueta dispara el flujo dos veces (etiqueta + versión), solo se ejecuta una.
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
