@@ -46,6 +46,8 @@ ${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c
 - 🗒️ **AstroNotes**: notas en Markdown con cuadernos, etiquetas, tareas y búsqueda instantánea.
 - 📅 **AstroAgenda**: calendario con vistas de día, semana, mes y lista, eventos repetidos, recordatorios e importación/exportación .ics.
 - ✉️ **AstroMail**: correo de Gmail, Yahoo, iCloud y cualquier servidor IMAP/SMTP, con bloqueo de rastreadores y contraseñas cifradas.
+- 📕 **AstroPDF**: lector y editor de PDF para resaltar, anotar, firmar, combinar, dividir y reordenar páginas.
+- 🧩 **AstroBoard**: pizarra infinita con notas adhesivas, formas, conectores, dibujo libre y plantillas.
 - 🎬 **AstroClip**: editor de video con línea de tiempo multipista, textos animados, filtros, fundidos y música.
 - 🎨 **AstroPhoto**: editor de fotos con capas, modos de fusión, selecciones, pinceles con presión, ajustes y filtros.
 
