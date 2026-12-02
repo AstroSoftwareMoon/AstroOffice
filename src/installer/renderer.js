@@ -119,9 +119,12 @@ function welcome() {
     S.releases.length ? S.releases.map((r, i) => h('option', { value: i, selected: r === S.release }, `${r.name}${r.prerelease ? ' (preliminar)' : i === 0 ? ' · última' : ''}`)) : [h('option', {}, 'Sin versiones publicadas')]);
   relSel.addEventListener('change', async () => { S.release = S.releases[+relSel.value]; S.sums = await I.checksums(S.release).catch(() => ({})); render(); });
   const localN = Object.keys(S.info.local).length;
-  const srcChip = S.netError
-    ? h('span', { class: 'chip ' + (localN ? 'warn' : 'err') }, icon(localN ? 'hard-drive' : 'wifi-off'), localN ? `Sin conexión · ${localN} paquetes locales` : 'Sin conexión con GitHub')
-    : S.release ? h('span', { class: 'chip ok' }, icon('cloud-download'), 'Descarga desde GitHub Releases') : h('span', { class: 'chip warn' }, icon('package-x'), 'Aún no hay versiones publicadas');
+  const srcChip = S.loadingReleases ? h('span', { class: 'chip' }, (() => { const i = icon('loader-circle'); i.classList.add('spin'); return i; })(), 'Buscando la última versión…')
+    : S.netError
+      ? h('div', {}, h('span', { class: 'chip ' + (localN ? 'warn' : 'err') }, icon(localN ? 'hard-drive' : 'wifi-off'), localN ? `Sin conexión · ${localN} paquetes locales` : 'No se pudo conectar con GitHub'),
+        h('div', { class: 'note', style: { marginTop: '6px' } }, S.netError),
+        h('button', { class: 'btn outline', style: { marginTop: '8px', height: '30px' }, onclick: () => loadReleases() }, icon('rotate-ccw'), 'Reintentar'))
+      : S.release ? h('span', { class: 'chip ok' }, icon('cloud-download'), 'Descarga desde GitHub Releases') : h('span', { class: 'chip warn' }, icon('package-x'), 'Aún no hay versiones publicadas');
   const lic = h('input', { type: 'checkbox', id: 'accept-license', checked: S.accepted });
   lic.addEventListener('change', () => { S.accepted = lic.checked; render(); });
   const box = h('div', {},
@@ -366,14 +369,19 @@ function uninstallScreen() {
   if (S.info.uninstall) { S.mode = 'uninstall'; S.accepted = true; render(); return; }
   if (Object.keys(S.info.installed).length) { S.sel = new Set(Object.keys(S.info.installed)); S.accepted = true; }
   render();
+  await loadReleases();
+})();
+async function loadReleases() {
+  S.loadingReleases = true; S.netError = null; render();
   try {
     S.releases = await I.releases();
     S.release = S.releases.find((r) => !r.prerelease) || S.releases[0] || null;
     if (S.release) S.sums = await I.checksums(S.release).catch(() => ({}));
-  } catch (e) { S.netError = e.message; }
+  } catch (e) { S.netError = String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); }
+  S.loadingReleases = false;
   if (!S.release && Object.keys(S.info.local).length) S.useLocal = true;
   render();
-})();
+}
 
 /* Modo demostración en navegador (sin Electron) */
 function mockInstaller() {

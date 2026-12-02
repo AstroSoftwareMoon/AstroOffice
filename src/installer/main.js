@@ -70,26 +70,69 @@ function localPackages() {
 }
 
 /* ---------------------------------------------------------- GitHub */
+const UA = { 'User-Agent': 'AstroOffice-Installer' };
+const timeout = (ms) => AbortSignal.timeout(ms);
 async function fetchJSON(url) {
-  const r = await net.fetch(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'AstroOffice-Installer' } });
+  const r = await net.fetch(url, { headers: { Accept: 'application/vnd.github+json', ...UA }, signal: timeout(15000) });
+  if (r.status === 403 || r.status === 429) throw new Error('GitHub limitó temporalmente las consultas desde tu red');
   if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
   return r.json();
 }
-async function releases() {
+const dl = (tag, name) => `https://github.com/${REPO}/releases/download/${tag}/${encodeURIComponent(name)}`;
+function parseSums(text) {
+  const out = {};
+  for (const line of text.split('\n')) { const m = /^([a-f0-9]{64})\s+\*?(.+)$/.exec(line.trim()); if (m) out[m[2].trim()] = m[1]; }
+  return out;
+}
+// Vía 1: API de GitHub (lista todas las versiones, con tamaños).
+async function releasesAPI() {
+  if (process.env.ASTRO_INSTALLER_NO_API) throw new Error('API desactivada (prueba)');
   const list = await fetchJSON(`https://api.github.com/repos/${REPO}/releases?per_page=15`);
   return list.filter((r) => !r.draft).map((r) => ({
     tag: r.tag_name, version: r.tag_name.replace(/^v/, ''), name: r.name || r.tag_name, prerelease: r.prerelease, published: r.published_at, page: r.html_url, notes: (r.body || '').slice(0, 4000),
-    assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })),
+    assets: r.assets.map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url })), source: 'api',
   }));
 }
+// Vía 2 (respaldo sin API): sigue la redirección pública de «latest» y lee el manifiesto
+// o SHA256SUMS.txt de la versión. No está sujeta al límite de consultas de la API.
+async function releasesWeb() {
+  const latest = (name) => `https://github.com/${REPO}/releases/latest/download/${encodeURIComponent(name)}`;
+  let files;
+  const man = await net.fetch(latest('astrooffice-manifest.json'), { headers: UA, signal: timeout(20000) }).catch(() => null);
+  if (man?.ok) files = (await man.json()).files;
+  else {
+    const sr = await net.fetch(latest('SHA256SUMS.txt'), { headers: UA, signal: timeout(20000) });
+    if (sr.status === 404) return [];
+    if (!sr.ok) throw new Error(`GitHub respondió ${sr.status}`);
+    files = Object.entries(parseSums(await sr.text())).map(([name, sha256]) => ({ name, sha256, size: 0 }));
+    // Tamaños de los paquetes de este equipo (para calcular espacio y progreso)
+    await Promise.all(files.filter((f) => f.name.endsWith(`-${plat}-${arch}.zip`)).map(async (f) => {
+      try {
+        const g = await net.fetch(latest(f.name), { headers: { ...UA, Range: 'bytes=0-0' }, signal: timeout(15000) });
+        f.size = +((g.headers.get('content-range') || '').split('/')[1]) || 0;
+        g.body?.cancel?.();
+      } catch { /* sin tamaño */ }
+    }));
+  }
+  const version = files.map((f) => /^AstroOffice-Setup-(.+?)-(win|mac|linux)-/.exec(f.name)?.[1] || /^Astro\w+-(\d[^-]*)-(win|mac|linux)-/.exec(f.name)?.[1]).find(Boolean);
+  if (!version) throw new Error('No se pudo identificar la última versión');
+  const tag = 'v' + version;
+  return [{ tag, version, name: `AstroOffice ${tag}`, prerelease: false, page: `https://github.com/${REPO}/releases/tag/${tag}`, notes: '',
+    assets: files.map((f) => ({ name: f.name, size: f.size, url: dl(tag, f.name) })), sums: Object.fromEntries(files.filter((f) => f.sha256).map((f) => [f.name, f.sha256])), source: 'web' }];
+}
+async function releases() {
+  try { return await releasesAPI(); } catch (apiErr) {
+    try { return await releasesWeb(); } catch (webErr) {
+      throw new Error(`${apiErr.message}. Respaldo: ${webErr.message}`.replace(/fetch failed|net::ERR_[A-Z_]+/g, (x) => (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/.test(x) ? 'sin conexión a internet' : x)));
+    }
+  }
+}
 async function checksums(rel) {
+  if (rel.sums && Object.keys(rel.sums).length) return rel.sums;
   const a = rel.assets.find((x) => x.name === 'SHA256SUMS.txt');
   if (!a) return {};
-  const r = await net.fetch(a.url);
-  if (!r.ok) return {};
-  const out = {};
-  for (const line of (await r.text()).split('\n')) { const m = /^([a-f0-9]{64})\s+\*?(.+)$/.exec(line.trim()); if (m) out[m[2].trim()] = m[1]; }
-  return out;
+  const r = await net.fetch(a.url, { headers: UA, signal: timeout(20000) });
+  return r.ok ? parseSums(await r.text()) : {};
 }
 
 /* ---------------------------------------------------------- Descarga */

@@ -1,24 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1B1446"/><stop offset="1" stop-color="#0A0A24"/>
-    </linearGradient>
-    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7C6CFF"/><stop offset=".55" stop-color="#5B5BF0"/><stop offset="1" stop-color="#22D3EE"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FF5CC8"/><stop offset=".5" stop-color="#FFB86B"/><stop offset="1" stop-color="#22D3EE"/>
-    </linearGradient>
-    <radialGradient id="shine" cx=".35" cy=".3" r=".7">
-      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="suite-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B5BF7"/><stop offset=".5" stop-color="#8B3CF6"/><stop offset="1" stop-color="#E9488F"/></linearGradient>
+    <radialGradient id="suite-hi" cx=".25" cy=".15" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="suite-lo" cx=".9" cy="1" r=".7"><stop offset="0" stop-color="#FFB86B" stop-opacity=".45"/><stop offset="1" stop-color="#FFB86B" stop-opacity="0"/></radialGradient>
+    <filter id="suite-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#2a0b5e" flood-opacity=".45"/></filter>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#sbg)"/>
-  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="#8B7BFF" stroke-opacity=".35" stroke-width="3"/>
-  <g fill="#fff"><circle cx="110" cy="120" r="3" opacity=".7"/><circle cx="400" cy="380" r="3" opacity=".5"/><circle cx="130" cy="390" r="2.5" opacity=".6"/><circle cx="370" cy="110" r="2" opacity=".6"/>
-  <path d="M396 132l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/></g>
-  <path d="M106 300c-20-40 90-110 200-140s180-20 160 20" stroke="url(#ring)" stroke-width="18" fill="none" stroke-linecap="round" opacity=".55"/>
-  <circle cx="256" cy="262" r="112" fill="url(#planet)"/>
-  <circle cx="256" cy="262" r="112" fill="url(#shine)"/>
-  <path d="M466 200c20 40-90 110-200 140S86 360 106 320" stroke="url(#ring)" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#suite-bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#suite-lo)"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#suite-hi)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="114.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>
+  <g filter="url(#suite-sh)">
+    <path d="M150 318 A124 42 -16 0 1 380 236" stroke="#fff" stroke-opacity=".55" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M178 378 L256 146 L334 378" stroke="#fff" stroke-width="54" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M380 236 A124 42 -16 0 1 150 318" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <circle cx="386" cy="232" r="13" fill="#FFD27A"/>
+    <path d="M364 112l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#fff"/>
+    <circle cx="130" cy="150" r="5" fill="#fff" opacity=".7"/><circle cx="408" cy="398" r="4" fill="#fff" opacity=".55"/>
+  </g>
 </svg>

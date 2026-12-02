@@ -88,6 +88,9 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Manifiesto para el instalador
+        run: node scripts/release-manifest.mjs out "${GITHUB_REF_NAME#v}"
+
       - name: Notas de la versión
         run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
 

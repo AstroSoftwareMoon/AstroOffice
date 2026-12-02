@@ -2,13 +2,22 @@
 import { APPS } from '../src/shared/brand.js';
 
 const v = process.argv[2] || '1.0.0';
+// Novedades por versión (la 1.0.0 usa la presentación general).
+const CHANGES = {
+  '1.0.1': [
+    '🎨 Nuevo logo de AstroOffice.',
+    '🌐 El instalador ya no se queda en «sin conexión» cuando GitHub limita las consultas: usa una vía de respaldo y muestra el motivo exacto con un botón para reintentar.',
+    '✉️ Nueva app: **AstroMail**, cliente de correo IMAP/SMTP.',
+    '🛠️ Correcciones para compilar en Windows y macOS.',
+  ],
+};
 const base = `https://github.com/AstroSoftwareMoon/AstroOffice/releases/download/v${v}`;
 const rows = Object.values(APPS).map((a) =>
   `| **${a.name}** — ${a.kind} | [Instalador .exe](${base}/${a.name}-Setup-${v}-win-x64.exe) · [.zip](${base}/${a.name}-${v}-win-x64.zip) | [Apple Silicon](${base}/${a.name}-${v}-mac-arm64.dmg) · [Intel](${base}/${a.name}-${v}-mac-x64.dmg) | [AppImage](${base}/${a.name}-${v}-linux-x86_64.AppImage) · [.zip](${base}/${a.name}-${v}-linux-x64.zip) |`);
 
 console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/AstroOffice/v${v}/docs/images/banner.png)
 
-**La primera versión de AstroOffice**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.
+${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}**${v === '1.0.0' ? 'La primera versión de AstroOffice' : 'AstroOffice'}**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.
 
 ## ✨ Qué incluye
 
