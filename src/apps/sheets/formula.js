@@ -70,7 +70,26 @@ export function tokenize(src) {
 
 /* --------------------------------------------------------------- Parser */
 const BP = { '=': 1, '<>': 1, '<': 1, '>': 1, '<=': 1, '>=': 1, '&': 2, '+': 3, '-': 3, '*': 4, '/': 4, '^': 5 };
+// Coma decimal al estilo del Excel en español: si la fórmula usa «;» para separar
+// argumentos, o no llama a funciones, «2,5» se interpreta como 2.5.
+export function normalizeDecimals(src) {
+  // Fuera de paréntesis una coma entre cifras siempre es decimal; dentro, solo si se usa «;» como separador.
+  const semi = src.includes(';');
+  let out = ''; let inStr = false; let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '"') inStr = !inStr;
+    if (!inStr) { if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1); }
+    if (!inStr && ch === ',' && (depth === 0 || semi) && /\d/.test(src[i - 1] || '') && /\d/.test(src[i + 1] || '')) {
+      const word = src.slice(0, i).match(/[A-Za-z$]*\$?\d*$/)[0];
+      if (!/[A-Za-z]/.test(word)) { out += '.'; continue; } // no tocar «A1,2» (referencia seguida de argumento)
+    }
+    out += ch;
+  }
+  return out;
+}
 export function parse(src) {
+  src = normalizeDecimals(src);
   const toks = tokenize(src);
   let p = 0;
   const peek = () => toks[p];
@@ -428,8 +447,8 @@ export const shiftFormula = (f, dr, dc) => transformRefs(f, (p) => ({ ...p, r: p
 // Traduce una fórmula a nombres de función en inglés y separadores «,» (formato de Excel).
 export function toExcelFormula(formula) {
   let toks;
-  try { toks = tokenize(formula.slice(1)); } catch { return formula.slice(1); }
-  const src = formula.slice(1);
+  const src = normalizeDecimals(formula.slice(1));
+  try { toks = tokenize(src); } catch { return src; }
   let out = ''; let last = 0;
   for (const t of toks) {
     let rep = null;

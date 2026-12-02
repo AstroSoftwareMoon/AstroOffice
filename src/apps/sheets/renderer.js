@@ -1448,12 +1448,17 @@ async function newFromTemplate(t) {
 /* ============================================================ Backstage */
 function templateThumb(t) {
   const w = t.build(); const s = w.sheets[0];
+  // Se calculan las fórmulas de la plantilla para mostrar los resultados reales en la miniatura
+  const savedWb = wb; wb = w; recalc();
+  const shown = {};
+  for (const k of Object.keys(s.cells)) { const [r, c] = k.split(',').map(Number); if (r < 12 && c < 5) shown[k] = display(getVal(0, r, c), s.cells[k].s); }
+  wb = savedWb; recalc();
   const tbl = h('table', { class: 'mini-grid' });
   for (let r = 0; r < 12; r++) {
     const tr = h('tr');
     for (let c = 0; c < 5; c++) {
       const cell = s.cells[key(r, c)];
-      const td = h('td', {}, cell && cell.v[0] !== '=' ? display(literal(cell.v), cell.s) : cell ? '∑' : '');
+      const td = h('td', {}, cell ? shown[key(r, c)] ?? '' : '');
       if (cell?.s) { td.style.fontWeight = cell.s.b ? '700' : ''; td.style.background = cell.s.bg || ''; td.style.color = cell.s.color || ''; }
       tr.append(td);
     }
