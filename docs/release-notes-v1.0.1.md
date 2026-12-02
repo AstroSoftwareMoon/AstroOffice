@@ -4,7 +4,6 @@
 
 - 🎨 Nuevo logo de AstroOffice.
 - 🌐 El instalador ya no se queda en «sin conexión» cuando GitHub limita las consultas: usa una vía de respaldo y muestra el motivo exacto con un botón para reintentar.
-- ✉️ Nueva app: **AstroMail**, cliente de correo IMAP/SMTP.
 - 🛠️ Correcciones para compilar en Windows y macOS.
 
 **AstroOffice**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.

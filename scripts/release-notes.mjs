@@ -7,7 +7,6 @@ const CHANGES = {
   '1.0.1': [
     '🎨 Nuevo logo de AstroOffice.',
     '🌐 El instalador ya no se queda en «sin conexión» cuando GitHub limita las consultas: usa una vía de respaldo y muestra el motivo exacto con un botón para reintentar.',
-    '✉️ Nueva app: **AstroMail**, cliente de correo IMAP/SMTP.',
     '🛠️ Correcciones para compilar en Windows y macOS.',
   ],
 };
