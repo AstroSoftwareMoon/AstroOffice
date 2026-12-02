@@ -38,6 +38,7 @@ const CHECKS = {
     });
   },
   photo: async (win) => win.evaluate(() => { const T = globalThis.__astroTest; T.selectAll(); T.applyToLayer(T.QUICK.invert[1], 'Invertir'); return 'capas: ' + T.doc().layers.length; }),
+  mail: async (win) => { const b = await win.$('text=Explorar la demo'); if (b) await b.click(); await win.waitForTimeout(500); await win.click('.msg >> nth=0'); await win.waitForSelector('.mail-frame'); return win.evaluate(() => document.querySelectorAll('.msg').length + ' correos de demostración · lectura OK'); },
   notes: async (win) => win.evaluate(() => document.querySelectorAll('.note-card').length + ' notas de bienvenida'),
   clip: async (win) => win.evaluate(() => 'canvas ' + document.querySelector('canvas').width + 'px'),
   installer: async (win) => { await win.waitForSelector('.hero'); return 'asistente cargado'; },

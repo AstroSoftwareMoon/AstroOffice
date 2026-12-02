@@ -16,10 +16,11 @@ console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/
 - 📊 **AstroSheets**: hojas de cálculo con 87 funciones en español e inglés, gráficos, formato condicional y compatibilidad con Excel (.xlsx).
 - 🎞️ **AstroSlides**: presentaciones con 8 temas, transiciones, modo presentador y exportación a PowerPoint (.pptx) y PDF.
 - 🗒️ **AstroNotes**: notas en Markdown con cuadernos, etiquetas, tareas y búsqueda instantánea.
+- ✉️ **AstroMail**: correo de Gmail, Yahoo, iCloud y cualquier servidor IMAP/SMTP, con bloqueo de rastreadores y contraseñas cifradas.
 - 🎬 **AstroClip**: editor de video con línea de tiempo multipista, textos animados, filtros, fundidos y música.
 - 🎨 **AstroPhoto**: editor de fotos con capas, modos de fusión, selecciones, pinceles con presión, ajustes y filtros.
 
-Todo funciona sin conexión: tus archivos nunca salen de tu equipo.
+Todo funciona en tu equipo: tus archivos nunca se suben a ningún servidor.
 
 ## 🚀 Instalador completo (recomendado)
 

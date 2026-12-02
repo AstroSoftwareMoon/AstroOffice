@@ -39,5 +39,23 @@ contextBridge.exposeInMainWorld('astro', {
   openExternal: (url) => ipcRenderer.send('shell:open-external', url),
   setDirty: (dirty) => ipcRenderer.send('doc:dirty', !!dirty),
   onOpenFile: (cb) => on('file:open-request', cb),
+  // Solo AstroMail registra estos canales; en las demás apps no responden.
+  mail: {
+    presets: () => ipcRenderer.invoke('mail:presets'),
+    accounts: () => ipcRenderer.invoke('mail:accounts'),
+    addAccount: (a) => ipcRenderer.invoke('mail:add-account', a),
+    updateAccount: (id, patch) => ipcRenderer.invoke('mail:update-account', id, patch),
+    removeAccount: (id) => ipcRenderer.invoke('mail:remove-account', id),
+    folders: (id) => ipcRenderer.invoke('mail:folders', id),
+    list: (q) => ipcRenderer.invoke('mail:list', q),
+    get: (q) => ipcRenderer.invoke('mail:get', q),
+    flag: (q) => ipcRenderer.invoke('mail:flag', q),
+    move: (q) => ipcRenderer.invoke('mail:move', q),
+    deleteForever: (q) => ipcRenderer.invoke('mail:delete-forever', q),
+    send: (m) => ipcRenderer.invoke('mail:send', m),
+    saveAttachment: (key, i) => ipcRenderer.invoke('mail:save-attachment', key, i),
+    pickAttachments: () => ipcRenderer.invoke('mail:pick-attachments'),
+    parseEml: (bytes) => ipcRenderer.invoke('mail:parse-eml', bytes),
+  },
   pendingFile: () => ipcRenderer.invoke('file:pending'),
 });

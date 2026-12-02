@@ -8,6 +8,10 @@ name: Publicar versión
 on:
   push:
     tags: ['v*']
+    # Cada cambio subido se compila automáticamente en los tres sistemas
+    # (los instaladores quedan como artefactos descargables en la pestaña Actions).
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
   release:
     types: [published]
   workflow_dispatch:
@@ -63,6 +67,7 @@ jobs:
           name: astrooffice-${{ matrix.os }}
           path: out/*
           if-no-files-found: error
+          retention-days: 14
 
   release:
     name: Publicar en GitHub Releases

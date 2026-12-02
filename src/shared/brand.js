@@ -45,6 +45,15 @@ export const APPS = {
     colors: ['#B15CFF', '#FF5CC8'],
     ext: 'md',
   },
+  mail: {
+    id: 'mail',
+    name: 'AstroMail',
+    short: 'Mail',
+    kind: 'Correo electrónico',
+    description: 'Tu correo de Gmail, Yahoo, iCloud y otros (IMAP/SMTP) en una bandeja moderna: carpetas, búsqueda, adjuntos, firmas y bloqueo de rastreadores.',
+    colors: ['#2DD4BF', '#3B82F6'],
+    ext: 'eml',
+  },
   clip: {
     id: 'clip',
     name: 'AstroClip',
@@ -128,6 +137,12 @@ const GLYPHS = {
     <rect x="286" y="246" width="56" height="14" rx="7" fill="${c[1]}" opacity=".5"/>
     <rect x="218" y="320" width="138" height="14" rx="7" fill="${c[1]}" opacity=".3"/>
     <path d="M330 96h40v86l-20-16-20 16z" fill="${c[1]}"/>`,
+  mail: (c) => `
+    <rect x="92" y="138" width="328" height="236" rx="34" fill="#fff"/>
+    <path d="M112 166l144 104 144-104" stroke="${c[1]}" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M112 350l100-82M400 350l-100-82" stroke="${c[0]}" stroke-width="14" stroke-linecap="round" opacity=".45"/>
+    <circle cx="392" cy="150" r="40" fill="#ff4d6d"/>
+    <text x="392" y="166" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">3</text>`,
   clip: (c) => `
     <rect x="96" y="132" width="320" height="236" rx="34" fill="#fff"/>
     <g fill="${c[1]}" opacity=".35"><rect x="116" y="150" width="26" height="20" rx="5"/><rect x="116" y="330" width="26" height="20" rx="5"/><rect x="370" y="150" width="26" height="20" rx="5"/><rect x="370" y="330" width="26" height="20" rx="5"/></g>

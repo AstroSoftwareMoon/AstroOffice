@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
-  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Editor de video · Editor de fotos<br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Editor de video · Editor de fotos<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
 </p>
 
@@ -74,6 +74,13 @@ Motor de fórmulas propio con **más de 80 funciones en español y en inglés** 
 
 Cuadernos con colores, **#etiquetas** automáticas, favoritas, notas fijadas, papelera, búsqueda instantánea con resaltado, tareas con barra de progreso, vista **editar / dividida / previa**, continuación automática de listas, exportación a Markdown, HTML y PDF y copias de seguridad.
 
+### ✉️ AstroMail — correo electrónico
+<img src="docs/images/mail.png" alt="AstroMail" width="100%">
+
+Conecta **Gmail, Yahoo, iCloud, Zoho, GMX, Fastmail** o cualquier servidor **IMAP/SMTP**. Varias cuentas, carpetas con contadores de no leídos, búsqueda en el servidor, filtros (no leídos, destacados, con adjuntos), lectura segura en un marco aislado con **bloqueo de imágenes remotas que se usan para rastrearte**, adjuntos, redacción con formato, firmas, responder / responder a todos / reenviar con el hilo correcto, arrastrar correos a carpetas, atajos de teclado (R, A, F, E, S…) y avisos de correo nuevo. Las contraseñas se guardan **cifradas con el llavero del sistema**. Incluye una bandeja de demostración para probarlo sin cuenta.
+
+> Para Gmail, Yahoo e iCloud necesitas una **contraseña de aplicación** (la app te explica cómo crearla). Las cuentas personales de Outlook/Hotmail exigen inicio de sesión de Microsoft (OAuth), que todavía no está soportado.
+
 ### 🎬 AstroClip — editor de video
 <img src="docs/images/clip-dark.png" alt="AstroClip" width="100%">
 
@@ -93,6 +100,7 @@ Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀�
   <img src="docs/images/sheets-dark.png" width="49%" alt="AstroSheets en modo oscuro">
   <img src="docs/images/slides-dark.png" width="49%" alt="AstroSlides en modo oscuro">
   <img src="docs/images/notes-dark.png" width="49%" alt="AstroNotes en modo oscuro">
+  <img src="docs/images/mail-dark.png" width="49%" alt="AstroMail en modo oscuro">
   <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
   <img src="docs/images/clip.png" width="49%" alt="AstroClip en modo claro">
 </p>
@@ -112,7 +120,7 @@ En macOS usa `⌘` en lugar de `Ctrl`.
 
 ## 🔒 Privacidad y seguridad
 
-- Todo funciona **sin conexión** y tus documentos nunca salen de tu equipo (la única conexión es la del instalador a GitHub Releases).
+- Todo funciona **sin conexión** y tus documentos nunca salen de tu equipo. Las únicas conexiones son las del instalador a GitHub Releases y las de AstroMail a tu propio proveedor de correo.
 - Las ventanas usan `contextIsolation`, `sandbox` y una política CSP estricta; el contenido pegado o importado se sanea con DOMPurify.
 - El instalador extrae los paquetes de forma segura (bloquea rutas y enlaces simbólicos maliciosos) y verifica SHA-256.
 
@@ -122,7 +130,7 @@ Requisitos: **Node.js 22** y npm.
 
 ```bash
 npm install
-npm run start:writer     # también: start:sheets, start:slides, start:notes, start:clip, start:photo, start:installer
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:clip, start:photo, start:installer
 npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
 npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
 ```
@@ -133,11 +141,15 @@ Estructura:
 src/
   shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
   main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
-  apps/        writer · sheets · slides · notes · clip · photo
+  apps/        writer · sheets · slides · notes · mail · clip · photo
   installer/   instalador modular (descargas, verificación, extracción, accesos directos)
 scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)
 ```
+
+### Compilación automática
+
+Cada cambio que se sube al repositorio se compila automáticamente en **Windows, macOS y Linux** con GitHub Actions; los instaladores resultantes se pueden descargar durante 14 días desde la pestaña **Actions** (sección *Artifacts* de cada ejecución).
 
 ### Publicar una versión
 

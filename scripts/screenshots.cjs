@@ -15,6 +15,7 @@ const SETUP = {
   sheets: async (win) => { await win.click('text=Presupuesto mensual'); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
   slides: async (win) => { await win.click('text=Pitch de startup'); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
   notes: async () => {},
+  mail: async (win) => { const b = await win.$('text=Explorar la demo'); if (b) await b.click(); await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
   clip: async (win) => {
     if (!media) return;
     await win.evaluate(async (d) => {
@@ -44,7 +45,9 @@ const SETUP = {
 };
 
 (async () => {
+  const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   for (const [id, setup] of Object.entries(SETUP)) {
+    if (only && !only.includes(id)) continue;
     const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', id, 'main.js'), '--no-sandbox'] });
     const win = await app.firstWindow();
     await win.setViewportSize({ width: 1440, height: 900 });
