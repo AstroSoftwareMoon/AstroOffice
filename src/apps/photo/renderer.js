@@ -818,15 +818,14 @@ window.addEventListener('drop', async (e) => {
 /* ============================================================ Arranque */
 renderMenubar(); renderTools(); renderOptbar(); updateCursorStyle();
 newDoc(1600, 1000, '#ffffff');
-// Lienzo de bienvenida con un degradado suave
-(() => {
+// Lienzo en blanco (el de bienvenida solo aparece en el modo de demostración)
+if (await astro.store.get('demo-content')) {
   const l = doc.layers[0]; const g = l.canvas.getContext('2d');
   const gr = g.createLinearGradient(0, 0, doc.w, doc.hh); gr.addColorStop(0, '#1b1446'); gr.addColorStop(0.55, '#5b21b6'); gr.addColorStop(1, '#f43f5e');
   g.fillStyle = gr; g.fillRect(0, 0, doc.w, doc.hh);
   g.fillStyle = 'rgba(255,255,255,.9)'; g.font = "800 92px 'Montserrat Variable', sans-serif"; g.textAlign = 'center'; g.fillText('AstroPhoto', doc.w / 2, doc.hh / 2);
-  g.font = "500 34px 'Inter Variable', sans-serif"; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText('Abre una foto (Ctrl+O) o empieza a pintar', doc.w / 2, doc.hh / 2 + 70);
   history = []; hIndex = -1; commit('Nuevo documento'); render(); setDirty(false);
-})();
+}
 astro.onOpenFile(async (p) => { try { openFile(await astro.file.read(p)); } catch (e) { toast(e.message, 'error'); } });
 const pendingPath = await astro.pendingFile();
 if (pendingPath) { try { openFile(await astro.file.read(pendingPath)); } catch (e) { toast(e.message, 'error'); } }

@@ -5,6 +5,11 @@ const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
   '1.0.3': [
+    '🚀 Nuevo **launcher AstroOffice**: se instala con la suite y desde él abres tus apps, instalas otras, las **actualizas** (también se actualiza a sí mismo), ves las novedades y **desinstalas**.',
+    '🧹 Las apps arrancan vacías, sin ejemplos ya puestos (las plantillas siguen en «Nuevo»).',
+    '✉️ AstroMail: arreglado el botón «Añadir cuenta».',
+    '🖼️ AstroWriter: las imágenes de documentos .html/.md se cargan, y las de Word en formato EMF/WMF/TIFF muestran un aviso en lugar de un hueco.',
+    '🎬 AstroClip: las imágenes ya no se animan solas (el zoom lento es opcional).',
     '✅ Instalador: aceptar la licencia ahora es un botón grande de un solo clic (y «Aceptar y comenzar» acepta y avanza).',
     '🖱️ Instalador: ya se puede desplazar la lista de apps en «Elige tus aplicaciones».',
     '🖥️ Instalador: la ventana se adapta a pantallas pequeñas y con escalado de Windows (125–150 %) y se puede redimensionar.',

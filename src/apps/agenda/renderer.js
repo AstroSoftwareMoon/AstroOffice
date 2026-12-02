@@ -478,8 +478,10 @@ window.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('
 window.addEventListener('drop', async (e) => { const f = e.dataTransfer?.files?.[0]; if (!f) return; e.preventDefault(); if (extOf(f.name) !== 'ics') { toast('Arrastra un archivo .ics', 'info'); return; } importICS({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }); });
 
 /* ============================================================ Arranque */
-data = (await astro.store.get('agenda-data')) || sampleData();
-if (!data.calendars?.length) data.calendars = sampleData().calendars;
+// Sin eventos de ejemplo: solo en el modo de demostración (capturas y pruebas).
+const emptyData = () => ({ calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6', visible: true }, { id: 'trabajo', name: 'Trabajo', color: '#e11d48', visible: true }], events: [] });
+data = (await astro.store.get('agenda-data')) || ((await astro.store.get('demo-content')) ? sampleData() : emptyData());
+if (!data.calendars?.length) data.calendars = emptyData().calendars;
 save();
 for (const k of (await astro.store.get('agenda-fired')) || []) fired.add(k);
 view = (await astro.store.get('agenda-view')) || 'week';

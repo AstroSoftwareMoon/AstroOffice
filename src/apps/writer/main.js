@@ -5,6 +5,7 @@ createAstroApp({
   name: 'AstroWriter',
   extensions: ['awd', 'docx', 'html', 'htm', 'md', 'txt'],
   background: '#0d0e1c',
+  media: true, // astromedia:// para cargar las imágenes junto a documentos .html/.md
   extraHandlers: ({ handle }) => {
     handle('convert:docx', async (_e, html, opts = {}) => {
       const HTMLtoDOCX = require('html-to-docx');

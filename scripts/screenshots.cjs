@@ -16,7 +16,7 @@ const SETUP = {
   slides: async (win) => { await win.click('text=Pitch de startup'); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
   notes: async () => {},
   agenda: async (win) => { await win.click('.tev >> nth=1'); await win.waitForTimeout(400); },
-  mail: async (win) => { const b = await win.$('text=Explorar la demo'); if (b) await b.click(); await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
+  mail: async (win) => { await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
   clip: async (win) => {
     if (!media) return;
     await win.evaluate(async (d) => {
@@ -53,6 +53,13 @@ const SETUP = {
     const win = await app.firstWindow();
     await win.setViewportSize({ width: 1440, height: 900 });
     await win.waitForTimeout(2200);
+    // Las apps arrancan vacías; para pruebas y capturas se activa el contenido de demostración.
+    if (['notes', 'agenda', 'mail', 'slides', 'photo'].includes(id)) {
+      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); });
+      await win.waitForTimeout(600);
+      await win.reload();
+      await win.waitForTimeout(2500);
+    }
     if (id === 'installer') await win.screenshot({ path: path.join(out, 'installer-welcome.png') });
     await setup(win);
     await win.waitForTimeout(800);

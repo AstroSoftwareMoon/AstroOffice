@@ -1,5 +1,7 @@
 import './installer.css';
-import { h, icon, modal, toast, applyTheme } from '../shared/ui.js';
+import { h, icon, modal, toast, applyTheme, confirmDialog, menuPopover } from '../shared/ui.js';
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
 import { APPS, SUITE, appIconSVG, suiteIconSVG, iconDataURL } from '../shared/brand.js';
 
 const I = window.installer || mockInstaller();
@@ -96,17 +98,18 @@ function totals() {
 /* ------------------------------------------------------------ Navegación */
 function go(step) { S.step = step; render(); }
 function renderSteps() {
+  if (S.mode === 'launcher') { renderLauncherNav(); return; }
   const labels = S.mode === 'uninstall' ? ['Desinstalar', 'Listo'] : STEPS;
   const idx = S.mode === 'uninstall' ? (S.results ? 1 : 0) : S.step;
   stepsEl.replaceChildren(...labels.map((l, i) => h('div', { class: 'step' + (i === idx ? ' active' : i < idx ? ' done' : '') },
     h('span', { class: 'num' }, i < idx ? icon('check', 14) : String(i + 1)), l)));
   crumb.textContent = `Paso ${idx + 1} de ${labels.length} · ${labels[idx]}`;
 }
-function footerBtns(...btns) { footer.replaceChildren(...btns.filter(Boolean)); }
+function footerBtns(...btns) { footer.style.display = ''; footer.replaceChildren(...btns.filter(Boolean)); }
 function render() {
   renderSteps();
   const screens = [welcome, components, options, progress, finish];
-  const el = S.mode === 'uninstall' ? uninstallScreen() : screens[S.step]();
+  const el = S.mode === 'launcher' ? launcherScreen() : S.mode === 'uninstall' ? uninstallScreen() : screens[S.step]();
   el.classList.add('screen');
   content.replaceChildren(el);
   content.scrollTop = 0;
@@ -256,6 +259,7 @@ function progress() {
   return box;
 }
 function updateProgress(ev) {
+  if (S.mode === 'launcher') { launcherProgress(ev); return; }
   const p = S.progress[ev.id];
   if (!p) return;
   Object.assign(p, ev);
@@ -298,8 +302,9 @@ async function startInstall() {
   } catch (e) { S.results = t.ids.map((id) => ({ id, ok: false, error: e.message })); }
   S.info = await I.info();
   const okIds = S.results.filter((r) => r.ok).map((r) => r.id);
-  if (S.opts.launch && okIds.length) I.launch(okIds[0]);
   setTimeout(() => go(4), 600);
+  // «Abrir al terminar»: abre el launcher de AstroOffice (o la primera app si no hay launcher)
+  if (S.opts.launch && okIds.length) setTimeout(() => (S.info.launcher ? I.openLauncher() : I.launch(okIds[0])), 2500);
 }
 
 /* ------------------------------------------------------------ 5. Final */
@@ -316,7 +321,8 @@ function finish() {
   if (ok.length) confetti();
   footerBtns(h('button', { class: 'btn outline', onclick: () => I.openDir() }, icon('folder-open'), 'Abrir carpeta'), h('div', { class: 'grow' }),
     bad.length ? h('button', { class: 'btn outline', onclick: () => { S.sel = new Set(bad.map((r) => r.id)); go(1); } }, icon('rotate-ccw'), 'Reintentar') : null,
-    h('button', { class: 'btn primary', onclick: () => I.close() }, 'Finalizar'));
+    S.info.launcher ? h('button', { class: 'btn primary', onclick: () => I.openLauncher() }, icon('rocket'), 'Abrir AstroOffice') : h('button', { class: 'btn primary', onclick: () => I.close() }, 'Finalizar'));
+  if (S.info.launcher) box.append(h('p', { class: 'note' }, 'Se ha instalado el launcher «AstroOffice»: desde él abres tus apps, instalas otras, las actualizas o las desinstalas.'));
   return box;
 }
 function confetti() {
@@ -352,7 +358,7 @@ function uninstallScreen() {
     return c;
   }));
   footerBtns(h('span', { class: 'summary' }, 'Tus documentos no se borran.'), h('div', { class: 'grow' }),
-    h('button', { class: 'btn outline', onclick: () => { if (S.info.uninstall) I.close(); else { S.mode = 'install'; render(); } } }, 'Cancelar'),
+    h('button', { class: 'btn outline', onclick: () => { if (S.info.uninstall) I.close(); else { S.mode = S.info.mode === 'launcher' ? 'launcher' : 'install'; render(); } } }, 'Cancelar'),
     h('button', { class: 'btn primary', style: { background: 'linear-gradient(135deg,#ef4444,#b91c1c)' }, onclick: async () => {
       if (!sel.size) return;
       const r = await I.uninstall({ ids: [...sel] });
@@ -363,12 +369,148 @@ function uninstallScreen() {
     ids.length ? list : h('div', { class: 'empty-box' }, 'No hay aplicaciones instaladas.'));
 }
 
+
+/* ============================================================ Launcher
+   El instalador queda instalado como «AstroOffice»: abre tus apps, instala
+   otras, las actualiza (y se actualiza a sí mismo) y permite desinstalarlas. */
+const cmpVer = (a, b) => { const x = String(a || '0').split(/[.-]/).map((n) => parseInt(n, 10) || 0); const y = String(b || '0').split(/[.-]/).map((n) => parseInt(n, 10) || 0); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+const updatable = () => IDS.filter((id) => S.info.installed[id] && source(id) && cmpVer(source(id).version, S.info.installed[id].version) > 0);
+function launcherUpdate() {
+  if (!S.release) return null;
+  if (cmpVer(S.release.version, S.info.version) <= 0) return null;
+  const name = S.info.setupAsset.replace('{v}', S.release.version);
+  const a = S.release.assets.find((x) => x.name === name);
+  return a ? { ...a, version: S.release.version, sha256: S.sums[name] } : null;
+}
+const L = { busy: new Map(), raf: 0 };
+function renderLauncherNav() {
+  const n = updatable().length + (launcherUpdate() ? 1 : 0);
+  const item = (tab, ic, label, badge) => h('div', { class: 'step' + (S.tab === tab ? ' active' : ''), style: { cursor: 'pointer', WebkitAppRegion: 'no-drag' }, onclick: () => { S.tab = tab; render(); } },
+    h('span', { class: 'num' }, icon(ic, 15)), h('span', { style: { flex: 1 } }, label), badge ? h('span', { class: 'lbadge' }, badge) : null);
+  stepsEl.replaceChildren(item('apps', 'layout-grid', 'Mis apps'), item('updates', 'refresh-cw', 'Actualizaciones', n || null), item('news', 'sparkles', 'Novedades'), item('settings', 'settings', 'Ajustes'));
+  crumb.textContent = { apps: 'Mis apps', updates: 'Actualizaciones', news: 'Novedades', settings: 'Ajustes' }[S.tab];
+}
+function launcherProgress(ev) {
+  const id = ev.id;
+  if (ev.phase === 'done' || ev.phase === 'error') { if (ev.phase === 'error') toast(`${id === 'launcher' ? 'AstroOffice' : APPS[id]?.name}: ${ev.error}`, 'error'); }
+  L.busy.set(id, ev);
+  cancelAnimationFrame(L.raf); L.raf = requestAnimationFrame(() => render());
+}
+function busyBar(id) {
+  const ev = L.busy.get(id); if (!ev || ev.phase === 'done' || ev.phase === 'error') return null;
+  const pct = ev.phase === 'download' ? (ev.total ? (ev.received / ev.total) * 80 : 5) : ev.phase === 'verify' ? 82 : ev.phase === 'extract' ? 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0) : 99;
+  const txt = ev.phase === 'download' ? `Descargando ${fmtSize(ev.received)} de ${fmtSize(ev.total)}` : ev.phase === 'verify' ? 'Verificando…' : ev.phase === 'extract' ? 'Instalando…' : 'Terminando…';
+  return h('div', { style: { marginTop: '8px' } }, h('div', { class: 'bar' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'note', style: { marginTop: '4px' } }, txt));
+}
+async function launcherInstall(ids) {
+  const comps = ids.map((id) => { const src = source(id); return { id, url: src.url, localPath: src.localPath, size: src.size, version: src.version, sha256: src.name ? S.sums[src.name] : undefined }; });
+  for (const id of ids) L.busy.set(id, { id, phase: 'download', received: 0, total: source(id).size });
+  render();
+  const res = await I.install({ components: comps, dir: S.info.dir, options: { desktop: S.opts.desktop, startMenu: S.opts.startMenu, associate: S.opts.associate }, version: S.release?.version || comps[0]?.version }).catch((e) => ids.map((id) => ({ id, ok: false, error: e.message })));
+  for (const id of ids) L.busy.delete(id);
+  S.info = await I.info();
+  const ok = res.filter((r) => r.ok).length;
+  if (ok) toast(ok === 1 ? `${APPS[res.find((r) => r.ok).id].name} está lista` : `${ok} apps listas`, 'ok', 'circle-check');
+  render();
+}
+async function launcherUninstall(id) {
+  if (!(await confirmDialog('Desinstalar ' + APPS[id].name, `Se eliminará ${APPS[id].name} de este equipo. Tus documentos no se borran.`, 'Desinstalar', true))) return;
+  const r = await I.uninstall({ ids: [id] });
+  if (!r.ok) { toast(r.error, 'error'); return; }
+  S.info = await I.info(); toast(`${APPS[id].name} desinstalada`, 'ok', 'trash-2'); render();
+}
+async function uninstallAll() {
+  if (!(await confirmDialog('Desinstalar AstroOffice', 'Se eliminarán todas las apps, el launcher y sus accesos directos. Tus documentos no se borran.', 'Desinstalar todo', true))) return;
+  const r = await I.uninstall({ ids: Object.keys(S.info.installed) });
+  if (!r.ok) { toast(r.error, 'error'); return; }
+  S.mode = 'uninstall'; S.results = r; S.info = await I.info(); render();
+}
+async function selfUpdate() {
+  const u = launcherUpdate(); if (!u) return;
+  L.busy.set('launcher', { id: 'launcher', phase: 'download', received: 0, total: u.size }); render();
+  try {
+    const r = await I.selfUpdate({ url: u.url, sha256: u.sha256, version: u.version });
+    if (r?.manual) toast('Se abrió la nueva versión: arrástrala a la carpeta de AstroOffice para actualizar.', 'info', 'download');
+    else toast('Actualizando AstroOffice… se volverá a abrir en unos segundos.', 'ok', 'refresh-cw');
+  } catch (e) { L.busy.delete('launcher'); toast('No se pudo actualizar: ' + String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'error'); render(); }
+}
+function appCard(id) {
+  const a = APPS[id]; const inst = S.info.installed[id]; const src = source(id);
+  const upd = inst && src && cmpVer(src.version, inst.version) > 0;
+  const busy = L.busy.has(id) && !['done', 'error'].includes(L.busy.get(id).phase);
+  const actions = busy ? [] : inst
+    ? [upd ? h('button', { class: 'btn outline', onclick: (e) => { e.stopPropagation(); launcherInstall([id]); } }, icon('arrow-up-circle'), 'Actualizar') : null,
+      h('button', { class: 'btn primary', onclick: (e) => { e.stopPropagation(); I.launch(id); toast(`Abriendo ${a.name}…`, 'info', 'rocket'); } }, icon('play'), 'Abrir'),
+      h('button', { class: 'icon-btn', title: 'Más opciones', onclick: (e) => { e.stopPropagation(); menuPopover(e.currentTarget, [
+        ...(src ? [{ label: 'Reparar (reinstalar)', icon: 'wrench', onClick: () => launcherInstall([id]) }] : []),
+        { label: 'Desinstalar', icon: 'trash-2', danger: true, onClick: () => launcherUninstall(id) }], { align: 'end' }); } }, icon('ellipsis'))]
+    : [src ? h('button', { class: 'btn outline', onclick: (e) => { e.stopPropagation(); launcherInstall([id]); } }, icon('download'), `Instalar · ${fmtSize(src.size)}`) : h('span', { class: 'chip err' }, 'No disponible')];
+  const card = h('div', { class: 'comp lcard' + (inst ? ' installed' : '') },
+    h('img', { src: ICON(id) }),
+    h('div', { class: 'body' }, h('div', { class: 'title' }, a.name, inst ? h('span', { class: 'chip ok', style: { fontSize: '11px', padding: '2px 8px' } }, 'v' + inst.version) : null, upd ? h('span', { class: 'chip warn', style: { fontSize: '11px', padding: '2px 8px' } }, 'Nueva v' + src.version) : null),
+      h('div', { class: 'kind' }, a.kind), h('div', { class: 'desc' }, a.description), busyBar(id),
+      h('div', { class: 'lact' }, actions)));
+  card.style.setProperty('--c1', a.colors[0]); card.style.setProperty('--c2', a.colors[1]);
+  if (inst && !busy) card.addEventListener('dblclick', () => I.launch(id));
+  return card;
+}
+function launcherScreen() {
+  footer.style.display = 'none';
+  const lu = launcherUpdate();
+  const banner = lu ? h('div', { class: 'installed-banner', style: { marginTop: 0, marginBottom: '14px' } }, icon('sparkles'),
+    h('div', { class: 'grow' }, h('b', {}, `Hay una nueva versión de AstroOffice: v${lu.version}`), h('div', { class: 'note', style: { marginTop: '2px' } }, 'Incluye mejoras del launcher y de las apps.')), busyBar('launcher') || h('button', { class: 'btn primary', onclick: selfUpdate }, icon('download'), 'Actualizar ahora')) : null;
+  const netChip = S.loadingReleases ? h('span', { class: 'chip' }, 'Buscando actualizaciones…') : S.netError ? h('span', { class: 'chip warn', title: S.netError }, icon('wifi-off'), 'Sin conexión con GitHub') : S.release ? h('span', { class: 'chip ok' }, icon('circle-check'), `Última versión: v${S.release.version}`) : null;
+  if (S.tab === 'apps') {
+    const inst = IDS.filter((id) => S.info.installed[id]); const rest = IDS.filter((id) => !S.info.installed[id]);
+    const ups = updatable();
+    return h('div', {}, banner,
+      h('div', { class: 'lhead' }, h('h2', {}, 'Mis apps'), netChip, h('div', { class: 'grow' }), ups.length ? h('button', { class: 'btn primary', onclick: () => launcherInstall(ups) }, icon('refresh-cw'), `Actualizar ${ups.length}`) : null),
+      inst.length ? h('div', { class: 'comp-grid' }, inst.map(appCard)) : h('div', { class: 'empty-box' }, 'Todavía no tienes apps instaladas. Elige alguna abajo.'),
+      rest.length ? h('h3', { class: 'lsub' }, 'Más apps de AstroOffice') : null,
+      rest.length ? h('div', { class: 'comp-grid' }, rest.map(appCard)) : null);
+  }
+  if (S.tab === 'updates') {
+    const ups = updatable();
+    return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, 'Actualizaciones'), netChip, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => loadReleases() }, icon('refresh-cw'), 'Buscar ahora')),
+      banner,
+      ups.length ? h('div', {}, h('div', { class: 'comp-grid' }, ups.map(appCard)), h('button', { class: 'btn primary', style: { marginTop: '14px' }, onclick: () => launcherInstall(ups) }, icon('refresh-cw'), 'Actualizar todo'))
+        : !lu ? h('div', { class: 'finish' }, h('div', { class: 'badge' }, icon('check')), h('h2', {}, 'Todo está al día'), h('p', { class: 'lead', style: { margin: '0 auto' } }, S.netError ? 'No se pudo comprobar ahora mismo: ' + S.netError : 'Tienes la última versión de AstroOffice y de todas tus apps.')) : null);
+  }
+  if (S.tab === 'news') {
+    const notes = S.release?.notes;
+    return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, S.release ? `Novedades de la v${S.release.version}` : 'Novedades'), h('div', { class: 'grow' }),
+      h('button', { class: 'btn outline', onclick: () => I.openExternal(`https://github.com/AstroSoftwareMoon/AstroOffice/releases`) }, icon('external-link'), 'Ver en GitHub')),
+    notes ? h('div', { class: 'md-notes', html: DOMPurify.sanitize(marked.parse(notes.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, '').split('## 🚀')[0])) }) : h('div', { class: 'empty-box' }, S.netError ? 'No se pudieron cargar las novedades: ' + S.netError : 'Las novedades aparecerán aquí cuando haya conexión con GitHub.'));
+  }
+  // Ajustes
+  const opt = (key, ic, title, desc) => { const sw = h('span', { class: 'switch' + (S.opts[key] ? ' on' : '') }); return h('div', { class: 'opt', onclick: () => { S.opts[key] = !S.opts[key]; sw.classList.toggle('on', S.opts[key]); try { localStorage.setItem('launcher-opts', JSON.stringify(S.opts)); } catch { /* sin almacenamiento */ } } }, h('span', { class: 'ico' }, icon(ic)), h('div', { class: 'grow' }, h('div', { class: 't' }, title), h('div', { class: 'd' }, desc)), sw); };
+  return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, 'Ajustes')),
+    h('div', { class: 'card' }, h('h4', {}, icon('folder', 15), 'Carpeta de instalación'), h('div', { style: { fontFamily: 'monospace', fontSize: '12.5px', wordBreak: 'break-all' } }, S.info.dir),
+      h('button', { class: 'btn outline', style: { marginTop: '10px' }, onclick: () => I.openDir() }, icon('folder-open'), 'Abrir carpeta')),
+    opt('desktop', 'monitor', 'Acceso directo en el escritorio', 'Al instalar nuevas apps.'),
+    opt('startMenu', 'layout-grid', 'Accesos en el menú de aplicaciones', 'Al instalar nuevas apps.'),
+    S.info.platform === 'win' ? opt('associate', 'file-check', 'Asociar tipos de archivo', 'Abre tus documentos con doble clic.') : null,
+    h('div', { class: 'opt', onclick: toggleTheme }, h('span', { class: 'ico' }, icon('sun-moon')), h('div', { class: 'grow' }, h('div', { class: 't' }, 'Tema claro u oscuro'), h('div', { class: 'd' }, 'Automático → oscuro → claro'))),
+    h('div', { class: 'card', style: { marginTop: '14px', borderColor: 'color-mix(in srgb, var(--danger) 35%, transparent)' } }, h('h4', {}, icon('trash-2', 15), 'Desinstalar'),
+      h('p', { class: 'note', style: { marginTop: 0 } }, 'Quita AstroOffice, todas sus apps y los accesos directos. Tus documentos se conservan.'),
+      h('button', { class: 'btn', style: { background: 'linear-gradient(135deg,#ef4444,#b91c1c)', color: '#fff' }, onclick: uninstallAll }, icon('trash-2'), 'Desinstalar AstroOffice')),
+    h('p', { class: 'note' }, `AstroOffice v${S.info.version} · ${{ win: 'Windows', mac: 'macOS', linux: 'Linux' }[S.info.platform]} ${S.info.arch}`));
+}
+
 /* ------------------------------------------------------------ Arranque */
 (async () => {
   S.info = await I.info();
   S.dir = S.info.dir;
   document.getElementById('ver').textContent = `Instalador v${S.info.version}`;
   if (S.info.uninstall) { S.mode = 'uninstall'; S.accepted = true; render(); return; }
+  if (S.info.mode === 'launcher') {
+    S.mode = 'launcher'; S.tab = 'apps'; S.accepted = true;
+    document.getElementById('ver').textContent = `AstroOffice v${S.info.version}`;
+    try { S.opts = { ...S.opts, ...JSON.parse(localStorage.getItem('launcher-opts') || '{}') }; } catch { /* sin almacenamiento */ }
+    render(); await loadReleases();
+    setInterval(() => loadReleases(), 6 * 3600e3);
+    return;
+  }
   if (Object.keys(S.info.installed).length) { S.sel = new Set(Object.keys(S.info.installed)); S.accepted = true; }
   render();
   await loadReleases();

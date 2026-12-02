@@ -223,7 +223,7 @@ function addMediaClip(m, track, start) {
   track ||= m.type === 'audio' ? 'a1' : 'v1';
   pushUndo();
   const c = { id: uid(), type: m.type, mediaId: m.id, track, start: start ?? trackEnd(track), in: 0, dur: m.type === 'image' ? 5 : m.duration, name: m.name,
-    props: { volume: 1, fadeIn: 0, fadeOut: 0, filter: 'none', f: {}, fit: m.type === 'image' ? 'cover' : 'contain', kenburns: m.type === 'image', scale: track === 'v2' ? 35 : 100, x: track === 'v2' ? 78 : 50, y: track === 'v2' ? 22 : 50, opacity: 1, radius: track === 'v2' ? 16 : 0 } };
+    props: { volume: 1, fadeIn: 0, fadeOut: 0, filter: 'none', f: {}, fit: m.type === 'image' ? 'cover' : 'contain', kenburns: false, scale: track === 'v2' ? 35 : 100, x: track === 'v2' ? 78 : 50, y: track === 'v2' ? 22 : 50, opacity: 1, radius: track === 'v2' ? 16 : 0 } };
   project.clips.push(c);
   selId = c.id; setDirty(true); renderAll();
   if (duration() > 0 && t > duration()) seek(0);

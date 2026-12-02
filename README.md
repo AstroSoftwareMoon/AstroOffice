@@ -44,7 +44,7 @@ Un asistente al estilo de los grandes paquetes creativos: eliges exactamente qu�
 - **Modo sin conexión**: si junto al instalador hay una carpeta `packages/` con los `.zip` de las apps, los usa directamente.
 - **Sin permisos de administrador**: instala para tu usuario (`%LOCALAPPDATA%\Programs\AstroOffice`, `~/Applications/AstroOffice` o `~/.local/share/AstroOffice`).
 - **Integración con el sistema**: accesos directos en el escritorio y en el menú Inicio/aplicaciones, asociación de tipos de archivo y entrada en *Agregar o quitar programas* de Windows.
-- **Modificar, actualizar y desinstalar**: vuelve a abrirlo para añadir o quitar apps, o desinstala desde Windows.
+- **Launcher «AstroOffice»**: el instalador se queda instalado como launcher. Desde él abres tus apps, instalas otras, ves las novedades, **actualizas** (también el propio launcher) y **desinstalas** apps sueltas o todo AstroOffice.
 - Cada tarjeta tiene un enlace **«Descargar por separado»** al instalador independiente de esa app.
 
 ## ✨ Las aplicaciones

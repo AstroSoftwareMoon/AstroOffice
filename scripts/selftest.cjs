@@ -38,7 +38,7 @@ const CHECKS = {
     });
   },
   photo: async (win) => win.evaluate(() => { const T = globalThis.__astroTest; T.selectAll(); T.applyToLayer(T.QUICK.invert[1], 'Invertir'); return 'capas: ' + T.doc().layers.length; }),
-  mail: async (win) => { const b = await win.$('text=Explorar la demo'); if (b) await b.click(); await win.waitForTimeout(500); await win.click('.msg >> nth=0'); await win.waitForSelector('.mail-frame'); return win.evaluate(() => document.querySelectorAll('.msg').length + ' correos de demostración · lectura OK'); },
+  mail: async (win) => { await win.waitForTimeout(500); await win.click('.msg >> nth=0'); await win.waitForSelector('.mail-frame'); return win.evaluate(() => document.querySelectorAll('.msg').length + ' correos de demostración · lectura OK'); },
   agenda: async (win) => win.evaluate(() => { const T = globalThis.__astroTest; const n = T.fromICS(T.toICS(T.data().events), () => Math.random().toString(36)).length; if (n !== T.data().events.length) throw new Error('ICS incompleto'); return document.querySelectorAll('.tev').length + ' eventos en la semana · .ics OK'; }),
   notes: async (win) => win.evaluate(() => document.querySelectorAll('.note-card').length + ' notas de bienvenida'),
   clip: async (win) => win.evaluate(() => 'canvas ' + document.querySelector('canvas').width + 'px'),
@@ -53,6 +53,13 @@ const CHECKS = {
     const errors = [];
     win.on('pageerror', (e) => errors.push(e.message));
     await win.waitForTimeout(2000);
+    // Las apps arrancan vacías; para pruebas y capturas se activa el contenido de demostración.
+    if (['notes', 'agenda', 'mail', 'slides', 'photo'].includes(id)) {
+      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); });
+      await win.waitForTimeout(600);
+      await win.reload();
+      await win.waitForTimeout(2500);
+    }
     try {
       const r = await check(win);
       if (errors.length) throw new Error(errors.join('; '));

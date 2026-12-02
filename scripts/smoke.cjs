@@ -6,7 +6,7 @@ const path = require('node:path');
   const [id, out, mode] = process.argv.slice(2);
   const app = await electron.launch({
     executablePath: require('electron'),
-    args: [path.join(__dirname, '..', 'dist', id, 'main.js'), '--no-sandbox'],
+    args: [path.join(__dirname, '..', 'dist', id, 'main.js'), '--no-sandbox', ...(process.env.EXTRA_ARGS ? process.env.EXTRA_ARGS.split(' ') : [])],
     env: { ...process.env, ASTRO_SMOKE: '1' },
   });
   const win = await app.firstWindow();

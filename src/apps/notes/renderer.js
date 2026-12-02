@@ -70,7 +70,9 @@ let currentId = null;
 let query = '';
 let sortBy = 'updated';
 let mode = 'split';
-const persist = debounce(() => astro.store.set('notes-vault', vault), 400);
+let unsaved = false;
+const persistNow = debounce(() => { astro.store.set('notes-vault', vault); unsaved = false; }, 400);
+const persist = () => { unsaved = true; persistNow(); };
 
 /* ============================================================ Layout */
 await initTheme('notes');
@@ -436,14 +438,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ============================================================ Arranque */
-vault = (await astro.store.get('notes-vault')) || welcomeVault();
+// Sin notas de ejemplo: solo se cargan en el modo de demostración (capturas y pruebas).
+vault = (await astro.store.get('notes-vault')) || ((await astro.store.get('demo-content')) ? welcomeVault() : { notebooks: [{ id: uid(), name: 'Notas', color: NB_COLORS[0] }], notes: [] });
 if (!vault.notebooks?.length) vault.notebooks = [{ id: uid(), name: 'Notas', color: NB_COLORS[0] }];
 mode = (await astro.store.get('notes-mode')) || 'split';
-persist();
 currentId = filtered()[0]?.id || null;
 renderAll();
 enableFileDrop(importFiles);
 astro.onOpenFile(async (p) => { try { importFiles(await astro.file.read(p)); } catch (e) { toast(e.message, 'error'); } });
 const pendingPath = await astro.pendingFile();
 if (pendingPath) { try { importFiles(await astro.file.read(pendingPath)); } catch (e) { toast(e.message, 'error'); } }
-window.addEventListener('beforeunload', () => astro.store.set('notes-vault', vault));
+window.addEventListener('beforeunload', () => { if (unsaved) astro.store.set('notes-vault', vault); });

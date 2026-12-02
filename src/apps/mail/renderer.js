@@ -374,7 +374,8 @@ function reply(kind) {
 const PROV_STYLE = { gmail: ['G', '#ea4335'], yahoo: ['Y!', '#6001d2'], icloud: ['', '#1d1d1f'], zoho: ['Z', '#e42527'], gmx: ['GMX', '#1c449b'], fastmail: ['F', '#0067b9'], custom: ['@', '#64748b'] };
 async function addAccountDialog() {
   if (!realBackend) { toast('Las cuentas reales están disponibles en la app de escritorio', 'info'); return; }
-  const presets = await be.presets();
+  let presets;
+  try { presets = await realBackend.presets(); } catch (e) { toast('No se pudo abrir el asistente: ' + e.message, 'error'); return; }
   let prov = 'gmail';
   const name = h('input', { class: 'input', placeholder: 'Tu nombre' });
   const email = h('input', { class: 'input', placeholder: 'tu@correo.com', type: 'email' });
@@ -408,13 +409,13 @@ async function addAccountDialog() {
     actions: [{ label: 'Cancelar', value: null }, { label: 'Conectar', primary: true, onClick: async () => {
       status.textContent = 'Comprobando la conexión con el servidor…'; status.style.color = '';
       try {
-        const acc = await be.addAccount({ provider: prov, name: name.value.trim() || email.value.trim(), email: email.value.trim(), password: pass.value, user: user.value.trim() || undefined,
+        const acc = await realBackend.addAccount({ provider: prov, name: name.value.trim() || email.value.trim(), email: email.value.trim(), password: pass.value, user: user.value.trim() || undefined,
           imap: { host: imapH.value.trim(), port: +imapP.value, secure: imapS.value === '1' }, smtp: { host: smtpH.value.trim(), port: +smtpP.value, secure: smtpS.value === '1' }, color: COLORS[S.accounts.length % COLORS.length] });
         return acc;
       } catch (e) { status.textContent = '⚠️ ' + e.message; status.style.color = 'var(--danger)'; return false; }
     } }] });
   if (!r) return;
-  if (be.demo) be = realBackend;
+  be = realBackend;
   S.accounts = await be.accounts();
   welcomeEl?.remove();
   toast(`Cuenta ${r.email} conectada`, 'ok', 'mail-check');
@@ -494,19 +495,24 @@ document.addEventListener('keydown', (e) => {
 let welcomeEl = null;
 async function boot() {
   S.accounts = realBackend ? await realBackend.accounts() : [];
+  renderFilters();
   if (S.accounts.length) be = realBackend;
-  else {
+  else if (!realBackend || (await astro.store.get('demo-content'))) {
+    // Bandeja de demostración: solo en la versión web o en el modo de demostración (capturas y pruebas)
     be = demoBackend();
     S.accounts = await be.accounts();
-    if (realBackend && !(await astro.store.get('mail-demo-seen'))) {
-      welcomeEl = h('div', { class: 'welcome' }, h('div', { class: 'card' }, h('img', { src: appIconURL('mail') }), h('h1', {}, 'Bienvenido a AstroMail'),
-        h('p', {}, 'Conecta tu correo de Gmail, Yahoo, iCloud, Zoho, Fastmail o cualquier servidor IMAP/SMTP. Tus mensajes se quedan en tu proveedor y en tu equipo: sin intermediarios.'),
-        h('div', { class: 'btns' }, h('button', { class: 'btn outline', onclick: () => { astro.store.set('mail-demo-seen', true); welcomeEl.remove(); } }, icon('eye'), 'Explorar la demo'),
-          h('button', { class: 'btn primary', onclick: () => addAccountDialog() }, icon('mail-plus'), 'Añadir cuenta'))));
-      document.body.append(welcomeEl);
-    }
+  } else {
+    // Sin cuentas y sin ejemplos: pantalla de bienvenida para conectar el correo
+    be = realBackend; S.acc = null;
+    renderNav(); renderReader();
+    msgsEl.replaceChildren(h('div', { class: 'list-empty' }, icon('mail-plus'), 'Añade una cuenta para ver tu correo', h('button', { class: 'btn primary', onclick: () => addAccountDialog() }, icon('mail-plus'), 'Añadir cuenta')));
+    welcomeEl = h('div', { class: 'welcome' }, h('div', { class: 'card' }, h('img', { src: appIconURL('mail') }), h('h1', {}, 'Bienvenido a AstroMail'),
+      h('p', {}, 'Conecta tu correo de Gmail, Yahoo, iCloud, Zoho, Fastmail o cualquier servidor IMAP/SMTP. Tus mensajes se quedan en tu proveedor y en tu equipo: sin intermediarios.'),
+      h('div', { class: 'btns' }, h('button', { class: 'btn outline', onclick: () => welcomeEl.remove() }, 'Ahora no'),
+        h('button', { class: 'btn primary', onclick: () => addAccountDialog() }, icon('mail-plus'), 'Añadir cuenta'))));
+    document.body.append(welcomeEl);
+    return;
   }
-  renderFilters();
   await selectAccount(S.accounts[0]);
 }
 await boot();

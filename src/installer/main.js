@@ -25,6 +25,9 @@ const APP_META = {
 const plat = process.platform === 'win32' ? 'win' : process.platform === 'darwin' ? 'mac' : 'linux';
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 const uninstallMode = process.argv.includes('--uninstall');
+// En desarrollo, la versión es la de package.json (empaquetado la pone electron-builder).
+const APP_VERSION = () => (app.isPackaged ? app.getVersion() : require('../../package.json').version);
+const SETUP_ASSET = (v) => ({ win: `AstroOffice-Setup-${v}-win-x64.exe`, mac: `AstroOffice-Setup-${v}-mac-${arch}.dmg`, linux: `AstroOffice-Setup-${v}-linux-x86_64.AppImage` }[plat]);
 
 app.setName('AstroOffice Setup');
 if (process.platform === 'win32') app.setAppUserModelId('com.astrosoftwaremoon.astrooffice.setup');
@@ -49,6 +52,23 @@ function exePath(dir, id) {
   if (plat === 'win') return path.join(dir, name, `${name}.exe`);
   if (plat === 'mac') return path.join(dir, `${name}.app`);
   return path.join(dir, name, name.toLowerCase());
+}
+// Ruta real de este ejecutable (el .exe portátil, el AppImage o el .app de macOS).
+function selfPath() {
+  if (process.env.PORTABLE_EXECUTABLE_FILE) return process.env.PORTABLE_EXECUTABLE_FILE;
+  if (process.env.APPIMAGE) return process.env.APPIMAGE;
+  const exe = app.getPath('exe');
+  if (plat === 'mac') { const i = exe.indexOf('.app/'); return i > 0 ? exe.slice(0, i + 4) : exe; }
+  return exe;
+}
+const launcherTarget = (dir) => path.join(dir, { win: 'AstroOffice.exe', mac: 'AstroOffice.app', linux: 'AstroOffice.AppImage' }[plat]);
+const inside = (root, p) => { const r = path.relative(path.resolve(root), path.resolve(p)); return r === '' || (!r.startsWith('..') && !path.isAbsolute(r)); };
+const isPackaged = () => app.isPackaged && fs.existsSync(selfPath());
+function launcherMode() {
+  if (process.argv.includes('--launcher')) return true;
+  if (process.argv.includes('--uninstall')) return false;
+  const dir = installDir();
+  return fs.existsSync(manifestPath(dir)) && isPackaged() && inside(dir, selfPath());
 }
 function compDir(dir, id) { return plat === 'mac' ? path.join(dir, `${APP_META[id].name}.app`) : path.join(dir, APP_META[id].name); }
 const assetName = (id, version) => `${APP_META[id].name}-${version}-${plat}-${arch}.zip`;
@@ -217,11 +237,42 @@ async function integrate(dir, id, opts) {
   return created;
 }
 
+// El instalador se copia a la carpeta de instalación y pasa a ser el launcher «AstroOffice».
+async function installLauncher(dir, opts = {}) {
+  const target = launcherTarget(dir);
+  const src = selfPath();
+  if (isPackaged() && path.resolve(src) !== path.resolve(target)) {
+    try {
+      if (plat === 'mac') { fs.rmSync(target, { recursive: true, force: true }); fs.cpSync(src, target, { recursive: true, verbatimSymlinks: true }); run('xattr', ['-dr', 'com.apple.quarantine', target]); }
+      else { const tmpT = target + '.new'; fs.copyFileSync(src, tmpT); if (plat === 'linux') fs.chmodSync(tmpT, 0o755); try { fs.renameSync(tmpT, target); } catch { fs.copyFileSync(tmpT, target); fs.rmSync(tmpT, { force: true }); } }
+    } catch (e) { if (!fs.existsSync(target)) return null; }
+  }
+  if (!fs.existsSync(target)) return null;
+  const created = [];
+  if (plat === 'win') {
+    const lnk = (p) => { fs.mkdirSync(path.dirname(p), { recursive: true }); shell.writeShortcutLink(p, 'create', { target, args: '--launcher', icon: target, iconIndex: 0, description: 'AstroOffice: tus apps y actualizaciones', appUserModelId: 'com.astrosoftwaremoon.astrooffice.setup' }); created.push(p); };
+    if (opts.desktop !== false) lnk(path.join(app.getPath('desktop'), 'AstroOffice.lnk'));
+    if (opts.startMenu !== false) lnk(path.join(startMenuDir(), 'AstroOffice.lnk'));
+  } else if (plat === 'linux') {
+    const iconDir = path.join(dir, 'icons'); fs.mkdirSync(iconDir, { recursive: true });
+    const icon = path.join(iconDir, 'astrooffice.png');
+    fs.writeFileSync(icon, asarFs.readFileSync(path.join(__dirname, 'icon.png')));
+    let noSandbox = '';
+    try { if (fs.readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1') noSandbox = ' --no-sandbox'; } catch { /* sin restricción */ }
+    const entry = `[Desktop Entry]\nType=Application\nName=AstroOffice\nComment=Tus apps de AstroOffice y sus actualizaciones\nExec="${target}" --launcher${noSandbox}\nIcon=${icon}\nTerminal=false\nCategories=Office;\n`;
+    const df = linuxDesktopFile('launcher'); fs.mkdirSync(path.dirname(df), { recursive: true });
+    if (opts.startMenu !== false) { fs.writeFileSync(df, entry, { mode: 0o755 }); created.push(df); }
+    if (opts.desktop !== false) { const desk = path.join(app.getPath('desktop'), 'AstroOffice.desktop'); try { fs.writeFileSync(desk, entry, { mode: 0o755 }); created.push(desk); run('gio', ['set', desk, 'metadata::trusted', 'true']); } catch { /* sin escritorio */ } }
+  } else if (plat === 'mac' && opts.desktop !== false) {
+    const link = path.join(app.getPath('desktop'), 'AstroOffice.app');
+    try { fs.rmSync(link, { force: true }); fs.symlinkSync(target, link); created.push(link); } catch { /* ignorar */ }
+  }
+  return { path: target, version: APP_VERSION(), shortcuts: created };
+}
+
 async function registerUninstall(dir, m) {
   if (plat !== 'win') return;
-  const src = process.env.PORTABLE_EXECUTABLE_FILE;
-  const setup = path.join(dir, 'AstroOffice Setup.exe');
-  if (src && fs.existsSync(src) && path.resolve(src) !== path.resolve(setup)) { try { fs.copyFileSync(src, setup); } catch { /* en uso */ } }
+  const setup = m.launcher?.path || launcherTarget(dir);
   if (!fs.existsSync(setup)) return;
   const key = `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${SUITE}`;
   const size = Object.values(m.components).reduce((a, c) => a + (c.size || 0), 0);
@@ -289,6 +340,10 @@ async function install({ components, dir, options, version }) {
         if (abort.signal.aborted) break;
       }
     }
+    if (results.some((r) => r.ok) || m.launcher) {
+      const l = await installLauncher(dir, options);
+      if (l) { for (const sc of m.launcher?.shortcuts || []) if (!l.shortcuts.includes(sc)) fs.rmSync(sc, { force: true }); m.launcher = l; writeJSON(manifestPath(dir), m); }
+    }
     await registerUninstall(dir, m);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -313,14 +368,17 @@ async function uninstall({ ids }) {
     delete m.components[id];
   }
   if (Object.keys(m.components).length) { writeJSON(manifestPath(dir), m); return { ok: true }; }
-  // Desinstalación completa
+  // Desinstalación completa (también el launcher y sus accesos directos)
+  for (const sc of m.launcher?.shortcuts || []) fs.rmSync(sc, { force: true });
+  if (plat === 'linux') fs.rmSync(linuxDesktopFile('launcher'), { force: true });
   fs.rmSync(manifestPath(dir), { force: true });
   fs.rmSync(path.join(dir, 'icons'), { recursive: true, force: true });
+  if (plat !== 'win') fs.rmSync(launcherTarget(dir), { recursive: true, force: true });
   if (plat === 'win') {
     await run('reg', ['delete', `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${SUITE}`, '/f']);
     fs.rmSync(startMenuDir(), { recursive: true, force: true });
-    const setup = path.join(dir, 'AstroOffice Setup.exe');
-    if (fs.existsSync(setup)) {
+    const setup = launcherTarget(dir);
+    if (fs.existsSync(setup) || fs.existsSync(path.join(dir, 'AstroOffice Setup.exe'))) {
       // el propio instalador no puede borrarse mientras se ejecuta: se elimina al cerrar
       spawn('cmd.exe', ['/c', 'ping 127.0.0.1 -n 4 > nul & rmdir /s /q', `"${dir}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true }).unref();
     }
@@ -336,8 +394,8 @@ function createWindow() {
   // Se adapta a pantallas pequeñas o con escalado (125–150 %): nunca más grande que el área útil.
   const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
-    width: Math.min(1040, area.width - 40), height: Math.min(680, area.height - 40), minWidth: 760, minHeight: 520,
-    resizable: true, maximizable: true, frame: false, show: false, title: 'Instalador de AstroOffice',
+    width: Math.min(launcherMode() ? 1120 : 1040, area.width - 40), height: Math.min(launcherMode() ? 740 : 680, area.height - 40), minWidth: 760, minHeight: 520,
+    resizable: true, maximizable: true, frame: false, show: false, title: launcherMode() ? 'AstroOffice' : 'Instalador de AstroOffice',
     backgroundColor: '#0b0b1e', icon: path.join(__dirname, 'icon.png'),
     titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
@@ -361,7 +419,8 @@ handle('inst:info', () => {
   for (const [id, c] of Object.entries(m.components)) if (!fs.existsSync(c.path)) delete m.components[id];
   let free = null;
   try { const st = fs.statfsSync(fs.existsSync(dir) ? dir : os.homedir()); free = st.bavail * st.bsize; } catch { /* sin datos */ }
-  return { version: app.getVersion(), platform: plat, arch, os: `${os.type()} ${os.release()}`, dir, defaultDir: defaultDir(), installed: m.components, suiteVersion: m.version, uninstall: uninstallMode, local: localPackages(), free, dark: nativeTheme.shouldUseDarkColors };
+  return { mode: uninstallMode ? 'uninstall' : launcherMode() ? 'launcher' : 'install', launcher: m.launcher || null, setupAsset: SETUP_ASSET('{v}'),
+    version: APP_VERSION(), platform: plat, arch, os: `${os.type()} ${os.release()}`, dir, defaultDir: defaultDir(), installed: m.components, suiteVersion: m.version, uninstall: uninstallMode, local: localPackages(), free, dark: nativeTheme.shouldUseDarkColors };
 });
 handle('inst:releases', async () => {
   const list = await releases();
@@ -385,6 +444,34 @@ handle('inst:launch', (id) => {
   return true;
 });
 handle('inst:open-dir', () => shell.openPath(installDir()));
+// Actualiza el propio launcher: descarga el instalador nuevo y lo pone en su lugar.
+handle('inst:self-update', async ({ url, sha256, version }) => {
+  const send = (ev) => win?.webContents.send('inst:progress', { id: 'launcher', ...ev });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astrooffice-up-'));
+  const file = path.join(tmp, SETUP_ASSET(version));
+  const digest = await download(url, file, (got, total, speed) => send({ phase: 'download', received: got, total, speed }));
+  if (sha256 && digest !== sha256) throw new Error('La actualización descargada está dañada (SHA-256).');
+  send({ phase: 'done' });
+  const dir = installDir(); const target = launcherTarget(dir);
+  if (plat === 'mac') { await shell.openPath(file); return { manual: true }; }
+  if (plat === 'linux') {
+    fs.chmodSync(file, 0o755); fs.copyFileSync(file, target + '.new'); fs.chmodSync(target + '.new', 0o755); fs.renameSync(target + '.new', target);
+    spawn('sh', ['-c', `sleep 1; exec "${target}" --launcher`], { detached: true, stdio: 'ignore' }).unref();
+  } else {
+    // Windows: el .exe en uso no se puede sustituir hasta cerrar; un proceso auxiliar lo cambia y vuelve a abrirlo.
+    spawn('cmd.exe', ['/c', `ping 127.0.0.1 -n 3 > nul & copy /y "${file}" "${target}" > nul & start "" "${target}" --launcher`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+  }
+  setTimeout(() => app.quit(), 300);
+  return { restarting: true };
+});
+handle('inst:open-launcher', () => {
+  const t = manifest().launcher?.path || launcherTarget(installDir());
+  if (!fs.existsSync(t)) return false;
+  if (plat === 'mac') spawn('open', [t, '--args', '--launcher'], { detached: true, stdio: 'ignore' }).unref();
+  else spawn(t, ['--launcher'], { detached: true, stdio: 'ignore', cwd: path.dirname(t) }).unref();
+  setTimeout(() => app.quit(), 300);
+  return true;
+});
 ipcMain.on('win:minimize', (e) => fromWin(e) && win.minimize());
 ipcMain.on('win:close', (e) => fromWin(e) && win.close());
 ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\/github\.com\//.test(String(url))) shell.openExternal(url); });

@@ -10,7 +10,7 @@ import { astro } from '../../shared/bridge.js';
 import { W, H, THEMES, themeCSS, themeBackgroundPNG, GRADIENTS, gradCSS, LAYOUTS, newSlide, newId, sampleDeck } from './themes.js';
 
 /* ============================================================ Estado */
-let pres = { theme: 'aurora', slides: sampleDeck('project') };
+let pres = { theme: 'minimal', slides: [newSlide('title')] };
 const meta = { name: 'Sin título', path: null };
 let cur = 0;
 let selId = null;
@@ -842,7 +842,9 @@ document.addEventListener('paste', (e) => {
 enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
 astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('slides-recovery', { pres, name: meta.name, time: Date.now() }); }, 20000);
-loadPres({ theme: 'aurora', slides: sampleDeck('project') }, 'Proyecto Órbita');
+// Presentación vacía (los ejemplos solo están en «Nuevo» o en el modo de demostración)
+if (await astro.store.get('demo-content')) loadPres({ theme: 'aurora', slides: sampleDeck('project') }, 'Proyecto Órbita');
+else loadPres({ theme: 'minimal', slides: [newSlide('title')] }, 'Sin título');
 fitStage();
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);

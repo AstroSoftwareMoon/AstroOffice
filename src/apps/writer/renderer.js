@@ -614,6 +614,37 @@ async function confirmDiscard() {
   if (!dirty) return true;
   return confirmDialog('Cambios sin guardar', `«${doc.name}» tiene cambios sin guardar. ¿Quieres descartarlos?`, 'Descartar cambios', true);
 }
+function unsupportedImage(ct) {
+  const fmt = (ct.split('/')[1] || 'desconocido').replace('x-', '').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160"><rect width="480" height="160" rx="12" fill="#f4f5fb" stroke="#c9cde0" stroke-dasharray="6 5"/><text x="240" y="72" font-family="Arial" font-size="18" fill="#4a4f68" text-anchor="middle">Imagen en formato ${fmt}</text><text x="240" y="100" font-family="Arial" font-size="13" fill="#80859e" text-anchor="middle">No se puede mostrar aquí. Guárdala como PNG o JPG en Word.</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+// Resuelve rutas relativas de imágenes (p. ej. «fotos/a.jpg» junto a un .html o .md) y las incrusta.
+function resolvePath(base, rel) {
+  rel = decodeURIComponent(rel.replace(/^file:\/\/\/?/i, (m) => (/^file:\/\/\/[A-Za-z]:/i.test(rel) ? '' : '/')));
+  if (/^([A-Za-z]:[\\/]|\/)/.test(rel)) return rel;
+  const win = /^[A-Za-z]:\\/.test(base) || base.includes('\\');
+  const sep = win ? '\\' : '/';
+  const parts = base.split(/[\\/]/); parts.pop();
+  for (const seg of rel.split(/[\\/]/)) { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); }
+  return parts.join(sep);
+}
+async function embedLocalImages(html, filePath) {
+  if (!filePath || astro.isWeb) return html;
+  // Documento inerte: no intenta cargar las rutas relativas mientras se resuelven
+  const tmp = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html').body;
+  await Promise.all([...tmp.querySelectorAll('img[src]')].map(async (img) => {
+    const src = img.getAttribute('src');
+    if (/^(data:|https?:|blob:)/i.test(src)) return;
+    try {
+      const r = await fetch('astromedia://media/' + encodeURIComponent(resolvePath(filePath, src.split(/[?#]/)[0])));
+      if (!r.ok) return;
+      const blob = await r.blob();
+      img.src = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+    } catch { /* imagen no encontrada */ }
+  }));
+  return tmp.innerHTML;
+}
 async function openFile(f) {
   if (!f) return;
   const ext = extOf(f.name);
@@ -624,13 +655,20 @@ async function openFile(f) {
       if (j.format !== 'astro-writer') throw new Error('No es un documento de AstroWriter');
       html = j.html; pageCfg = j.page;
     } else if (ext === 'docx') {
-      const r = await mammoth.convertToHtml({ arrayBuffer: f.data.buffer.slice(f.data.byteOffset, f.data.byteOffset + f.data.byteLength) });
+      const r = await mammoth.convertToHtml({ arrayBuffer: f.data.buffer.slice(f.data.byteOffset, f.data.byteOffset + f.data.byteLength) }, {
+        // Imágenes incrustadas como data: (las EMF/WMF/TIFF de Word no se pueden dibujar: se muestra un aviso en su lugar)
+        convertImage: mammoth.images.imgElement(async (image) => {
+          const ct = (image.contentType || '').toLowerCase();
+          if (/emf|wmf|tif/.test(ct)) return { src: unsupportedImage(ct), alt: 'Imagen en formato no compatible' };
+          return { src: `data:${ct || 'image/png'};base64,${await image.read('base64')}` };
+        }),
+      });
       html = r.value;
     } else if (ext === 'html' || ext === 'htm') {
       const d = new DOMParser().parseFromString(decodeText(f.data), 'text/html');
-      html = (d.querySelector('article.doc') || d.body).innerHTML;
+      html = await embedLocalImages((d.querySelector('article.doc') || d.body).innerHTML, f.path);
     } else if (ext === 'md' || ext === 'markdown') {
-      html = marked.parse(decodeText(f.data));
+      html = await embedLocalImages(marked.parse(decodeText(f.data)), f.path);
     } else if (ext === 'txt') {
       html = decodeText(f.data).split(/\r?\n/).map((l) => `<p>${escapeHTML(l) || '<br>'}</p>`).join('');
     } else throw new Error('Formato no compatible: .' + ext);
