@@ -125,8 +125,10 @@ function welcome() {
         h('div', { class: 'note', style: { marginTop: '6px' } }, S.netError),
         h('button', { class: 'btn outline', style: { marginTop: '8px', height: '30px' }, onclick: () => loadReleases() }, icon('rotate-ccw'), 'Reintentar'))
       : S.release ? h('span', { class: 'chip ok' }, icon('cloud-download'), 'Descarga desde GitHub Releases') : h('span', { class: 'chip warn' }, icon('package-x'), 'Aún no hay versiones publicadas');
-  const lic = h('input', { type: 'checkbox', id: 'accept-license', checked: S.accepted });
-  lic.addEventListener('change', () => { S.accepted = lic.checked; render(); });
+  // Botón grande: un solo clic acepta (o retira) la licencia.
+  const lic = h('button', { id: 'accept-license', class: 'accept-btn' + (S.accepted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!S.accepted),
+    onclick: () => { S.accepted = !S.accepted; render(); } },
+  h('span', { class: 'tick' }, icon('check', 16)), h('span', {}, S.accepted ? 'Licencia aceptada' : 'He leído y acepto la licencia'));
   const box = h('div', {},
     h('div', { class: 'hero' }, h('h2', {}, 'Bienvenido a AstroOffice'),
       h('p', {}, 'Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, editor de video y editor de imágenes. Podrás añadir o quitar apps cuando quieras.'),
@@ -141,10 +143,10 @@ function welcome() {
         h('div', { style: { color: 'var(--text-3)', fontSize: '12px', marginTop: '4px' } }, S.info.os),
         S.info.free ? h('div', { style: { color: 'var(--text-3)', fontSize: '12px', marginTop: '4px' } }, 'Espacio libre: ' + fmtSize(S.info.free)) : null,
         localN ? h('label', { class: 'license', style: { marginTop: '8px' } }, (() => { const c = h('input', { type: 'checkbox', checked: S.useLocal }); c.onchange = () => { S.useLocal = c.checked; }; return c; })(), `Usar paquetes locales (${localN})`) : null)),
-    h('label', { class: 'license' }, lic, h('span', {}, 'He leído y acepto la ', h('a', { onclick: (e) => { e.preventDefault(); showLicense(); } }, 'licencia MIT'), ' de AstroOffice.')));
+    h('div', { class: 'accept-row' }, lic, h('a', { class: 'lic-link', onclick: (e) => { e.preventDefault(); showLicense(); } }, icon('scale', 14), 'Leer la licencia MIT')));
   footerBtns(h('span', { class: 'summary' }, `Instalador v${S.info.version}`), h('div', { class: 'grow' }),
     h('button', { class: 'btn outline', onclick: () => I.close() }, 'Cancelar'),
-    h('button', { class: 'btn primary', disabled: !S.accepted, onclick: () => go(1) }, installedIds.length ? 'Modificar instalación' : 'Comenzar', icon('arrow-right')));
+    h('button', { class: 'btn primary', title: S.accepted ? '' : 'Al continuar aceptas la licencia MIT', onclick: () => { S.accepted = true; go(1); } }, installedIds.length ? 'Modificar instalación' : S.accepted ? 'Comenzar' : 'Aceptar y comenzar', icon('arrow-right')));
   return box;
 }
 function showLicense() {

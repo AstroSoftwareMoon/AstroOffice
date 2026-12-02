@@ -1,6 +1,6 @@
 // Instalador modular de AstroOffice: elige qué apps instalar y las descarga
 // desde GitHub Releases (o desde paquetes locales para instalar sin conexión).
-const { app, BrowserWindow, ipcMain, dialog, shell, net, nativeTheme, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, net, nativeTheme, Menu, screen } = require('electron');
 const path = require('node:path');
 // original-fs evita que Electron trate los app.asar de los paquetes como carpetas
 const fs = require('original-fs');
@@ -333,8 +333,11 @@ async function uninstall({ ids }) {
 
 /* ---------------------------------------------------------- Ventana */
 function createWindow() {
+  // Se adapta a pantallas pequeñas o con escalado (125–150 %): nunca más grande que el área útil.
+  const area = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
-    width: 1040, height: 680, resizable: false, maximizable: false, frame: false, show: false, title: 'Instalador de AstroOffice',
+    width: Math.min(1040, area.width - 40), height: Math.min(680, area.height - 40), minWidth: 760, minHeight: 520,
+    resizable: true, maximizable: true, frame: false, show: false, title: 'Instalador de AstroOffice',
     backgroundColor: '#0b0b1e', icon: path.join(__dirname, 'icon.png'),
     titleBarStyle: process.platform === 'darwin' ? 'hidden' : undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },

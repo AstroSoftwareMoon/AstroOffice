@@ -4,6 +4,11 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.3': [
+    '✅ Instalador: aceptar la licencia ahora es un botón grande de un solo clic (y «Aceptar y comenzar» acepta y avanza).',
+    '🖱️ Instalador: ya se puede desplazar la lista de apps en «Elige tus aplicaciones».',
+    '🖥️ Instalador: la ventana se adapta a pantallas pequeñas y con escalado de Windows (125–150 %) y se puede redimensionar.',
+  ],
   '1.0.2': [
     '📅 Nueva app: **AstroAgenda**, agenda y calendario con recordatorios y archivos .ics.',
     '🧹 Sin compilaciones duplicadas al publicar (ya no aparecen avisos rojos falsos en GitHub).',
