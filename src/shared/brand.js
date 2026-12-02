@@ -63,6 +63,24 @@ export const APPS = {
     colors: ['#FB7185', '#E11D48'],
     ext: 'ics',
   },
+  pdf: {
+    id: 'pdf',
+    name: 'AstroPDF',
+    short: 'PDF',
+    kind: 'Lector y editor de PDF',
+    description: 'Lee, busca y anota PDF (resaltar, texto, dibujo, firma) y organiza páginas: unir, dividir, girar, ordenar y borrar.',
+    colors: ['#F87171', '#B91C1C'],
+    ext: 'pdf',
+  },
+  board: {
+    id: 'board',
+    name: 'AstroBoard',
+    short: 'Board',
+    kind: 'Pizarra y diagramas',
+    description: 'Pizarra infinita para ideas y diagramas: notas adhesivas, formas, conectores, dibujo libre, textos e imágenes. Exporta a PNG y SVG.',
+    colors: ['#FDE047', '#F97316'],
+    ext: 'aboard',
+  },
   clip: {
     id: 'clip',
     name: 'AstroClip',
@@ -159,6 +177,21 @@ const GLYPHS = {
     <text x="256" y="350" font-family="Arial, sans-serif" font-size="128" font-weight="800" fill="${c[1]}" text-anchor="middle">31</text>
     <circle cx="372" cy="372" r="46" fill="${c[0]}" stroke="#fff" stroke-width="10"/>
     <path d="M372 348v26l16 12" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  pdf: (c) => `
+    <path d="M150 104h150l74 74v226a26 26 0 0 1-26 26H150a26 26 0 0 1-26-26V130a26 26 0 0 1 26-26z" fill="#fff"/>
+    <path d="M300 104v52a22 22 0 0 0 22 22h52z" fill="${c[1]}" opacity=".3"/>
+    <rect x="96" y="250" width="226" height="96" rx="20" fill="${c[1]}"/>
+    <text x="209" y="318" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#fff" text-anchor="middle">PDF</text>
+    <rect x="160" y="190" width="120" height="14" rx="7" fill="${c[0]}" opacity=".5"/>
+    <rect x="160" y="370" width="150" height="14" rx="7" fill="${c[0]}" opacity=".5"/>`,
+  board: (c) => `
+    <rect x="96" y="120" width="320" height="250" rx="30" fill="#fff"/>
+    <rect x="132" y="156" width="96" height="88" rx="10" fill="#FDE047" transform="rotate(-6 180 200)"/>
+    <rect x="276" y="160" width="100" height="84" rx="10" fill="#93C5FD" transform="rotate(5 326 202)"/>
+    <circle cx="196" cy="316" r="30" fill="none" stroke="${c[1]}" stroke-width="10"/>
+    <path d="M226 304c40-10 70-24 96-52" stroke="#1d2030" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M304 246l20 4-6 20" stroke="#1d2030" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="236" y="384" width="40" height="40" rx="8" fill="#fff"/><rect x="246" y="370" width="20" height="24" fill="#fff"/>`,
   clip: (c) => `
     <rect x="96" y="132" width="320" height="236" rx="34" fill="#fff"/>
     <g fill="${c[1]}" opacity=".35"><rect x="116" y="150" width="26" height="20" rx="5"/><rect x="116" y="330" width="26" height="20" rx="5"/><rect x="370" y="150" width="26" height="20" rx="5"/><rect x="370" y="330" width="26" height="20" rx="5"/></g>

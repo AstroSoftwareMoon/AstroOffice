@@ -17,6 +17,36 @@ const SETUP = {
   notes: async () => {},
   agenda: async (win) => { await win.click('.tev >> nth=1'); await win.waitForTimeout(400); },
   mail: async (win) => { await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
+  pdf: async (win) => {
+    await win.evaluate(async () => {
+      const T = globalThis.__astroTest; const { PDFDocument, StandardFonts, rgb } = T.lib;
+      const d = await PDFDocument.create(); const f = await d.embedFont(StandardFonts.Helvetica); const b = await d.embedFont(StandardFonts.HelveticaBold);
+      const body = ['Este documento resume los resultados del trimestre y los próximos', 'pasos del proyecto AstroOffice. La facturación creció un 18 % y el', 'equipo lanzó dos aplicaciones nuevas: AstroPDF y AstroBoard.', '', 'Objetivos para el próximo trimestre:', '  •  Ampliar la base de usuarios en un 25 %', '  •  Publicar la versión móvil', '  •  Firmar el contrato de colaboración'];
+      for (let i = 1; i <= 5; i++) {
+        const p = d.addPage([595, 842]);
+        p.drawRectangle({ x: 0, y: 742, width: 595, height: 100, color: rgb(0.73, 0.11, 0.11) });
+        p.drawText('Informe trimestral', { x: 50, y: 790, size: 30, font: b, color: rgb(1, 1, 1) });
+        p.drawText('AstroOffice · Página ' + i, { x: 50, y: 762, size: 13, font: f, color: rgb(1, 0.85, 0.85) });
+        body.forEach((l, k) => p.drawText(l, { x: 50, y: 680 - k * 24, size: 13, font: f, color: rgb(0.15, 0.15, 0.2) }));
+        [0.62, 0.38, 0.85, 0.5].forEach((v, k) => p.drawRectangle({ x: 70 + k * 120, y: 330, width: 70, height: 200 * v, color: rgb(0.86 - k * 0.1, 0.25 + k * 0.1, 0.25) }));
+      }
+      await T.openBytes(await d.save(), 'Informe trimestral.pdf');
+      await new Promise((r) => setTimeout(r, 1200));
+      T.addAnnot(0, { type: 'hl', color: '#fde047', rects: [{ x: 48, y: 180, w: 420, h: 20 }] });
+      T.addAnnot(0, { type: 'text', x: 360, y: 420, rot: 0, text: '¡Buen trimestre!', size: 22, color: '#e11d48', font: 'helv', bold: true });
+      T.addAnnot(0, { type: 'ellipse', color: '#2563eb', width: 3, x: 60, y: 300, w: 220, h: 40 });
+      T.addAnnot(0, { type: 'arrow', color: '#e11d48', width: 3, x1: 400, y1: 450, x2: 330, y2: 520 });
+      await T.runSearch('contrato');
+    });
+    await win.waitForTimeout(800);
+  },
+  board: async (win) => {
+    await win.evaluate(() => globalThis.__astroTest.templatesDialog()); await win.waitForTimeout(800);
+    await win.click('text=Lluvia de ideas'); await win.waitForTimeout(300);
+    await win.evaluate(() => globalThis.__astroTest.templatesDialog()); await win.waitForTimeout(800);
+    await win.click('text=Diagrama de flujo'); await win.waitForTimeout(300);
+    await win.evaluate(() => globalThis.__astroTest.fitAll()); await win.waitForTimeout(300);
+  },
   clip: async (win) => {
     if (!media) return;
     await win.evaluate(async (d) => {
@@ -88,9 +118,9 @@ const SETUP = {
     <style>.ap{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:19px;font-weight:600;opacity:.95}.ic svg{width:96px;height:96px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}</style>
   </div></body></html>`);
   await page.screenshot({ path: path.join(out, 'banner.png') });
-  const p2 = await browser.newPage({ viewport: { width: 1600, height: 300 } });
+  const p2 = await browser.newPage({ viewport: { width: Object.keys(APPS).length * 240 + 60, height: 300 } });
   await p2.setContent(`<html><body style="margin:0;background:transparent;display:flex;gap:40px;padding:30px">${Object.keys(APPS).map((k) => `<div style="width:200px;height:200px">${appIconSVG(k).replace('width="512" height="512"', 'width="200" height="200"')}</div>`).join('')}</body></html>`);
-  await p2.screenshot({ path: path.join(out, 'icons.png'), omitBackground: true, clip: { x: 0, y: 0, width: 6 * 240 + 30, height: 260 } });
+  await p2.screenshot({ path: path.join(out, 'icons.png'), omitBackground: true, clip: { x: 0, y: 0, width: Object.keys(APPS).length * 240 + 30, height: 260 } });
   await browser.close();
   console.log('📸 banner');
 })().catch((e) => { console.error(e); process.exit(1); });

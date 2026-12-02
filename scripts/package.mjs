@@ -23,7 +23,7 @@ function appConfig(id) {
   const productName = isInstaller ? 'AstroOffice Setup' : app.name;
   const artifactBase = isInstaller ? 'AstroOffice-Setup' : app.name;
   const exe = isInstaller ? 'AstroOfficeSetup' : app.name;
-  const assoc = !isInstaller && app.ext && app.ext !== 'md'
+  const assoc = !isInstaller && app.ext && app.ext !== 'md' && app.ext !== 'pdf'
     ? [{ ext: app.ext, name: `${app.name} document`, description: `Documento de ${app.name}`, role: 'Editor' }] : [];
   return {
     appId: isInstaller ? 'com.astrosoftwaremoon.astrooffice.setup' : `com.astrosoftwaremoon.${id}`,

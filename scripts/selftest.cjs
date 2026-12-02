@@ -44,6 +44,33 @@ const CHECKS = {
   mail: async (win) => { await win.waitForTimeout(500); await win.click('.msg >> nth=0'); await win.waitForSelector('.mail-frame'); return win.evaluate(() => document.querySelectorAll('.msg').length + ' correos de demostración · lectura OK'); },
   agenda: async (win) => win.evaluate(() => { const T = globalThis.__astroTest; const n = T.fromICS(T.toICS(T.data().events), () => Math.random().toString(36)).length; if (n !== T.data().events.length) throw new Error('ICS incompleto'); return document.querySelectorAll('.tev').length + ' eventos en la semana · .ics OK'; }),
   notes: async (win) => win.evaluate(() => document.querySelectorAll('.note-card').length + ' notas de bienvenida'),
+  pdf: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    const d = await T.PDFDocument.create();
+    for (let i = 0; i < 3; i++) { const p = d.addPage([595, 842]); p.drawText('Contrato de prueba ' + (i + 1), { x: 50, y: 760, size: 20 }); }
+    await T.openBytes(await d.save());
+    await new Promise((r) => setTimeout(r, 1200));
+    const hits = await T.runSearch('contrato');
+    if (hits !== 3) throw new Error('Búsqueda: ' + hits + ' coincidencias');
+    T.addAnnot(0, { type: 'text', x: 60, y: 120, rot: 0, text: 'Aprobado ñ', size: 18, color: '#e11d48', font: 'helv', bold: true });
+    T.addAnnot(1, { type: 'hl', color: '#fde047', rects: [{ x: 40, y: 60, w: 300, h: 30 }] });
+    T.rotatePages(90);
+    const out = await T.buildPdf();
+    const back = await T.PDFDocument.load(out);
+    if (back.getPageCount() !== 3) throw new Error('El PDF guardado no tiene 3 páginas');
+    return `PDF ${out.length} bytes · búsqueda ${hits} · anotaciones y giro guardados`;
+  }),
+  board: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    const a = T.add(T.newNote(0, 0)); const b = T.add(T.newShape('diamond', 400, 0));
+    T.add({ type: 'line', a: { id: a }, b: { id: b }, color: '#475569', width: 2, curve: true, arrowEnd: true, label: 'sí' });
+    const svg = T.toSVG().svg;
+    if (!svg.includes('<path') || svg.includes('NaN')) throw new Error('SVG no válido');
+    await T.openData(T.serialize());
+    if (T.items().length !== 3) throw new Error('No se recuperó la pizarra');
+    const png = await T.renderPNG(1);
+    return `pizarra ${T.items().length} elementos · SVG ${svg.length} car. · PNG ${Math.round(png.length / 1024)} KB`;
+  }),
   clip: async (win) => win.evaluate(() => 'canvas ' + document.querySelector('canvas').width + 'px'),
   installer: async (win) => { await win.waitForSelector('.hero'); return 'asistente cargado'; },
 };

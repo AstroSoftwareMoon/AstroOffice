@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('astro', {
   file: {
     open: (opts) => ipcRenderer.invoke('file:open', opts),
     save: (opts) => ipcRenderer.invoke('file:save', opts),
+    saveMany: (files) => ipcRenderer.invoke('file:save-many', files),
     read: (path) => ipcRenderer.invoke('file:read', path),
     fromDropped: (file) => ipcRenderer.invoke('file:read-dropped', webUtils.getPathForFile(file)),
     pickMedia: (opts) => ipcRenderer.invoke('file:pick-media', opts),

@@ -214,6 +214,22 @@ function createAstroApp(cfg) {
     if (r.canceled) return [];
     return r.filePaths.filter((p) => MEDIA_TYPES[path.extname(p).slice(1).toLowerCase()]).map((p) => ({ path: p, name: path.basename(p), size: fs.statSync(p).size }));
   });
+  handle('file:save-many', async (_e, files = []) => {
+    // Guarda varios archivos en una carpeta elegida (p. ej. al dividir un PDF)
+    const r = await dialog.showOpenDialog(win, { title: 'Elige la carpeta de destino', properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const dir = r.filePaths[0];
+    const out = [];
+    for (const f of files.slice(0, 500)) {
+      const clean = path.basename(String(f.name || 'archivo')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'archivo';
+      const ext = path.extname(clean); const base = clean.slice(0, clean.length - ext.length);
+      let p = path.join(dir, clean); let n = 2;
+      while (fs.existsSync(p)) p = path.join(dir, `${base} (${n++})${ext}`);
+      fs.writeFileSync(p, toBuffer(f.data));
+      out.push(p);
+    }
+    return { dir, files: out };
+  });
   handle('file:pending', () => { const p = pending; pending = null; return p; });
   handle('recent:list', () => (store.get('_recent') || []).filter((r) => fs.existsSync(r.path)));
   handle('recent:add', (_e, p) => { if (granted.has(p)) addRecent(p); });

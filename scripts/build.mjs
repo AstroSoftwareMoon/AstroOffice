@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'clip', 'photo', 'installer'];
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'board', 'clip', 'photo', 'installer'];
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const targets = args.filter((a) => !a.startsWith('--'));
@@ -30,6 +30,12 @@ async function buildOne(id) {
   ]);
   await fs.copyFile(path.join(srcDir(id), 'index.html'), path.join(out, 'index.html'));
   await fs.copyFile(path.join(root, 'build/icons', `${id}.png`), path.join(out, 'icon.png'));
+  if (id === 'pdf') {
+    // pdf.js: worker, mapas de caracteres, fuentes estándar y decodificadores wasm
+    const pj = path.join(root, 'node_modules/pdfjs-dist');
+    await fs.copyFile(path.join(pj, 'build/pdf.worker.min.mjs'), path.join(out, 'pdf.worker.min.mjs'));
+    for (const d of ['cmaps', 'standard_fonts', 'wasm']) await fs.cp(path.join(pj, d), path.join(out, 'pdfjs', d), { recursive: true });
+  }
   if (id === 'installer') {
     // iconos de cada app para los accesos directos de Linux
     await fs.mkdir(path.join(out, 'icons'), { recursive: true });

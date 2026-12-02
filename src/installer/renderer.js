@@ -134,7 +134,7 @@ function welcome() {
   h('span', { class: 'tick' }, icon('check', 16)), h('span', {}, S.accepted ? 'Licencia aceptada' : 'He leído y acepto la licencia'));
   const box = h('div', {},
     h('div', { class: 'hero' }, h('h2', {}, 'Bienvenido a AstroOffice'),
-      h('p', {}, 'Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, editor de video y editor de imágenes. Podrás añadir o quitar apps cuando quieras.'),
+      h('p', {}, 'Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, PDF, pizarra, editor de video y editor de imágenes. Podrás añadir o quitar apps cuando quieras.'),
       h('div', { class: 'app-row' }, IDS.map((id) => h('img', { src: ICON(id), title: APPS[id].name })))),
     installedIds.length ? h('div', { class: 'installed-banner' }, icon('circle-check'),
       h('div', { class: 'grow' }, h('b', {}, `${SUITE.name} ya está instalado`), h('div', { style: { fontSize: '12px', color: 'var(--text-3)' } }, `${installedIds.length} apps en ${S.info.dir}`)),
@@ -197,7 +197,7 @@ function components() {
   }));
   const box = h('div', {},
     h('h2', {}, 'Elige tus aplicaciones'), h('p', { class: 'lead' }, 'Activa las apps que quieres instalar. Cada una también se puede descargar por separado desde la página de Releases.'),
-    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda']), preset('Creativo', 'palette', ['clip', 'photo', 'slides']),
+    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf']), preset('Creativo', 'palette', ['clip', 'photo', 'board', 'slides']),
       h('button', { class: 'preset', onclick: () => { S.sel.clear(); refresh(); } }, icon('circle-off', 14), 'Ninguna')),
     grid);
   footerBtns(sum, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => go(0) }, icon('arrow-left'), 'Atrás'), nextBtn);

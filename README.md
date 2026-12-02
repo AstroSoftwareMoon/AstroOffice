@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
-  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · Editor de video · Editor de fotos<br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Editor de video · Editor de fotos<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
 </p>
 
@@ -86,6 +86,16 @@ Conecta **Gmail, Yahoo, iCloud, Zoho, GMX, Fastmail** o cualquier servidor **IMA
 
 Vistas de **día, semana, mes y lista**, mini calendario, varios **calendarios de colores** que puedes mostrar u ocultar, eventos de **día completo** y con hora, **repeticiones** (diarias, semanales, mensuales y anuales, con fecha de fin y opción de eliminar solo una), **recordatorios** con aviso del sistema, crear eventos **arrastrando** en la cuadrícula y moverlos o alargarlos con el ratón, búsqueda, línea de la hora actual, atajos (T, D, W, M, L) e **importación/exportación .ics** compatible con Google Calendar, Outlook y Apple Calendar.
 
+### 📕 AstroPDF — lector y editor de PDF
+<img src="docs/images/pdf.png" alt="AstroPDF" width="100%">
+
+Lectura fluida con **miniaturas**, índice (marcadores), zoom y **modo nocturno**; **búsqueda** en todo el documento con lista de resultados; texto seleccionable para copiar. **Anota**: resaltar (arrastrando o sobre el texto seleccionado), subrayar, tachar, cuadros de texto, dibujo a mano alzada, rectángulos, elipses, flechas, corrector para tapar contenido, imágenes y **firmas** (dibujadas o escritas, guardadas solo en tu equipo). **Organiza páginas**: arrastra para reordenar, gira, duplica, elimina, inserta páginas en blanco, **combina** varios PDF, crea un PDF **a partir de imágenes**, **extrae** rangos y **divide** en varios archivos. Exporta páginas a PNG, el texto a .txt, imprime, optimiza el tamaño y edita las propiedades (título, autor…). Abre PDF protegidos con contraseña.
+
+### 🧩 AstroBoard — pizarra infinita y diagramas
+<img src="docs/images/board-dark.png" alt="AstroBoard" width="100%">
+
+Lienzo **infinito** con zoom y desplazamiento suaves: **notas adhesivas** de colores, formas (rectángulo, elipse, rombo) con texto, textos libres, **conectores** rectos o curvos que siguen a los elementos al moverlos (con flechas, línea discontinua y etiquetas), **lápiz** y borrador, **secciones** que arrastran su contenido e **imágenes** (pegar, arrastrar o insertar). Selección múltiple con recuadro, duplicar, copiar y pegar, ordenar capas, atajos de teclado y **plantillas** (Kanban, lluvia de ideas, diagrama de flujo, retrospectiva, mapa de proyecto). Guarda en `.aboard` y exporta a **PNG** (también con fondo transparente o solo la selección), **SVG** y **PDF**.
+
 ### 🎬 AstroClip — editor de video
 <img src="docs/images/clip-dark.png" alt="AstroClip" width="100%">
 
@@ -107,6 +117,8 @@ Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀�
   <img src="docs/images/notes-dark.png" width="49%" alt="AstroNotes en modo oscuro">
   <img src="docs/images/mail-dark.png" width="49%" alt="AstroMail en modo oscuro">
   <img src="docs/images/agenda-dark.png" width="49%" alt="AstroAgenda en modo oscuro">
+  <img src="docs/images/pdf-dark.png" width="49%" alt="AstroPDF en modo oscuro">
+  <img src="docs/images/board.png" width="49%" alt="AstroBoard en modo claro">
   <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
   <img src="docs/images/clip.png" width="49%" alt="AstroClip en modo claro">
 </p>
@@ -136,7 +148,7 @@ Requisitos: **Node.js 22** y npm.
 
 ```bash
 npm install
-npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:clip, start:photo, start:installer
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:pdf, start:board, start:clip, start:photo, start:installer
 npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
 npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
 ```
@@ -147,7 +159,7 @@ Estructura:
 src/
   shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
   main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
-  apps/        writer · sheets · slides · notes · mail · agenda · clip · photo
+  apps/        writer · sheets · slides · notes · mail · agenda · pdf · board · clip · photo
   installer/   instalador modular (descargas, verificación, extracción, accesos directos)
 scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)

@@ -5,6 +5,8 @@ const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
   '1.0.3': [
+    '📕 Nueva app: **AstroPDF** — lee, busca, resalta, anota y **firma** PDF; reordena, gira, combina, extrae y divide páginas; crea PDF a partir de imágenes.',
+    '🧩 Nueva app: **AstroBoard** — pizarra infinita con notas adhesivas, formas, conectores, dibujo libre, secciones, imágenes y plantillas; exporta a PNG, SVG y PDF.',
     '🚀 Nuevo **launcher AstroOffice**: se instala con la suite y desde él abres tus apps, instalas otras, las **actualizas** (también se actualiza a sí mismo), ves las novedades y **desinstalas**.',
     '🧹 Las apps arrancan vacías, sin ejemplos ya puestos (las plantillas siguen en «Nuevo»).',
     '✉️ AstroMail: arreglado el botón «Añadir cuenta».',

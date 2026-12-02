@@ -19,6 +19,8 @@ const APP_META = {
   notes: { name: 'AstroNotes', ext: null },
   mail: { name: 'AstroMail', ext: null },
   agenda: { name: 'AstroAgenda', ext: null },
+  pdf: { name: 'AstroPDF', ext: null },
+  board: { name: 'AstroBoard', ext: 'aboard' },
   clip: { name: 'AstroClip', ext: 'acp' },
   photo: { name: 'AstroPhoto', ext: 'aph' },
 };
