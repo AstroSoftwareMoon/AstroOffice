@@ -67,7 +67,7 @@ Motor de fórmulas propio con **más de 80 funciones en español y en inglés** 
 <img src="docs/images/slides.png" alt="AstroSlides" width="100%">
 
 8 temas, diseños de diapositiva, cuadros de texto, formas, imágenes, iconos y tablas; mover, redimensionar y **girar** con guías inteligentes; panel de propiedades; fondos de color, degradado o imagen; 6 **transiciones**; notas del orador; **modo presentación** a pantalla completa y **vista del moderador** con cronómetro.
-**Exporta** a **PowerPoint (.pptx)** con notas y transiciones, y a **PDF**.
+**Abre** archivos de **PowerPoint (.pptx)** y **exporta** a PowerPoint con notas y transiciones, y a **PDF**.
 
 ### 🗒️ AstroNotes — notas en Markdown
 <img src="docs/images/notes.png" alt="AstroNotes" width="100%">

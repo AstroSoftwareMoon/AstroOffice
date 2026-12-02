@@ -7,6 +7,7 @@
 - ✉️ AstroMail: arreglado el botón «Añadir cuenta».
 - 🖼️ AstroWriter: las imágenes de documentos .html/.md se cargan, y las de Word en formato EMF/WMF/TIFF muestran un aviso en lugar de un hueco.
 - 🎬 AstroClip: las imágenes ya no se animan solas (el zoom lento es opcional).
+- 🎞️ AstroSlides: ahora **abre archivos de PowerPoint (.pptx)**: textos con formato, viñetas, formas, imágenes, tablas, fondos y notas del orador.
 - 📊 AstroSheets: entiende la coma decimal en las fórmulas (=A1*1,21) y las miniaturas de las plantillas muestran los resultados calculados.
 - ✅ Instalador: aceptar la licencia ahora es un botón grande de un solo clic (y «Aceptar y comenzar» acepta y avanza).
 - 🖱️ Instalador: ya se puede desplazar la lista de apps en «Elige tus aplicaciones».

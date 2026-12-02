@@ -34,7 +34,10 @@ const CHECKS = {
     return win.evaluate(async () => {
       const bytes = await globalThis.__astroTest.toPptx();
       if (String.fromCharCode(bytes[0], bytes[1]) !== 'PK') throw new Error('PPTX no válido');
-      return `PPTX ${bytes.length} bytes`;
+      const back = await globalThis.__astroTest.importPptx(bytes);
+      const texts = back.slides.reduce((n, s) => n + s.els.filter((e) => e.type === 'text' || e.type === 'shape').length, 0);
+      if (!back.slides.length || !texts) throw new Error('La importación de PPTX no recuperó contenido');
+      return `PPTX ${bytes.length} bytes · reimportado: ${back.slides.length} diapositivas, ${texts} elementos`;
     });
   },
   photo: async (win) => win.evaluate(() => { const T = globalThis.__astroTest; T.selectAll(); T.applyToLayer(T.QUICK.invert[1], 'Invertir'); return 'capas: ' + T.doc().layers.length; }),

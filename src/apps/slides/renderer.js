@@ -7,6 +7,7 @@ import {
   readImageFile, modKey,
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
+import { importPptx } from './pptx-import.js';
 import { W, H, THEMES, themeCSS, themeBackgroundPNG, GRADIENTS, gradCSS, LAYOUTS, newSlide, newId, sampleDeck } from './themes.js';
 
 /* ============================================================ Estado */
@@ -717,7 +718,15 @@ async function openFile(f) {
   if (!f) return;
   const ext = extOf(f.name);
   try {
-    if (ext !== 'asl') throw new Error('AstroSlides abre presentaciones .asl. Para PowerPoint, expórtalo desde aquí a .pptx.');
+    if (ext === 'pptx') {
+      const imported = await importPptx(f.data);
+      imported.slides.forEach((s) => s.els.forEach((e) => { if (e.text) e.text = clean(e.text); }));
+      // Se abre como copia: «Guardar» pedirá un nombre .asl (o se puede exportar de nuevo a .pptx)
+      loadPres(imported, fileBase(f.name), null);
+      toast(`PowerPoint importado: ${imported.slides.length} diapositivas`, 'ok', 'presentation');
+      return;
+    }
+    if (ext !== 'asl') throw new Error('Formato no compatible: .' + ext);
     const j = JSON.parse(decodeText(f.data));
     if (j.format !== 'astro-slides') throw new Error('No es una presentación de AstroSlides');
     j.slides.forEach((s) => s.els.forEach((e) => { if (e.text) e.text = clean(e.text); if (e.src && !/^data:image\//.test(e.src)) e.src = ''; }));
@@ -731,7 +740,7 @@ function loadPres(p, name, filePath) {
   refreshAll(); setDirty(false);
 }
 async function confirmDiscard() { if (!dirty) return true; return confirmDialog('Cambios sin guardar', `«${meta.name}» tiene cambios sin guardar. ¿Quieres descartarlos?`, 'Descartar cambios', true); }
-async function openDialog() { if (!(await confirmDiscard())) return; openFile(await astro.file.open({ filters: [FILTERS.asl] })); }
+async function openDialog() { if (!(await confirmDiscard())) return; openFile(await astro.file.open({ filters: [{ name: 'Presentaciones', extensions: ['asl', 'pptx'] }, FILTERS.asl, FILTERS.pptx] })); }
 async function openPath(p) { backstage.close(); if (!(await confirmDiscard())) return; try { openFile(await astro.file.read(p)); } catch (e) { toast('No se pudo abrir: ' + e.message, 'error'); } }
 async function saveAs(fmt = 'asl', { exportOnly = false, path = null } = {}) {
   if (editingId) stopEditing();
@@ -858,4 +867,4 @@ else {
 }
 void askText;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
-globalThis.__astroTest = { toPptx, serialize: () => JSON.stringify(pres) };
+globalThis.__astroTest = { toPptx, importPptx, openFile, serialize: () => JSON.stringify(pres) };
