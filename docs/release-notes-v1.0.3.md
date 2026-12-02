@@ -8,6 +8,8 @@
 - 🖼️ AstroWriter: las imágenes de documentos .html/.md se cargan, y las de Word en formato EMF/WMF/TIFF muestran un aviso en lugar de un hueco.
 - 🎬 AstroClip: las imágenes ya no se animan solas (el zoom lento es opcional).
 - 🎞️ AstroSlides: ahora **abre archivos de PowerPoint (.pptx)**: textos con formato, viñetas, formas, imágenes, tablas, fondos y notas del orador.
+- 🎬 AstroClip: transiciones de entrada y salida (deslizar, subir, zoom, barrido, giro, desenfoque), velocidad 0,25×–4×, rotación y nuevos textos (emoji, cita, contador).
+- 🎨 AstroPhoto: tampón de clonar, varita mágica, transformar capa (Ctrl+T), sombra paralela y contorno, y recorte con proporción fija.
 - 📊 AstroSheets: entiende la coma decimal en las fórmulas (=A1*1,21) y las miniaturas de las plantillas muestran los resultados calculados.
 - ✅ Instalador: aceptar la licencia ahora es un botón grande de un solo clic (y «Aceptar y comenzar» acepta y avanza).
 - 🖱️ Instalador: ya se puede desplazar la lista de apps en «Elige tus aplicaciones».

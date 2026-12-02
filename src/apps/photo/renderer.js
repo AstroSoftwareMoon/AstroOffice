@@ -21,7 +21,8 @@ let zoom = 1;
 let history = []; let hIndex = -1;
 let tool = 'brush';
 let fg = '#7c3aed'; let bg = '#ffffff';
-let sel = null; // { path: Path2D, bounds, inverted }
+let sel = null;
+let cloneSrc = null; // { path: Path2D, bounds, inverted }
 let antsOffset = 0;
 const opts = {
   brush: { size: 24, hardness: 70, opacity: 100, flow: 100, pressure: true },
@@ -29,6 +30,9 @@ const opts = {
   fill: { tolerance: 32, contiguous: true },
   gradient: { kind: 'linear', mode: 'fg-bg' },
   shape: { kind: 'rect', fill: true, stroke: false, strokeW: 6, radius: 0 },
+  clone: { size: 40, opacity: 100, flow: 100, hardness: 100, pressure: false },
+  wand: { tolerance: 32, contiguous: true },
+  crop: { ratio: 'free' },
   text: { font: "'Montserrat Variable'", size: 96, bold: true },
   select: { mode: 'rect' },
 };
@@ -162,8 +166,9 @@ function drawOverlay(preview) {
   if (sel) {
     g.save(); g.lineWidth = 1.2 / zoom;
     g.setLineDash([5 / zoom, 5 / zoom]);
-    g.strokeStyle = '#000'; g.lineDashOffset = -antsOffset / zoom; g.stroke(sel.path);
-    g.strokeStyle = '#fff'; g.lineDashOffset = (-antsOffset + 5) / zoom; g.stroke(sel.path);
+    if (sel.tint) g.drawImage(sel.tint, 0, 0);
+    g.strokeStyle = '#000'; g.lineDashOffset = -antsOffset / zoom; g.stroke(sel.outline || sel.path);
+    g.strokeStyle = '#fff'; g.lineDashOffset = (-antsOffset + 5) / zoom; g.stroke(sel.outline || sel.path);
     g.restore();
   }
 }
@@ -191,8 +196,8 @@ stage.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) { e.prevent
 
 /* ============================================================ Herramientas */
 const TOOLS = [
-  ['move', 'move', 'Mover', 'V'], ['select', 'square-dashed', 'Selección', 'M'], ['lasso', 'lasso', 'Lazo', 'L'], ['crop', 'crop', 'Recortar', 'C'], '-',
-  ['brush', 'brush', 'Pincel', 'B'], ['eraser', 'eraser', 'Borrador', 'E'], ['fill', 'paint-bucket', 'Bote de pintura', 'G'], ['gradient', 'blend', 'Degradado', 'D'], '-',
+  ['move', 'move', 'Mover', 'V'], ['select', 'square-dashed', 'Selección', 'M'], ['lasso', 'lasso', 'Lazo', 'L'], ['wand', 'wand-sparkles', 'Varita mágica', 'W'], ['crop', 'crop', 'Recortar', 'C'], '-',
+  ['brush', 'brush', 'Pincel', 'B'], ['eraser', 'eraser', 'Borrador', 'E'], ['clone', 'stamp', 'Tampón de clonar', 'S'], ['fill', 'paint-bucket', 'Bote de pintura', 'G'], ['gradient', 'blend', 'Degradado', 'D'], '-',
   ['shape', 'shapes', 'Formas', 'U'], ['text', 'type', 'Texto', 'T'], ['picker', 'pipette', 'Cuentagotas', 'I'], '-', ['hand', 'hand', 'Mano', 'H'], ['zoom', 'zoom-in', 'Zoom', 'Z'],
 ];
 function renderTools() {
@@ -228,6 +233,9 @@ function renderOptbar() {
   if (tool === 'shape') items.push(segOpt(o.shape, 'kind', [['rect', 'Rectángulo', 'square'], ['ellipse', 'Elipse', 'circle'], ['line', 'Línea', 'minus'], ['arrow', 'Flecha', 'move-right'], ['star', 'Estrella', 'star']]), checkOpt('Relleno', o.shape, 'fill'), checkOpt('Contorno', o.shape, 'stroke'), rangeOpt('Grosor', o.shape, 'strokeW', 1, 80, ' px'), rangeOpt('Esquinas', o.shape, 'radius', 0, 200, ' px'));
   if (tool === 'select') items.push(segOpt(o.select, 'mode', [['rect', 'Rectangular', 'square-dashed'], ['ellipse', 'Elíptica', 'circle-dashed']]), h('span', {}, 'Mayús = proporción 1:1 · Ctrl+D quita la selección'));
   if (tool === 'lasso') items.push(h('span', {}, 'Dibuja libremente para seleccionar · suelta para cerrar'));
+  if (tool === 'clone') items.push(rangeOpt('Tamaño', o.clone, 'size', 1, 400, ' px'), rangeOpt('Opacidad', o.clone, 'opacity', 1, 100, ' %'), h('span', {}, cloneSrc ? 'Origen fijado ✓ · Alt+clic para cambiarlo' : 'Alt+clic para elegir el punto de origen'));
+  if (tool === 'wand') items.push(rangeOpt('Tolerancia', o.wand, 'tolerance', 0, 255), checkOpt('Contiguo', o.wand, 'contiguous'), h('span', {}, 'Clic para seleccionar zonas de color parecido'));
+  if (tool === 'crop') items.push(segOpt(o.crop, 'ratio', [['free', 'Libre'], ['1', '1:1'], ['1.3333', '4:3'], ['1.7778', '16:9'], ['0.5625', '9:16']]));
   if (tool === 'crop') items.push(h('span', {}, 'Dibuja el área y pulsa Intro para recortar'), h('button', { class: 'btn primary', style: { height: '28px' }, onclick: () => applyCrop() }, icon('check', 14), 'Aplicar'));
   if (tool === 'text') {
     const font = h('select', {}, [["'Montserrat Variable'", 'Montserrat'], ["'Inter Variable'", 'Inter'], ["'Playfair Display Variable'", 'Playfair'], ["'Lora Variable'", 'Lora'], ["'JetBrains Mono Variable'", 'JetBrains Mono'], ['Georgia', 'Georgia'], ['Impact', 'Impact']].map(([v, l]) => h('option', { value: v, selected: o.text.font === v }, l)));
@@ -240,8 +248,8 @@ function renderOptbar() {
   optbar.replaceChildren(...items);
 }
 function updateCursorStyle() {
-  const map = { move: 'move', hand: 'grab', zoom: 'zoom-in', picker: 'crosshair', text: 'text', fill: 'crosshair', gradient: 'crosshair', shape: 'crosshair', select: 'crosshair', lasso: 'crosshair', crop: 'crosshair' };
-  overlay.style.cursor = tool === 'brush' || tool === 'eraser' ? 'none' : map[tool] || 'default';
+  const map = { wand: 'crosshair', move: 'move', hand: 'grab', zoom: 'zoom-in', picker: 'crosshair', text: 'text', fill: 'crosshair', gradient: 'crosshair', shape: 'crosshair', select: 'crosshair', lasso: 'crosshair', crop: 'crosshair' };
+  overlay.style.cursor = tool === 'brush' || tool === 'eraser' || tool === 'clone' ? 'none' : map[tool] || 'default';
 }
 
 /* ============================================================ Interacción */
@@ -251,7 +259,7 @@ const pt = (e) => { const r = overlay.getBoundingClientRect(); return { x: (e.cl
 overlay.addEventListener('pointermove', (e) => {
   const p = pt(e);
   coords.textContent = `X ${Math.round(p.x)}  Y ${Math.round(p.y)}`;
-  if (tool === 'brush' || tool === 'eraser') {
+  if (tool === 'brush' || tool === 'eraser' || tool === 'clone') {
     const s = opts[tool].size * zoom;
     Object.assign(cursorEl.style, { display: 'block', width: s + 'px', height: s + 'px', left: e.clientX + 'px', top: e.clientY + 'px' });
   }
@@ -265,7 +273,7 @@ overlay.addEventListener('pointerdown', (e) => {
   const p0 = pt(e);
   const t = spaceDown || e.button === 1 ? 'hand' : tool;
   const L = layer();
-  const needsLayer = ['brush', 'eraser', 'fill', 'gradient', 'move'].includes(t);
+  const needsLayer = ['brush', 'eraser', 'clone', 'fill', 'gradient', 'move'].includes(t);
   if (needsLayer && (!L.visible || L.locked)) { toast(L.locked ? 'La capa está bloqueada' : 'La capa está oculta', 'info', 'lock'); return; }
   dragging = true;
   let onMove = () => {}; let onUp = () => {};
@@ -274,8 +282,16 @@ overlay.addEventListener('pointerdown', (e) => {
     onMove = (ev) => { stage.scrollLeft = l0 - (ev.clientX - sx); stage.scrollTop = t0 - (ev.clientY - sy); };
   } else if (t === 'zoom') {
     setZoom(zoom * (e.altKey ? 0.67 : 1.5), e.clientX, e.clientY);
-  } else if (t === 'brush' || t === 'eraser') {
+  } else if (t === 'clone' && e.altKey) {
+    cloneSrc = { x: p0.x, y: p0.y }; dragging = false; renderOptbar(); toast('Origen del tampón fijado', 'info', 'stamp'); return;
+  } else if (t === 'clone' && !cloneSrc) {
+    dragging = false; toast('Primero haz Alt+clic sobre la zona que quieres copiar', 'info', 'stamp'); return;
+  } else if (t === 'wand') {
+    dragging = false; magicWand(Math.floor(p0.x), Math.floor(p0.y)); return;
+  } else if (t === 'brush' || t === 'eraser' || t === 'clone') {
     const o = opts[t];
+    const cloneSnap = t === 'clone' ? cloneCanvas(L.canvas) : null;
+    const cOff = t === 'clone' ? { x: cloneSrc.x - p0.x, y: cloneSrc.y - p0.y } : null;
     const sc = makeCanvas(doc.w, doc.hh); const g = sc.getContext('2d');
     strokeLayer = { canvas: sc, alpha: o.opacity / 100, erase: t === 'eraser' };
     let last = p0;
@@ -283,6 +299,7 @@ overlay.addEventListener('pointerdown', (e) => {
       const r = Math.max(0.5, (o.size / 2) * (o.pressure ? Math.max(0.15, q.p) : 1));
       const hard = o.hardness / 100;
       const grad = g.createRadialGradient(q.x, q.y, r * hard * 0.98, q.x, q.y, r);
+      if (cloneSnap) { g.save(); g.globalAlpha = (o.flow ?? 100) / 100; g.beginPath(); g.arc(q.x, q.y, r, 0, Math.PI * 2); g.clip(); g.drawImage(cloneSnap, -cOff.x, -cOff.y); g.restore(); return; }
       const col = t === 'eraser' ? '#000000' : fg;
       grad.addColorStop(0, col); grad.addColorStop(1, col + '00');
       g.globalAlpha = (o.flow ?? 100) / 100; g.fillStyle = hard >= 0.99 ? col : grad;
@@ -305,7 +322,7 @@ overlay.addEventListener('pointerdown', (e) => {
       lg.save(); if (sel) clipSel(lg);
       lg.globalAlpha = strokeLayer.alpha; lg.globalCompositeOperation = strokeLayer.erase ? 'destination-out' : 'source-over';
       lg.drawImage(sc, 0, 0); lg.restore();
-      strokeLayer = null; render(); commit(t === 'eraser' ? 'Borrador' : 'Pincel');
+      strokeLayer = null; render(); commit(t === 'eraser' ? 'Borrador' : t === 'clone' ? 'Tampón de clonar' : 'Pincel');
     };
     render();
   } else if (t === 'fill') {
@@ -343,6 +360,7 @@ overlay.addEventListener('pointerdown', (e) => {
       let w = q.x - p0.x; let hh = q.y - p0.y;
       if (ev.shiftKey) { const m = Math.max(Math.abs(w), Math.abs(hh)); w = Math.sign(w || 1) * m; hh = Math.sign(hh || 1) * m; }
       const r = { x: Math.min(p0.x, p0.x + w), y: Math.min(p0.y, p0.y + hh), w: Math.abs(w), h: Math.abs(hh) };
+      if (t === 'crop' && opts.crop.ratio !== 'free') { const ratio = +opts.crop.ratio; r.h = r.w / ratio; if (q.y < p0.y) r.y = p0.y - r.h; }
       if (t === 'crop') { cropRect = r; drawOverlay((g) => drawCropShade(g, r)); return; }
       const path = new Path2D();
       if (opts.select.mode === 'ellipse') path.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, Math.PI * 2); else path.rect(r.x, r.y, r.w, r.h);
@@ -456,6 +474,86 @@ async function addTextAt(p) {
   g.font = `${o.bold ? 800 : 400} ${o.size}px ${o.font}, sans-serif`; g.fillStyle = fg; g.textBaseline = 'top';
   ta.value.split('\n').forEach((line, i) => g.fillText(line, p.x, p.y + i * o.size * 1.2));
   render(); commit('Texto'); renderLayers();
+}
+
+/* ============================================================ Varita mágica */
+function magicWand(x0, y0) {
+  if (x0 < 0 || y0 < 0 || x0 >= doc.w || y0 >= doc.hh) return;
+  const W = doc.w; const Hh = doc.hh;
+  const d = layer().canvas.getContext('2d').getImageData(0, 0, W, Hh).data;
+  const i0 = (y0 * W + x0) * 4; const ref = [d[i0], d[i0 + 1], d[i0 + 2], d[i0 + 3]];
+  const tol = opts.wand.tolerance;
+  const ok = (i) => Math.abs(d[i] - ref[0]) <= tol && Math.abs(d[i + 1] - ref[1]) <= tol && Math.abs(d[i + 2] - ref[2]) <= tol && Math.abs(d[i + 3] - ref[3]) <= tol;
+  const mask = new Uint8Array(W * Hh);
+  if (opts.wand.contiguous) {
+    const stack = [y0 * W + x0]; mask[y0 * W + x0] = 1;
+    while (stack.length) {
+      const p = stack.pop(); const x = p % W; const y = (p - x) / W;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= W || ny >= Hh) continue;
+        const q = ny * W + nx; if (mask[q] || !ok(q * 4)) continue;
+        mask[q] = 1; stack.push(q);
+      }
+    }
+  } else for (let q = 0; q < mask.length; q++) if (ok(q * 4)) mask[q] = 1;
+  // Zona seleccionable (tramos por fila) y contorno para las «hormigas»
+  const path = new Path2D(); const outline = new Path2D();
+  let minX = W; let minY = Hh; let maxX = 0; let maxY = 0; let count = 0;
+  for (let y = 0; y < Hh; y++) {
+    let x = 0;
+    while (x < W) {
+      if (!mask[y * W + x]) { x++; continue; }
+      const sx = x; while (x < W && mask[y * W + x]) x++;
+      path.rect(sx, y, x - sx, 1); count += x - sx;
+      minX = Math.min(minX, sx); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y + 1);
+    }
+  }
+  if (!count) return;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    if (!mask[y * W + x]) continue;
+    if (y === 0 || !mask[(y - 1) * W + x]) { outline.moveTo(x, y); outline.lineTo(x + 1, y); }
+    if (y === Hh - 1 || !mask[(y + 1) * W + x]) { outline.moveTo(x, y + 1); outline.lineTo(x + 1, y + 1); }
+    if (x === 0 || !mask[y * W + x - 1]) { outline.moveTo(x, y); outline.lineTo(x, y + 1); }
+    if (x === W - 1 || !mask[y * W + x + 1]) { outline.moveTo(x + 1, y); outline.lineTo(x + 1, y + 1); }
+  }
+  const tint = makeCanvas(W, Hh); const tg = tint.getContext('2d'); tg.fillStyle = 'rgba(80,120,255,0.18)'; tg.fill(path);
+  sel = { path, outline, tint, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, inverted: false };
+  drawOverlay(); updateSelInfo();
+  toast(`Seleccionados ${count.toLocaleString('es')} píxeles`, 'info', 'wand-sparkles');
+}
+
+/* ============================================================ Transformar y efectos de capa */
+async function transformDialog() {
+  const l = layer(); const base = l.canvas;
+  const v = { scale: 100, rot: 0, fx: false, fy: false };
+  const make = () => { const c = makeCanvas(doc.w, doc.hh); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.translate(doc.w / 2, doc.hh / 2); g.rotate((v.rot * Math.PI) / 180); g.scale((v.fx ? -1 : 1) * v.scale / 100, (v.fy ? -1 : 1) * v.scale / 100); g.drawImage(base, -doc.w / 2, -doc.hh / 2); return c; };
+  const preview = debounce(() => { l.canvas = make(); render(); }, 30);
+  const row = (name, key, min, max, unit) => { const out = h('span', {}, v[key] + unit); const r = h('input', { type: 'range', min, max, value: v[key] }); r.addEventListener('input', () => { v[key] = +r.value; out.textContent = r.value + unit; preview(); }); return h('div', { class: 'adj-row' }, h('span', {}, name), r, out); };
+  const chk = (label, key) => { const c = h('input', { type: 'checkbox' }); c.addEventListener('change', () => { v[key] = c.checked; preview(); }); return h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, c, label); };
+  const ok = await modal({ title: 'Transformar capa', icon: 'scaling', body: h('div', { class: 'adj-body' }, row('Escala', 'scale', 5, 400, ' %'), row('Rotación', 'rot', -180, 180, '°'), chk('Voltear horizontal', 'fx'), chk('Voltear vertical', 'fy'), h('div', { style: { fontSize: '12px' } }, `Capa «${l.name}» · se transforma desde el centro del lienzo.`)),
+    actions: [{ label: 'Cancelar', value: false }, { label: 'Aplicar', primary: true, value: true }] });
+  l.canvas = base;
+  if (ok) { l.canvas = make(); render(); commit('Transformar'); renderLayers(); } else render();
+}
+async function layerEffect(kind) {
+  const l = layer(); const base = l.canvas;
+  const v = kind === 'shadow' ? { dx: 12, dy: 12, blur: 18, op: 55, color: '#000000' } : { size: 6, op: 100, color: '#ffffff' };
+  const make = () => {
+    const c = makeCanvas(doc.w, doc.hh); const g = c.getContext('2d');
+    if (kind === 'shadow') { g.shadowColor = v.color + Math.round(v.op * 2.55).toString(16).padStart(2, '0'); g.shadowBlur = v.blur; g.shadowOffsetX = v.dx; g.shadowOffsetY = v.dy; g.drawImage(base, 0, 0); g.shadowColor = 'transparent'; return c; }
+    const sil = makeCanvas(doc.w, doc.hh); const sg = sil.getContext('2d'); sg.drawImage(base, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = v.color; sg.fillRect(0, 0, doc.w, doc.hh);
+    g.globalAlpha = v.op / 100;
+    for (let a = 0; a < 24; a++) { const ang = (a / 24) * Math.PI * 2; g.drawImage(sil, Math.cos(ang) * v.size, Math.sin(ang) * v.size); }
+    g.globalAlpha = 1; g.drawImage(base, 0, 0); return c;
+  };
+  const preview = debounce(() => { l.canvas = make(); render(); }, 40);
+  const row = (name, key, min, max, unit) => { const out = h('span', {}, v[key] + unit); const r = h('input', { type: 'range', min, max, value: v[key] }); r.addEventListener('input', () => { v[key] = +r.value; out.textContent = r.value + unit; preview(); }); return h('div', { class: 'adj-row' }, h('span', {}, name), r, out); };
+  const col = h('input', { type: 'color', value: v.color }); col.addEventListener('input', () => { v.color = col.value; preview(); });
+  const rows = kind === 'shadow' ? [row('Distancia X', 'dx', -80, 80, ' px'), row('Distancia Y', 'dy', -80, 80, ' px'), row('Desenfoque', 'blur', 0, 80, ' px'), row('Opacidad', 'op', 0, 100, ' %')] : [row('Grosor', 'size', 1, 40, ' px'), row('Opacidad', 'op', 0, 100, ' %')];
+  preview();
+  const ok = await modal({ title: kind === 'shadow' ? 'Sombra paralela' : 'Contorno', icon: 'sparkles', body: h('div', { class: 'adj-body' }, rows, h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, col, 'Color')),
+    actions: [{ label: 'Cancelar', value: false }, { label: 'Aplicar', primary: true, value: true }] });
+  setTimeout(() => { l.canvas = base; if (ok) { l.canvas = make(); commit(kind === 'shadow' ? 'Sombra paralela' : 'Contorno'); renderLayers(); } render(); }, 60);
 }
 
 /* ============================================================ Selección */
@@ -739,6 +837,9 @@ const MENUS = {
   Filtro: () => [...['blur', 'sharpen', 'pixelate', 'noise', 'vignette', 'threshold', 'posterize'].map((k) => ({ label: ADJUST[k].name + '…', icon: 'sparkles', onClick: () => adjustDialog(k) })), '-',
     ...['emboss', 'edges'].map((k) => ({ label: QUICK[k][0], icon: 'sparkles', onClick: () => applyToLayer(QUICK[k][1], QUICK[k][0]) }))],
   Capa: () => [
+    { label: 'Transformar capa…', icon: 'scaling', kbd: 'Ctrl+T', onClick: transformDialog },
+    { label: 'Sombra paralela…', icon: 'sparkles', onClick: () => layerEffect('shadow') },
+    { label: 'Contorno…', icon: 'square-dashed', onClick: () => layerEffect('stroke') }, '-',
     { label: 'Nueva capa', icon: 'square-plus', kbd: 'Ctrl+Shift+N', onClick: () => addLayer() }, { label: 'Duplicar capa', icon: 'copy', onClick: duplicateLayer }, { label: 'Capa vía copiar', icon: 'copy-plus', kbd: 'Ctrl+J', onClick: layerViaCopy },
     { label: 'Eliminar capa', icon: 'trash-2', onClick: deleteLayer }, '-', { label: 'Combinar hacia abajo', icon: 'merge', kbd: 'Ctrl+E', onClick: mergeDown }, { label: 'Acoplar imagen', icon: 'layers-2', onClick: flatten }, '-',
     { label: 'Voltear capa horizontal', icon: 'flip-horizontal-2', onClick: () => flip(true, true) }, { label: 'Voltear capa vertical', icon: 'flip-vertical-2', onClick: () => flip(false, true) }],
@@ -791,7 +892,7 @@ document.addEventListener('keydown', (e) => {
   if (mod) {
     const map = {
       z: () => (e.shiftKey ? redo() : undo()), y: redo, s: () => saveProject(e.shiftKey), o: () => openDialog(e.shiftKey), n: () => (e.shiftKey ? addLayer() : newDialog()),
-      a: selectAll, d: deselect, i: () => (e.shiftKey ? invertSel() : e.altKey ? sizeDialog(false) : null), j: () => (sel ? layerViaCopy() : duplicateLayer()), e: () => (e.shiftKey ? exportDialog() : mergeDown()),
+      t: transformDialog, a: selectAll, d: deselect, i: () => (e.shiftKey ? invertSel() : e.altKey ? sizeDialog(false) : null), j: () => (sel ? layerViaCopy() : duplicateLayer()), e: () => (e.shiftKey ? exportDialog() : mergeDown()),
       c: () => (e.altKey ? sizeDialog(true) : copyImage()), k: openPalette, p: () => e.shiftKey && openPalette(),
       '=': () => setZoom(zoom * 1.25), '+': () => setZoom(zoom * 1.25), '-': () => setZoom(zoom / 1.25), '0': fitZoom, '1': () => setZoom(1),
     };

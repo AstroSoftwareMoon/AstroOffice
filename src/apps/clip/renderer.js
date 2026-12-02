@@ -29,6 +29,9 @@ const TEXT_PRESETS = [
   { name: 'Tercio inferior', style: { font: "'Montserrat Variable'", size: 40, weight: 700, color: '#ffffff', y: 80, x: 8, align: 'left', bar: '#22d3ee', anim: 'slide' }, text: 'Laura Martínez\nDirectora creativa' },
   { name: 'Neón', style: { font: "'Montserrat Variable'", size: 76, weight: 800, color: '#ff5cc8', y: 50, glow: true, anim: 'fade' }, text: 'NEÓN' },
   { name: 'Elegante', style: { font: "'Playfair Display Variable'", size: 70, weight: 600, color: '#fff7e6', y: 50, shadow: true, italic: true, anim: 'fade' }, text: 'Capítulo uno' },
+  { name: 'Pegatina emoji', style: { font: "'Inter Variable'", size: 180, weight: 400, color: '#ffffff', y: 50, anim: 'zoom' }, text: '🚀' },
+  { name: 'Cita', style: { font: "'Playfair Display Variable'", size: 54, weight: 600, color: '#ffffff', y: 50, italic: true, box: 'rgba(0,0,0,0.45)', anim: 'fade' }, text: '«Lo esencial es invisible\na los ojos»' },
+  { name: 'Contador', style: { font: "'Montserrat Variable'", size: 160, weight: 800, color: '#ffffff', y: 50, shadow: true, anim: 'zoom' }, text: '3' },
   { name: 'Máquina de escribir', style: { font: "'JetBrains Mono Variable'", size: 44, weight: 500, color: '#a7f3d0', y: 50, anim: 'type' }, text: 'Había una vez…' },
 ];
 
@@ -279,7 +282,9 @@ function syncMedia() {
     const active = t >= c.start && t < c.start + c.dur;
     const g = audioNodes.get(c.id);
     if (!active) { if (!el.paused) el.pause(); continue; }
-    const local = c.in + (t - c.start);
+    const sp = c.props.speed || 1;
+    const local = c.in + (t - c.start) * sp;
+    if (Math.abs(el.playbackRate - sp) > 0.001) { el.playbackRate = sp; el.preservesPitch = true; }
     if (g) g.gain.value = (c.props.muted ? 0 : c.props.volume ?? 1) * fadeAt(c, t);
     if (playing) {
       if (el.paused) { el.currentTime = local; el.play().catch(() => {}); }
@@ -289,6 +294,25 @@ function syncMedia() {
       if (Math.abs(el.currentTime - local) > 0.04 && !el.seeking) el.currentTime = local;
     }
   }
+}
+// Transiciones de entrada y salida de un clip (independientes de los fundidos)
+const TRANSITIONS = [['none', 'Ninguna'], ['slide', 'Deslizar'], ['up', 'Subir'], ['zoom', 'Zoom'], ['wipe', 'Barrido'], ['spin', 'Giro'], ['blur', 'Desenfoque']];
+function transitionAt(c, time, W, H) {
+  const p = c.props; const td = p.tdur || 0.6;
+  const r = { dx: 0, dy: 0, scale: 1, rot: 0, alpha: 1, wipe: 1, blur: 0 };
+  const apply = (kind, k, dir) => { // k: 0 → 1 (1 = sin efecto); dir: 1 entrada, -1 salida
+    const e = 1 - (1 - k) ** 3; const inv = 1 - e;
+    if (kind === 'slide') r.dx += dir * inv * W;
+    if (kind === 'up') r.dy += dir * inv * H * 0.6;
+    if (kind === 'zoom') { r.scale *= 0.6 + 0.4 * e; r.alpha *= e; }
+    if (kind === 'wipe') r.wipe = Math.min(r.wipe, e);
+    if (kind === 'spin') { r.rot += dir * -inv * 90; r.scale *= 0.5 + 0.5 * e; r.alpha *= e; }
+    if (kind === 'blur') { r.blur += inv * 24; r.alpha *= 0.4 + 0.6 * e; }
+  };
+  const lt = time - c.start; const rem = c.start + c.dur - time;
+  if (p.tin && p.tin !== 'none' && lt < td) apply(p.tin, Math.max(0, lt / td), 1);
+  if (p.tout && p.tout !== 'none' && rem < td) apply(p.tout, Math.max(0, rem / td), -1);
+  return r;
 }
 function drawMedia(c, time) {
   const el = elFor(c); if (!el) return;
@@ -305,7 +329,11 @@ function drawMedia(c, time) {
   const cx = (W * (p.x ?? 50)) / 100; const cy = (H * (p.y ?? 50)) / 100;
   ctx.save();
   ctx.globalAlpha = fadeAt(c, time) * (p.opacity ?? 1);
-  ctx.filter = cssFilter({ ...(FILTERS[p.filter]?.f || {}), ...(p.f || {}) });
+  const tr = transitionAt(c, time, W, H);
+  ctx.filter = [cssFilter({ ...(FILTERS[p.filter]?.f || {}), ...(p.f || {}) }), tr.blur ? `blur(${tr.blur}px)` : ''].filter((x) => x && x !== 'none').join(' ') || 'none';
+  ctx.globalAlpha *= tr.alpha;
+  ctx.translate(cx + tr.dx, cy + tr.dy); ctx.rotate(((p.rot || 0) + tr.rot) * Math.PI / 180); ctx.scale(tr.scale, tr.scale); ctx.translate(-cx, -cy);
+  if (tr.wipe < 1) { ctx.beginPath(); ctx.rect(0, 0, W * tr.wipe, H); ctx.clip(); }
   ctx.beginPath();
   const bx = cx - boxW / 2; const by = cy - boxH / 2;
   if (p.radius) ctx.roundRect(bx, by, boxW, boxH, p.radius); else ctx.rect(bx, by, boxW, boxH);
@@ -451,7 +479,7 @@ function clipDrag(e, c) {
     if (!moved && Math.abs(ev.clientX - x0) < 3) return;
     if (!moved) { pushUndo(); moved = true; }
     snapEl?.remove(); snapEl = null;
-    const maxDur = m && m.type !== 'image' ? m.duration : Infinity;
+    const maxDur = m && m.type !== 'image' ? m.duration / (c.props.speed || 1) : Infinity;
     if (mode === 'move') {
       let ns = Math.max(0, o.start + d);
       const s1 = snap(ns); const s2 = snap(ns + c.dur);
@@ -470,7 +498,7 @@ function clipDrag(e, c) {
     } else {
       let nd = o.dur + d;
       const sp = snap(o.start + nd); if (sp != null) nd = sp - o.start;
-      c.dur = Math.max(0.1, Math.min(nd, maxDur - c.in));
+      c.dur = Math.max(0.1, Math.min(nd, maxDur - c.in / (c.props.speed || 1)));
     }
     renderTimeline(); draw();
   };
@@ -498,7 +526,7 @@ function splitAtPlayhead() {
   pushUndo();
   const cut = t - c.start;
   const b = JSON.parse(JSON.stringify(c));
-  b.id = uid(); b.start = t; b.dur = c.dur - cut; if (c.type === 'video' || c.type === 'audio') b.in = c.in + cut;
+  b.id = uid(); b.start = t; b.dur = c.dur - cut; if (c.type === 'video' || c.type === 'audio') b.in = c.in + cut * (c.props.speed || 1);
   c.dur = cut; c.props.fadeOut = 0; b.props.fadeIn = 0;
   project.clips.push(b); selId = b.id; setDirty(true); renderAll();
 }
@@ -572,11 +600,24 @@ function renderProps() {
       })())),
       slider('Escala', p.scale ?? 100, 10, 200, 1, (v) => (p.scale = v), ' %'), slider('Posición X', p.x ?? 50, 0, 100, 1, (v) => (p.x = v), ' %'), slider('Posición Y', p.y ?? 50, 0, 100, 1, (v) => (p.y = v), ' %'),
       slider('Opacidad', Math.round((p.opacity ?? 1) * 100), 0, 100, 1, (v) => (p.opacity = v / 100), ' %'), slider('Esquinas', p.radius || 0, 0, 120, 1, (v) => (p.radius = v), ' px'),
+      slider('Rotación', p.rot || 0, -180, 180, 1, (v) => (p.rot = v), '°'),
       h('label', { class: 'ccol' }, kb, 'Efecto Ken Burns (zoom lento)')),
       h('div', { class: 'props-sec' }, h('div', { class: 'pfield' }, 'Ajustes de color'),
         slider('Brillo', f.brightness ?? 100, 0, 200, 1, (v) => (f.brightness = v), ' %'), slider('Contraste', f.contrast ?? 100, 0, 200, 1, (v) => (f.contrast = v), ' %'),
         slider('Saturación', f.saturate ?? 100, 0, 300, 1, (v) => (f.saturate = v), ' %'), slider('Tono', f.hue ?? 0, -180, 180, 1, (v) => (f.hue = v), '°'), slider('Desenfoque', f.blur ?? 0, 0, 20, 0.5, (v) => (f.blur = v), ' px'),
         h('button', { class: 'btn outline', onclick: () => { pushUndo(); p.f = {}; renderProps(); draw(); } }, icon('rotate-ccw'), 'Restablecer')));
+    }
+    if (c.type === 'video' || c.type === 'image') {
+      const sel = (key, def) => { const x = h('select', {}, TRANSITIONS.map(([v, l]) => h('option', { value: v, selected: (p[key] || def) === v }, l))); x.addEventListener('change', () => { pushUndo(); p[key] = x.value; setDirty(true); draw(); }); return x; };
+      secs.push(h('div', { class: 'props-sec' }, h('div', { class: 'pfield' }, 'Transiciones'),
+        h('div', { class: 'prow2' }, pf('Entrada', sel('tin', 'none')), pf('Salida', sel('tout', 'none'))),
+        slider('Duración', p.tdur || 0.6, 0.2, 2, 0.1, (v) => (p.tdur = v), ' s'),
+        h('button', { class: 'btn outline', onclick: () => { const was = t; seek(c.start); play(); setTimeout(() => { if (playing && t > c.start + (p.tdur || 0.6) + 0.3) { pause(); seek(was); } }, ((p.tdur || 0.6) + 0.4) * 1000); } }, icon('play'), 'Ver la entrada')));
+    }
+    if (c.type === 'video') {
+      const m = mediaOf(c);
+      secs.push(h('div', { class: 'props-sec' }, slider('Velocidad', p.speed || 1, 0.25, 4, 0.25, (v) => { p.speed = v; if (m) c.dur = Math.min(c.dur, (m.duration - c.in) / v); }, '×'),
+        h('div', { class: 'hint', style: { marginTop: 0 } }, 'Menos de 1× = cámara lenta · más de 1× = cámara rápida')));
     }
     if (c.type === 'video' || c.type === 'audio') {
       const mute = h('input', { type: 'checkbox', checked: !!p.muted }); mute.addEventListener('change', () => { pushUndo(); p.muted = mute.checked; setDirty(true); });
