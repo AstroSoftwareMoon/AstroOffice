@@ -23,7 +23,7 @@ function appConfig(id) {
   const productName = isInstaller ? 'AstroOffice Setup' : app.name;
   const artifactBase = isInstaller ? 'AstroOffice-Setup' : app.name;
   const exe = isInstaller ? 'AstroOfficeSetup' : app.name;
-  const assoc = !isInstaller && app.ext && app.ext !== 'md' && app.ext !== 'pdf'
+  const assoc = !isInstaller && app.ext && !['md', 'pdf', 'wav'].includes(app.ext)
     ? [{ ext: app.ext, name: `${app.name} document`, description: `Documento de ${app.name}`, role: 'Editor' }] : [];
   return {
     appId: isInstaller ? 'com.astrosoftwaremoon.astrooffice.setup' : `com.astrosoftwaremoon.${id}`,
@@ -55,6 +55,7 @@ function appConfig(id) {
     },
     mac: {
       target: isInstaller ? ['dmg'] : ['dmg', 'zip'], category: 'public.app-category.productivity', identity: null,
+      ...(id === 'audio' ? { extendInfo: { NSMicrophoneUsageDescription: 'AstroAudio usa el micrófono para grabar audio.' } } : {}),
       artifactName: `${artifactBase}-\${version}-mac-\${arch}.\${ext}`,
     },
   };

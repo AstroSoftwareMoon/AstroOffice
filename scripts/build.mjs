@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'board', 'clip', 'photo', 'installer'];
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'board', 'finance', 'clip', 'photo', 'draw', 'audio', 'installer'];
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const targets = args.filter((a) => !a.startsWith('--'));

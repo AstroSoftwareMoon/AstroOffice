@@ -71,6 +71,34 @@ const CHECKS = {
     const png = await T.renderPNG(1);
     return `pizarra ${T.items().length} elementos · SVG ${svg.length} car. · PNG ${Math.round(png.length / 1024)} KB`;
   }),
+  finance: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    if (T.data().tx.length) throw new Error('AstroFinance no debería arrancar con movimientos');
+    await T.importCSV({ name: 'banco.csv', data: 'Fecha;Concepto;Importe\n01/03/2026;Nómina;1.850,00\n02/03/2026;Alquiler;-650,00\n05/03/2026;Supermercado;-82,35\n' });
+    const t = T.totals(T.data().tx);
+    if (t.inc !== 1850 || t.exp !== 732.35) throw new Error('Totales incorrectos: ' + JSON.stringify(t));
+    const csv = T.toCSV();
+    return `CSV importado (${T.data().tx.length} movimientos) · neto ${t.net} € · exportación ${csv.length} car.`;
+  }),
+  draw: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    T.useTemplate(0); T.addShape('star'); T.addIcon('rocket'); T.addText('title');
+    const n = T.doc().els.length;
+    await T.openData(T.serialize());
+    if (T.doc().els.length !== n) throw new Error('No se recuperó el diseño');
+    const c = T.renderToCanvas(T.doc(), 0.5);
+    return `diseño ${T.doc().w}×${T.doc().h} · ${n} elementos · render ${c.width}×${c.height}`;
+  }),
+  audio: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    const sr = 44100; const d = new Float32Array(sr * 3); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / sr * 2 * Math.PI * 440) * 0.4;
+    T.setClip({ sr, ch: [d] }, 'Prueba'); T.sel(1, 2); T.OPS.cut();
+    if (Math.abs(T.dur() - 2) > 0.01) throw new Error('Cortar falló: ' + T.dur());
+    T.OPS.normalize();
+    const wav = T.encodeWAV(T.clip()); const back = await T.decode(wav);
+    const mp3 = await T.encodeMP3(T.clip(), 128);
+    return `audio ${T.dur().toFixed(2)} s · WAV ${Math.round(wav.length / 1024)} KB (${back.ch[0].length} muestras) · MP3 ${Math.round(mp3.length / 1024)} KB`;
+  }),
   clip: async (win) => win.evaluate(() => 'canvas ' + document.querySelector('canvas').width + 'px'),
   installer: async (win) => { await win.waitForSelector('.hero'); return 'asistente cargado'; },
 };

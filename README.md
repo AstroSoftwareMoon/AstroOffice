@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
-  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Editor de video · Editor de fotos<br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Video · Fotos · Diseño gráfico · Audio · Finanzas<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
 </p>
 
@@ -46,6 +46,13 @@ Un asistente al estilo de los grandes paquetes creativos: eliges exactamente qu�
 - **Integración con el sistema**: accesos directos en el escritorio y en el menú Inicio/aplicaciones, asociación de tipos de archivo y entrada en *Agregar o quitar programas* de Windows.
 - **Launcher «AstroOffice»**: el instalador se queda instalado como launcher. Desde él abres tus apps, instalas otras, ves las novedades, **actualizas** (también el propio launcher) y **desinstalas** apps sueltas o todo AstroOffice.
 - Cada tarjeta tiene un enlace **«Descargar por separado»** al instalador independiente de esa app.
+
+<p align="center">
+  <img src="docs/images/launcher.png" width="49%" alt="Launcher de AstroOffice">
+  <img src="docs/images/launcher-dark.png" width="49%" alt="Launcher de AstroOffice en modo oscuro">
+</p>
+
+El **launcher** te saluda con tus apps recientes, un **buscador** (Ctrl+F, Intro abre la primera), filtros *Instaladas / Oficina / Creatividad*, tarjetas con el color de cada app y un menú (también con clic derecho) para **abrir, mostrar en la carpeta, reparar o desinstalar**. Abajo, *Descubre más apps* te deja instalar con un clic las que todavía no tienes.
 
 ## ✨ Las aplicaciones
 
@@ -106,6 +113,21 @@ Lienzo **infinito** con zoom y desplazamiento suaves: **notas adhesivas** de col
 
 **Capas** con 16 **modos de fusión**, opacidad, bloqueo y miniaturas; selecciones **rectangular, elíptica, lazo y varita mágica** (invertir, capa vía copiar, recortar); **tampón de clonar**; **transformar capa** (escala, rotación, volteo); efectos de **sombra paralela** y **contorno**; **pincel y borrador** con dureza, flujo y **presión del lápiz**; bote de pintura con tolerancia; **degradados** lineales y radiales; formas; texto; cuentagotas; herramienta de recorte con guías de tercios; **ajustes** (brillo/contraste, tono/saturación, exposición y temperatura, niveles, intensidad…) con vista previa en directo; **filtros** (desenfoque, enfocar, pixelar, ruido, viñeta, umbral, posterizar, relieve, bordes); rotar, voltear, tamaño de imagen y de lienzo; **historial** navegable; pegar imágenes del portapapeles; exporta a **PNG, JPG y WebP** y guarda proyectos con capas (`.aph`).
 
+### 🖌️ AstroDraw — diseño gráfico (tu «Canva»)
+<img src="docs/images/draw.png" alt="AstroDraw" width="100%">
+
+Elige un **tamaño** (publicación y historia de Instagram, miniatura de YouTube, póster, tarjeta de visita, presentación, A4…) o empieza desde una **plantilla** (miniatura, cita, póster de evento, tarjeta de visita, invitación, oferta, historia). Textos con **13 tipografías**, contorno, sombra, fondo y espaciado; **formas** (rectángulo, círculo, estrella, corazón, flechas, manchas…) con color o **degradado**; **iconos**; **imágenes** con filtros (B/N, sepia, vívido, cálido, frío…), brillo, contraste y desenfoque, y recorte circular; fondos de color, degradado o imagen; **capas** que se reordenan arrastrando, bloquear y ocultar; guías inteligentes, girar, alinear, selección múltiple con recuadro, copiar y pegar (también imágenes del portapapeles) y deshacer. Cambia el tamaño del diseño cuando quieras, guarda en `.adraw` y **descarga en PNG** (con fondo transparente), **JPG** o **PDF** a 1×, 2× o 3×.
+
+### 🎙️ AstroAudio — grabadora y editor de audio
+<img src="docs/images/audio-dark.png" alt="AstroAudio" width="100%">
+
+**Graba** del micrófono (eliges cuál) viendo la onda en directo, o abre **MP3, WAV, OGG, M4A, FLAC, WebM**… Forma de onda con regla, **zoom** (Ctrl+rueda) y vista general; selecciona arrastrando y **corta, copia, pega, borra, recorta** o silencia. **Efectos** con escucha previa antes de aplicarlos: fundido de entrada y salida, normalizar, volumen, **ecualizador**, **eco**, **reverb**, velocidad, invertir, **reducción de ruido**, quitar zumbido y **quitar silencios**. Genera tonos o silencio, inserta otros archivos, reproduce en bucle y exporta a **WAV** o **MP3** (todo el audio o solo la selección).
+
+### 💶 AstroFinance — finanzas personales
+<img src="docs/images/finance.png" alt="AstroFinance" width="100%">
+
+**Resumen del mes** con ingresos, gastos, ahorro y saldo total, gráfico de **gastos por categoría** y de los **últimos 12 meses**. Varias **cuentas** (banco, efectivo, tarjeta… con su color e icono) y transferencias entre ellas, **categorías** con icono y color, **presupuestos** mensuales con barra de progreso y aviso al pasarte, **movimientos periódicos** (nómina, alquiler, suscripciones) que se añaden solos, búsqueda y filtros. **Importa** el CSV de tu banco (detecta columnas, fechas y la coma decimal), **exporta** a CSV y **Excel (.xlsx)** y haz copias de seguridad (`.afin`). Empieza vacía: solo tus datos, solo en tu equipo.
+
 ## 🌗 Modo claro y oscuro
 
 Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀️/🌙 de la barra de título (automático → claro → oscuro).
@@ -121,6 +143,10 @@ Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀�
   <img src="docs/images/board.png" width="49%" alt="AstroBoard en modo claro">
   <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
   <img src="docs/images/clip.png" width="49%" alt="AstroClip en modo claro">
+  <img src="docs/images/draw-dark.png" width="49%" alt="AstroDraw en modo oscuro">
+  <img src="docs/images/audio.png" width="49%" alt="AstroAudio en modo claro">
+  <img src="docs/images/finance-dark.png" width="49%" alt="AstroFinance en modo oscuro">
+  <img src="docs/images/launcher-dark.png" width="49%" alt="Launcher en modo oscuro">
 </p>
 
 ## ⌨️ Atajos comunes
@@ -148,7 +174,7 @@ Requisitos: **Node.js 22** y npm.
 
 ```bash
 npm install
-npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:pdf, start:board, start:clip, start:photo, start:installer
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:pdf, start:board, start:clip, start:photo, start:draw, start:audio, start:finance, start:installer
 npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
 npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
 ```
@@ -159,7 +185,7 @@ Estructura:
 src/
   shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
   main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
-  apps/        writer · sheets · slides · notes · mail · agenda · pdf · board · clip · photo
+  apps/        writer · sheets · slides · notes · mail · agenda · pdf · board · clip · photo · draw · audio · finance
   installer/   instalador modular (descargas, verificación, extracción, accesos directos)
 scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)

@@ -4,6 +4,14 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.4': [
+    '💶 Nueva app: **AstroFinance** — finanzas personales: cuentas, ingresos y gastos por categoría, **presupuestos** mensuales, movimientos **periódicos**, gráficos, búsqueda y filtros, e importación/exportación **CSV** y **Excel** (.xlsx) con copia de seguridad.',
+    '🖌️ Nueva app: **AstroDraw** — diseño gráfico al estilo Canva: tamaños para redes sociales, pósters y tarjetas, **plantillas**, 13 tipografías, formas, iconos, imágenes con filtros y recorte, degradados, capas, guías inteligentes y exportación a **PNG, JPG y PDF**.',
+    '🎙️ Nueva app: **AstroAudio** — grabadora y editor de audio: graba del micrófono, corta, copia, pega, recorta, fundidos, normalizar, **efectos** (ecualizador, eco, reverb, velocidad, reducción de ruido, quitar silencios) con escucha previa, y exporta a **WAV y MP3**.',
+    '🖱️ Launcher: arreglados los botones «Abrir» y «Reparar» que en Windows no respondían en algunas apps (como AstroMail).',
+    '✨ Launcher rediseñado: saludo, **buscador** (Ctrl+F), apps recientes, filtros (Instaladas, Oficina, Creatividad), tarjetas más grandes con el color de cada app, menú con «Mostrar en la carpeta» y «Reparar», y sección «Descubre más apps» para instalar las que te faltan con un clic.',
+    '🛠️ Launcher: si una app no se puede abrir, ahora te lo dice y te ofrece repararla en lugar de no hacer nada.',
+  ],
   '1.0.3': [
     '📕 Nueva app: **AstroPDF** — lee, busca, resalta, anota y **firma** PDF; reordena, gira, combina, extrae y divide páginas; crea PDF a partir de imágenes.',
     '🧩 Nueva app: **AstroBoard** — pizarra infinita con notas adhesivas, formas, conectores, dibujo libre, secciones, imágenes y plantillas; exporta a PNG, SVG y PDF.',
@@ -50,6 +58,9 @@ ${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c
 - 🧩 **AstroBoard**: pizarra infinita con notas adhesivas, formas, conectores, dibujo libre y plantillas.
 - 🎬 **AstroClip**: editor de video con línea de tiempo multipista, textos animados, filtros, fundidos y música.
 - 🎨 **AstroPhoto**: editor de fotos con capas, modos de fusión, selecciones, pinceles con presión, ajustes y filtros.
+- 🖌️ **AstroDraw**: diseño gráfico al estilo Canva con plantillas, tipografías, formas, iconos e imágenes; exporta a PNG, JPG y PDF.
+- 🎙️ **AstroAudio**: grabadora y editor de audio con efectos y exportación a WAV y MP3.
+- 💶 **AstroFinance**: finanzas personales con cuentas, presupuestos, movimientos periódicos, gráficos e importación CSV/Excel.
 
 Todo funciona en tu equipo: tus archivos nunca se suben a ningún servidor.
 

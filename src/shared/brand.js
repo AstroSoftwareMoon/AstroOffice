@@ -99,6 +99,33 @@ export const APPS = {
     colors: ['#FBBF24', '#F43F5E'],
     ext: 'aph',
   },
+  finance: {
+    id: 'finance',
+    name: 'AstroFinance',
+    short: 'Finance',
+    kind: 'Finanzas personales',
+    description: 'Controla ingresos y gastos con categorías, cuentas, presupuestos mensuales, movimientos periódicos, gráficos e importación/exportación CSV.',
+    colors: ['#34D399', '#047857'],
+    ext: 'afin',
+  },
+  draw: {
+    id: 'draw',
+    name: 'AstroDraw',
+    short: 'Draw',
+    kind: 'Diseño gráfico',
+    description: 'Diseña posts, historias, miniaturas, carteles y tarjetas con plantillas, textos con estilo, formas, iconos y fotos. Exporta a PNG, JPG y PDF.',
+    colors: ['#C084FC', '#DB2777'],
+    ext: 'adraw',
+  },
+  audio: {
+    id: 'audio',
+    name: 'AstroAudio',
+    short: 'Audio',
+    kind: 'Grabador y editor de audio',
+    description: 'Graba del micrófono y edita audio: cortar, unir, fundidos, normalizar, quitar silencios, efectos y exportación a WAV y MP3.',
+    colors: ['#F472B6', '#6D28D9'],
+    ext: 'wav',
+  },
 };
 
 const sparkles = (fill = '#fff') => `
@@ -205,6 +232,25 @@ const GLYPHS = {
     <circle cx="306" cy="170" r="20" fill="#8b5cf6"/><circle cx="356" cy="222" r="20" fill="#22d3ee"/>
     <path d="M330 300l70 96" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
     <path d="M318 284l24 34" stroke="${c[1]}" stroke-width="30" stroke-linecap="round"/>`,
+  finance: (c) => `
+    <rect x="96" y="150" width="320" height="220" rx="34" fill="#fff"/>
+    <path d="M96 196h320v40H96z" fill="${c[1]}" opacity=".85"/>
+    <rect x="300" y="258" width="116" height="64" rx="18" fill="${c[0]}" opacity=".35"/>
+    <circle cx="334" cy="290" r="14" fill="${c[1]}"/>
+    <path d="M136 334l44-40 34 26 52-54" stroke="${c[1]}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="372" cy="138" r="40" fill="#FDE047"/><text x="372" y="154" font-family="Arial, sans-serif" font-size="46" font-weight="800" fill="#a16207" text-anchor="middle">€</text>`,
+  draw: (c) => `
+    <rect x="104" y="112" width="304" height="288" rx="30" fill="#fff"/>
+    <circle cx="190" cy="196" r="44" fill="${c[0]}"/>
+    <path d="M150 360l70-100 56 72 36-44 64 72z" fill="${c[1]}" opacity=".85"/>
+    <rect x="262" y="160" width="104" height="22" rx="11" fill="${c[1]}" opacity=".35"/>
+    <rect x="262" y="198" width="70" height="22" rx="11" fill="${c[0]}" opacity=".5"/>
+    <path d="M392 330l46-46c10-10 26 6 16 16l-46 46z" fill="#FDE047" stroke="#fff" stroke-width="8"/>`,
+  audio: (c) => `
+    <rect x="96" y="120" width="320" height="272" rx="40" fill="#fff"/>
+    ${[46, 92, 140, 70, 178, 120, 60, 150, 96, 40].map((hh, i) => `<rect x="${134 + i * 26}" y="${256 - hh / 2}" width="14" height="${hh}" rx="7" fill="${i % 2 ? c[1] : c[0]}"/>`).join('')}
+    <circle cx="380" cy="380" r="46" fill="${c[1]}" stroke="#fff" stroke-width="10"/>
+    <rect x="368" y="352" width="24" height="40" rx="12" fill="#fff"/><path d="M362 382a18 18 0 0 0 36 0M380 400v10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
 };
 
 export function appIconSVG(id) {

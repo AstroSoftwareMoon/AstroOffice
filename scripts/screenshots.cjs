@@ -72,6 +72,24 @@ const SETUP = {
     await win.mouse.move(b.x + b.width * 0.88, b.y + b.height * 0.34, { steps: 4 }); await win.mouse.up();
     await win.keyboard.press('b');
   },
+  finance: async (win) => { await win.keyboard.press('ArrowLeft'); await win.waitForTimeout(900); },
+  draw: async (win) => {
+    await win.evaluate(() => { const T = globalThis.__astroTest; T.useTemplate(0); const e = T.doc().els.find((x) => x.type === 'text'); T.select([e.id]); });
+    await win.waitForTimeout(900);
+  },
+  audio: async (win) => {
+    await win.evaluate(() => {
+      const sr = 44100; const n = sr * 26; const L = new Float32Array(n); const R = new Float32Array(n); let ph = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; const word = Math.max(0, Math.sin(t * 7.3) * Math.sin(t * 1.9 + 1)); const pause = (Math.floor(t / 2.6) % 4) === 3 ? 0.03 : 1;
+        ph += (150 + 60 * Math.sin(t * 2.2)) / sr;
+        const v = (Math.sin(2 * Math.PI * ph) * 0.6 + Math.sin(4 * Math.PI * ph) * 0.25 + (Math.random() - 0.5) * 0.12) * word * pause * 0.85;
+        L[i] = v; R[i] = v * 0.92;
+      }
+      const T = globalThis.__astroTest; T.setClip({ sr, ch: [L, R] }, 'Episodio 12 · Entrevista'); setTimeout(() => T.sel(6.2, 10.4), 50);
+    });
+    await win.waitForTimeout(900);
+  },
   installer: async (win) => { await win.click('#accept-license'); await win.click('.footer .btn.primary'); await win.waitForTimeout(500); },
 };
 
@@ -84,8 +102,8 @@ const SETUP = {
     await win.setViewportSize({ width: 1440, height: 900 });
     await win.waitForTimeout(2200);
     // Las apps arrancan vacías; para pruebas y capturas se activa el contenido de demostración.
-    if (['notes', 'agenda', 'mail', 'slides', 'photo'].includes(id)) {
-      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); });
+    if (['notes', 'agenda', 'mail', 'slides', 'photo', 'finance'].includes(id)) {
+      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); await window.astro.store.set('finance-data', null); });
       await win.waitForTimeout(600);
       await win.reload();
       await win.waitForTimeout(2500);
@@ -114,8 +132,8 @@ const SETUP = {
       <div><div style="font-size:84px;font-weight:800;letter-spacing:-2px">AstroOffice</div>
       <div style="font-size:28px;opacity:.85;margin-top:4px">Tu universo de productividad · suite ofimática y creativa</div></div>
     </div>
-    <div style="position:absolute;left:90px;bottom:70px;display:flex;gap:34px">${icons}</div>
-    <style>.ap{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:19px;font-weight:600;opacity:.95}.ic svg{width:96px;height:96px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}</style>
+    <div style="position:absolute;left:90px;right:90px;bottom:64px;display:flex;justify-content:space-between">${icons}</div>
+    <style>.ap{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:600;opacity:.95;width:76px}.ic svg{width:70px;height:70px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}</style>
   </div></body></html>`);
   await page.screenshot({ path: path.join(out, 'banner.png') });
   const p2 = await browser.newPage({ viewport: { width: Object.keys(APPS).length * 240 + 60, height: 300 } });
