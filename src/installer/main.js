@@ -23,6 +23,9 @@ const APP_META = {
   board: { name: 'AstroBoard', ext: 'aboard' },
   clip: { name: 'AstroClip', ext: 'acp' },
   photo: { name: 'AstroPhoto', ext: 'aph' },
+  finance: { name: 'AstroFinance', ext: 'afin' },
+  draw: { name: 'AstroDraw', ext: 'adraw' },
+  audio: { name: 'AstroAudio', ext: null },
 };
 const plat = process.platform === 'win32' ? 'win' : process.platform === 'darwin' ? 'mac' : 'linux';
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -438,11 +441,35 @@ handle('inst:choose-dir', async (cur) => {
 handle('inst:install', (payload) => install(payload));
 handle('inst:cancel', () => { abort?.abort(); });
 handle('inst:uninstall', (payload) => uninstall(payload));
-handle('inst:launch', (id) => {
+// Localiza el ejecutable de una app (por si el manifiesto apunta a una ruta que ya no existe).
+function findExe(id, c) {
+  if (c.exe && fs.existsSync(c.exe)) return c.exe;
+  const guess = exePath(installDir(), id);
+  if (fs.existsSync(guess)) return guess;
+  if (plat !== 'mac' && c.path && fs.existsSync(c.path)) {
+    const want = plat === 'win' ? `${APP_META[id].name}.exe`.toLowerCase() : APP_META[id].name.toLowerCase();
+    const hit = fs.readdirSync(c.path).find((n) => n.toLowerCase() === want);
+    if (hit) return path.join(c.path, hit);
+  }
+  return null;
+}
+handle('inst:launch', (id) => new Promise((resolve) => {
+  const c = manifest().components[id];
+  if (!c) return resolve({ ok: false, error: 'La app no está instalada.' });
+  const exe = findExe(id, c);
+  if (!exe) return resolve({ ok: false, missing: true, error: `No se encuentra ${APP_META[id].name} en su carpeta. Repárala para volver a instalarla.` });
+  let child;
+  try {
+    child = plat === 'mac' ? spawn('open', [exe], { detached: true, stdio: 'ignore' })
+      : spawn(exe, [], { detached: true, stdio: 'ignore', cwd: path.dirname(exe), windowsHide: false });
+  } catch (e) { return resolve({ ok: false, error: e.message }); }
+  child.once('error', (e) => resolve({ ok: false, error: e.code === 'EACCES' ? 'El sistema no permite ejecutar la app (permisos).' : e.message }));
+  child.once('spawn', () => { child.unref(); resolve({ ok: true }); });
+}));
+handle('inst:reveal-app', (id) => {
   const c = manifest().components[id];
   if (!c) return false;
-  if (plat === 'mac') spawn('open', [c.exe], { detached: true, stdio: 'ignore' }).unref();
-  else spawn(c.exe, [], { detached: true, stdio: 'ignore', cwd: path.dirname(c.exe) }).unref();
+  if (plat === 'mac') shell.showItemInFolder(c.path); else shell.openPath(c.path);
   return true;
 });
 handle('inst:open-dir', () => shell.openPath(installDir()));

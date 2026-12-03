@@ -134,7 +134,7 @@ function welcome() {
   h('span', { class: 'tick' }, icon('check', 16)), h('span', {}, S.accepted ? 'Licencia aceptada' : 'He leído y acepto la licencia'));
   const box = h('div', {},
     h('div', { class: 'hero' }, h('h2', {}, 'Bienvenido a AstroOffice'),
-      h('p', {}, 'Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, PDF, pizarra, editor de video y editor de imágenes. Podrás añadir o quitar apps cuando quieras.'),
+      h('p', {}, 'Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, PDF, pizarra, finanzas, editor de video, editor de imágenes, diseño gráfico y audio. Podrás añadir o quitar apps cuando quieras.'),
       h('div', { class: 'app-row' }, IDS.map((id) => h('img', { src: ICON(id), title: APPS[id].name })))),
     installedIds.length ? h('div', { class: 'installed-banner' }, icon('circle-check'),
       h('div', { class: 'grow' }, h('b', {}, `${SUITE.name} ya está instalado`), h('div', { style: { fontSize: '12px', color: 'var(--text-3)' } }, `${installedIds.length} apps en ${S.info.dir}`)),
@@ -197,7 +197,7 @@ function components() {
   }));
   const box = h('div', {},
     h('h2', {}, 'Elige tus aplicaciones'), h('p', { class: 'lead' }, 'Activa las apps que quieres instalar. Cada una también se puede descargar por separado desde la página de Releases.'),
-    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf']), preset('Creativo', 'palette', ['clip', 'photo', 'board', 'slides']),
+    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'finance']), preset('Creativo', 'palette', ['clip', 'photo', 'draw', 'audio', 'board', 'slides']),
       h('button', { class: 'preset', onclick: () => { S.sel.clear(); refresh(); } }, icon('circle-off', 14), 'Ninguna')),
     grid);
   footerBtns(sum, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => go(0) }, icon('arrow-left'), 'Atrás'), nextBtn);
@@ -387,7 +387,10 @@ function renderLauncherNav() {
   const n = updatable().length + (launcherUpdate() ? 1 : 0);
   const item = (tab, ic, label, badge) => h('div', { class: 'step' + (S.tab === tab ? ' active' : ''), style: { cursor: 'pointer', WebkitAppRegion: 'no-drag' }, onclick: () => { S.tab = tab; render(); } },
     h('span', { class: 'num' }, icon(ic, 15)), h('span', { style: { flex: 1 } }, label), badge ? h('span', { class: 'lbadge' }, badge) : null);
-  stepsEl.replaceChildren(item('apps', 'layout-grid', 'Mis apps'), item('updates', 'refresh-cw', 'Actualizaciones', n || null), item('news', 'sparkles', 'Novedades'), item('settings', 'settings', 'Ajustes'));
+  stepsEl.replaceChildren(item('apps', 'layout-grid', 'Mis apps'), item('updates', 'refresh-cw', 'Actualizaciones', n || null), item('news', 'sparkles', 'Novedades'), item('settings', 'settings', 'Ajustes'),
+    (() => { const k = Object.keys(S.info.installed).length; const size = Object.values(S.info.installed).reduce((t, c) => t + (c.size || 0) * 2.3, 0);
+      return h('div', { class: 'side-stats' }, h('div', { class: 'ss-top' }, h('b', {}, `${k} de ${IDS.length}`), h('span', {}, 'apps instaladas')),
+        h('div', { class: 'ss-bar' }, h('i', { style: { width: (k / IDS.length) * 100 + '%' } })), size ? h('small', {}, `≈ ${fmtSize(size)} en disco`) : null); })());
   crumb.textContent = { apps: 'Mis apps', updates: 'Actualizaciones', news: 'Novedades', settings: 'Ajustes' }[S.tab];
 }
 function launcherProgress(ev) {
@@ -434,46 +437,117 @@ async function selfUpdate() {
     else toast('Actualizando AstroOffice… se volverá a abrir en unos segundos.', 'ok', 'refresh-cw');
   } catch (e) { L.busy.delete('launcher'); toast('No se pudo actualizar: ' + String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'error'); render(); }
 }
+const CATS = { office: ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'finance'], creative: ['clip', 'photo', 'draw', 'audio', 'board'] };
+Object.assign(L, { filter: 'all', q: '', opening: new Set(), searchFocus: false });
+const getRecent = () => { try { return JSON.parse(localStorage.getItem('launcher-recent') || '[]').filter((id) => S.info.installed[id]); } catch { return []; } };
+function pushRecent(id) { try { localStorage.setItem('launcher-recent', JSON.stringify([id, ...getRecent().filter((x) => x !== id)].slice(0, 6))); } catch { /* sin almacenamiento */ } }
+async function launchApp(id) {
+  if (L.opening.has(id)) return;
+  L.opening.add(id); render();
+  const r = await Promise.resolve(I.launch(id)).catch((e) => ({ ok: false, error: e.message }));
+  const ok = r === true || r?.ok;
+  if (ok) { pushRecent(id); toast(`Abriendo ${APPS[id].name}…`, 'info', 'rocket'); setTimeout(() => { L.opening.delete(id); render(); }, 2200); return; }
+  L.opening.delete(id); render();
+  const msg = r?.error || 'No se pudo abrir la app.';
+  if (source(id) && (await confirmDialog(`No se pudo abrir ${APPS[id].name}`, `${msg} ¿Quieres repararla? Se volverá a descargar e instalar; tus documentos no se tocan.`, 'Reparar'))) launcherInstall([id]);
+  else if (!source(id)) toast(msg, 'error');
+}
+function appMenu(id, anchor) {
+  const src = source(id);
+  menuPopover(anchor, [
+    { label: 'Abrir', icon: 'play', onClick: () => launchApp(id) },
+    { label: 'Mostrar en la carpeta', icon: 'folder-open', onClick: () => (I.revealApp ? I.revealApp(id) : I.openDir()) },
+    src ? { label: `Reparar (reinstalar v${src.version})`, icon: 'wrench', onClick: () => launcherInstall([id]) }
+      : { label: S.loadingReleases ? 'Reparar: buscando la descarga…' : 'Reparar: sin conexión con GitHub', icon: 'wrench', style: { opacity: 0.5 }, onClick: () => { if (!S.loadingReleases) loadReleases(); } },
+    '-', { label: 'Desinstalar', icon: 'trash-2', danger: true, onClick: () => launcherUninstall(id) }], { align: 'end' });
+}
+// Tarjeta grande de una app instalada
 function appCard(id) {
   const a = APPS[id]; const inst = S.info.installed[id]; const src = source(id);
-  const upd = inst && src && cmpVer(src.version, inst.version) > 0;
+  if (!inst) return discoverCard(id);
+  const upd = src && cmpVer(src.version, inst.version) > 0;
   const busy = L.busy.has(id) && !['done', 'error'].includes(L.busy.get(id).phase);
-  const actions = busy ? [] : inst
-    ? [upd ? h('button', { class: 'btn outline', onclick: (e) => { e.stopPropagation(); launcherInstall([id]); } }, icon('arrow-up-circle'), 'Actualizar') : null,
-      h('button', { class: 'btn primary', onclick: (e) => { e.stopPropagation(); I.launch(id); toast(`Abriendo ${a.name}…`, 'info', 'rocket'); } }, icon('play'), 'Abrir'),
-      h('button', { class: 'icon-btn', title: 'Más opciones', onclick: (e) => { e.stopPropagation(); menuPopover(e.currentTarget, [
-        ...(src ? [{ label: 'Reparar (reinstalar)', icon: 'wrench', onClick: () => launcherInstall([id]) }] : []),
-        { label: 'Desinstalar', icon: 'trash-2', danger: true, onClick: () => launcherUninstall(id) }], { align: 'end' }); } }, icon('ellipsis'))]
-    : [src ? h('button', { class: 'btn outline', onclick: (e) => { e.stopPropagation(); launcherInstall([id]); } }, icon('download'), `Instalar · ${fmtSize(src.size)}`) : h('span', { class: 'chip err' }, 'No disponible')];
-  const card = h('div', { class: 'comp lcard' + (inst ? ' installed' : '') },
-    h('img', { src: ICON(id) }),
-    h('div', { class: 'body' }, h('div', { class: 'title' }, a.name, inst ? h('span', { class: 'chip ok', style: { fontSize: '11px', padding: '2px 8px' } }, 'v' + inst.version) : null, upd ? h('span', { class: 'chip warn', style: { fontSize: '11px', padding: '2px 8px' } }, 'Nueva v' + src.version) : null),
-      h('div', { class: 'kind' }, a.kind), h('div', { class: 'desc' }, a.description), busyBar(id),
-      h('div', { class: 'lact' }, actions)));
-  card.style.setProperty('--c1', a.colors[0]); card.style.setProperty('--c2', a.colors[1]);
-  if (inst && !busy) card.addEventListener('dblclick', () => I.launch(id));
+  const opening = L.opening.has(id);
+  const card = h('div', { class: 'tile' + (busy ? ' busy' : '') + (opening ? ' opening' : ''), dataset: { id } },
+    h('div', { class: 'tile-top', title: busy ? '' : `Abrir ${a.name}`, onclick: () => !busy && launchApp(id) },
+      h('img', { src: ICON(id), alt: '' }),
+      h('span', { class: 'tile-ver' }, 'v' + inst.version),
+      upd ? h('span', { class: 'tile-upd', title: `Nueva versión v${src.version}` }, icon('arrow-up', 12), 'v' + src.version) : null),
+    h('div', { class: 'tile-body' }, h('div', { class: 'tile-name' }, a.name), h('div', { class: 'tile-kind' }, a.kind), busyBar(id)),
+    busy ? null : h('div', { class: 'tile-act' },
+      upd ? h('button', { class: 'btn outline', title: `Actualizar a v${src.version}`, onclick: () => launcherInstall([id]) }, icon('download'), 'Actualizar')
+        : h('button', { class: 'btn primary', disabled: opening, onclick: () => launchApp(id) }, icon(opening ? 'loader-circle' : 'play'), opening ? 'Abriendo…' : 'Abrir'),
+      h('button', { class: 'icon-btn', title: 'Más opciones', onclick: (e) => appMenu(id, e.currentTarget) }, icon('ellipsis'))));
+  if (opening) card.querySelector('.tile-act svg')?.classList.add('spin');
+  tint(card, a);
+  card.addEventListener('contextmenu', (e) => { e.preventDefault(); appMenu(id, { getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }), contains: () => false }); });
   return card;
 }
+// Tarjeta de una app que aún no está instalada
+function discoverCard(id) {
+  const a = APPS[id]; const src = source(id);
+  const busy = L.busy.has(id) && !['done', 'error'].includes(L.busy.get(id).phase);
+  return tint(h('div', { class: 'disc', dataset: { id } },
+    h('img', { src: ICON(id), alt: '' }),
+    h('div', { class: 'disc-body' }, h('div', { class: 'tile-name' }, a.name), h('div', { class: 'tile-kind' }, a.kind), h('div', { class: 'disc-desc' }, a.description), busyBar(id)),
+    busy ? null : src ? h('button', { class: 'btn outline disc-btn', onclick: () => launcherInstall([id]) }, icon('download'), h('span', {}, 'Instalar'), h('small', {}, fmtSize(src.size)))
+      : h('span', { class: 'chip' + (S.loadingReleases ? '' : ' err') }, S.loadingReleases ? 'Buscando…' : 'Sin conexión')), a);
+}
+function tint(el, a) { el.style.setProperty('--c1', a.colors[0]); el.style.setProperty('--c2', a.colors[1]); return el; }
+function greeting() { const hr = new Date().getHours(); return hr < 6 ? 'Buenas noches' : hr < 13 ? 'Buenos días' : hr < 21 ? 'Buenas tardes' : 'Buenas noches'; }
+function appsTab(banner, netChip) {
+  const inst = IDS.filter((id) => S.info.installed[id]); const ups = updatable();
+  const q = L.q.trim().toLowerCase();
+  const match = (id) => (L.filter === 'all' || (L.filter === 'installed' ? !!S.info.installed[id] : CATS[L.filter].includes(id))) &&
+    (!q || `${APPS[id].name} ${APPS[id].kind} ${APPS[id].description}`.toLowerCase().includes(q));
+  const shownInst = inst.filter(match); const shownRest = IDS.filter((id) => !S.info.installed[id] && match(id));
+  const installable = shownRest.filter((id) => source(id));
+  const search = h('input', { class: 'hero-search', placeholder: 'Buscar apps…  (Ctrl+F)', value: L.q, spellcheck: false });
+  search.addEventListener('input', () => { L.q = search.value; L.searchFocus = true; render(); });
+  search.addEventListener('focus', () => { L.searchFocus = true; });
+  search.addEventListener('blur', () => { L.searchFocus = false; });
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && shownInst[0]) launchApp(shownInst[0]);
+    if (e.key === 'Escape') { L.q = ''; render(); }
+  });
+  if (L.searchFocus) requestAnimationFrame(() => { search.focus(); search.setSelectionRange(search.value.length, search.value.length); });
+  const recent = getRecent();
+  const status = !inst.length ? 'Instala tus primeras apps para empezar.' : ups.length ? `${inst.length} apps instaladas · ${ups.length} con actualización disponible` : `${inst.length} app${inst.length === 1 ? '' : 's'} instalada${inst.length === 1 ? '' : 's'} · todo al día`;
+  const hero = h('div', { class: 'lhero' },
+    h('div', { class: 'lhero-row' },
+      h('div', { class: 'grow' }, h('h2', {}, greeting()), h('p', {}, status)),
+      h('div', { class: 'hero-search-wrap' }, icon('search', 16), search)),
+    recent.length ? h('div', { class: 'recent' }, h('span', { class: 'recent-l' }, 'Recientes'),
+      recent.map((id) => h('button', { class: 'rq', title: `Abrir ${APPS[id].name}`, onclick: () => launchApp(id) }, h('img', { src: ICON(id), alt: '' }), h('span', {}, APPS[id].name.replace(/^Astro/, ''))))) : null);
+  const chip = (key, label, n) => h('button', { class: 'fchip' + (L.filter === key ? ' on' : ''), onclick: () => { L.filter = key; render(); } }, label, n != null ? h('small', {}, n) : null);
+  return h('div', { class: 'apps-tab' }, banner, hero,
+    h('div', { class: 'lhead' },
+      h('div', { class: 'fchips' }, chip('all', 'Todas', IDS.length), chip('installed', 'Instaladas', inst.length), chip('office', 'Oficina', CATS.office.length), chip('creative', 'Creatividad', CATS.creative.length)),
+      h('div', { class: 'grow' }), netChip,
+      ups.length ? h('button', { class: 'btn primary', onclick: () => launcherInstall(ups) }, icon('refresh-cw'), `Actualizar ${ups.length}`) : null),
+    shownInst.length ? h('div', { class: 'tile-grid' }, shownInst.map(appCard))
+      : !inst.length && !q ? h('div', { class: 'empty-box welcome' }, h('div', { class: 'eb-ico' }, icon('sparkles')), h('div', {}, h('b', {}, 'Tu AstroOffice está listo'), h('div', {}, 'Elige abajo las apps que quieras instalar. Puedes añadir o quitar apps cuando quieras.'))) : null,
+    shownRest.length ? h('div', { class: 'lsub' }, h('h3', {}, inst.length ? 'Descubre más apps' : 'Apps disponibles'), h('div', { class: 'grow' }),
+      installable.length > 1 ? h('button', { class: 'btn outline', onclick: () => launcherInstall(installable) }, icon('download'), `Instalar ${installable.length} · ${fmtSize(installable.reduce((n, id) => n + source(id).size, 0))}`) : null) : null,
+    shownRest.length ? h('div', { class: 'disc-grid' }, shownRest.map(discoverCard)) : null,
+    q && !shownInst.length && !shownRest.length ? h('div', { class: 'empty-box' }, `Ninguna app coincide con «${L.q}».`) : null);
+}
+document.addEventListener('keydown', (e) => {
+  if (S.mode !== 'launcher' || document.querySelector('.modal-backdrop')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); if (S.tab !== 'apps') { S.tab = 'apps'; render(); } document.querySelector('.hero-search')?.focus(); }
+});
 function launcherScreen() {
   footer.style.display = 'none';
   const lu = launcherUpdate();
   const banner = lu ? h('div', { class: 'installed-banner', style: { marginTop: 0, marginBottom: '14px' } }, icon('sparkles'),
     h('div', { class: 'grow' }, h('b', {}, `Hay una nueva versión de AstroOffice: v${lu.version}`), h('div', { class: 'note', style: { marginTop: '2px' } }, 'Incluye mejoras del launcher y de las apps.')), busyBar('launcher') || h('button', { class: 'btn primary', onclick: selfUpdate }, icon('download'), 'Actualizar ahora')) : null;
   const netChip = S.loadingReleases ? h('span', { class: 'chip' }, 'Buscando actualizaciones…') : S.netError ? h('span', { class: 'chip warn', title: S.netError }, icon('wifi-off'), 'Sin conexión con GitHub') : S.release ? h('span', { class: 'chip ok' }, icon('circle-check'), `Última versión: v${S.release.version}`) : null;
-  if (S.tab === 'apps') {
-    const inst = IDS.filter((id) => S.info.installed[id]); const rest = IDS.filter((id) => !S.info.installed[id]);
-    const ups = updatable();
-    return h('div', {}, banner,
-      h('div', { class: 'lhead' }, h('h2', {}, 'Mis apps'), netChip, h('div', { class: 'grow' }), ups.length ? h('button', { class: 'btn primary', onclick: () => launcherInstall(ups) }, icon('refresh-cw'), `Actualizar ${ups.length}`) : null),
-      inst.length ? h('div', { class: 'comp-grid' }, inst.map(appCard)) : h('div', { class: 'empty-box' }, 'Todavía no tienes apps instaladas. Elige alguna abajo.'),
-      rest.length ? h('h3', { class: 'lsub' }, 'Más apps de AstroOffice') : null,
-      rest.length ? h('div', { class: 'comp-grid' }, rest.map(appCard)) : null);
-  }
+  if (S.tab === 'apps') return appsTab(banner, netChip);
   if (S.tab === 'updates') {
     const ups = updatable();
     return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, 'Actualizaciones'), netChip, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => loadReleases() }, icon('refresh-cw'), 'Buscar ahora')),
       banner,
-      ups.length ? h('div', {}, h('div', { class: 'comp-grid' }, ups.map(appCard)), h('button', { class: 'btn primary', style: { marginTop: '14px' }, onclick: () => launcherInstall(ups) }, icon('refresh-cw'), 'Actualizar todo'))
+      ups.length ? h('div', {}, h('div', { class: 'tile-grid' }, ups.map(appCard)), h('button', { class: 'btn primary', style: { marginTop: '14px' }, onclick: () => launcherInstall(ups) }, icon('refresh-cw'), 'Actualizar todo'))
         : !lu ? h('div', { class: 'finish' }, h('div', { class: 'badge' }, icon('check')), h('h2', {}, 'Todo está al día'), h('p', { class: 'lead', style: { margin: '0 auto' } }, S.netError ? 'No se pudo comprobar ahora mismo: ' + S.netError : 'Tienes la última versión de AstroOffice y de todas tus apps.')) : null);
   }
   if (S.tab === 'news') {

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('installer', {
   uninstall: (payload) => ipcRenderer.invoke('inst:uninstall', payload),
   launch: (id) => ipcRenderer.invoke('inst:launch', id),
   openDir: () => ipcRenderer.invoke('inst:open-dir'),
+  revealApp: (id) => ipcRenderer.invoke('inst:reveal-app', id),
   selfUpdate: (a) => ipcRenderer.invoke('inst:self-update', a),
   openLauncher: () => ipcRenderer.invoke('inst:open-launcher'),
   onProgress: (cb) => ipcRenderer.on('inst:progress', (_e, ev) => cb(ev)),
