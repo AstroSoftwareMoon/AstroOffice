@@ -34,7 +34,6 @@ jobs:
           body="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null)" || { echo "La versión aún no existe: nada que avisar."; exit 0; }
           case "$body" in *'Compilando los instaladores'*) exit 0 ;; esac
           {
-            echo '> [!NOTE]'
             echo '> ⏳ **Compilando los instaladores…** Los archivos aparecerán en esta página en unos 20 minutos. Si un enlace da error 404, espera unos minutos y vuelve a intentarlo.'
             echo '> '
             echo '> ⏳ **Building the installers…** The files will appear on this page in about 20 minutes. If a link returns a 404 error, please wait a few minutes and try again.'
