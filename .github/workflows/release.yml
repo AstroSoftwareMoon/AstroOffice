@@ -89,7 +89,10 @@ jobs:
   release:
     name: Publicar en GitHub Releases
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Se publica lo que se haya compilado aunque falle o se cancele algún sistema (por ejemplo,
+    # cuando GitHub no tiene equipos Mac libres): así Windows y Linux no se quedan esperando.
+    # Al relanzar lo que falló («Re-run failed jobs»), este paso se repite y añade lo que faltaba.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -98,6 +101,20 @@ jobs:
         with:
           path: out
           merge-multiple: true
+
+      - name: Comprobar qué sistemas se han compilado
+        shell: bash
+        run: |
+          mkdir -p out && cd out
+          missing=()
+          compgen -G '*-win-*.exe' > /dev/null || missing+=(Windows)
+          compgen -G '*-mac-*.dmg' > /dev/null || missing+=(macOS)
+          compgen -G '*-linux-*.AppImage' > /dev/null || missing+=(Linux)
+          if [ "${#missing[@]}" -eq 3 ]; then echo "::error::No se ha compilado ningún sistema: no hay nada que publicar."; exit 1; fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::warning::Faltan los archivos de: ${missing[*]}. Pulsa «Re-run failed jobs» para compilarlos y añadirlos a la versión."
+            echo "MISSING=${missing[*]}" >> "$GITHUB_ENV"
+          fi
 
       - name: Sumas de verificación SHA-256
         run: |
@@ -109,7 +126,19 @@ jobs:
         run: node scripts/release-manifest.mjs out "${GITHUB_REF_NAME#v}"
 
       - name: Notas de la versión
-        run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+        shell: bash
+        run: |
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+          # Si falta algún sistema, la página lo avisa hasta que se añadan sus archivos.
+          if [ -n "${MISSING:-}" ]; then
+            {
+              echo "> ⏳ **Todavía faltan los archivos de ${MISSING// / y }.** Se añadirán a esta página en cuanto terminen de compilarse; los demás ya se pueden descargar."
+              echo '> '
+              echo "> ⏳ **The ${MISSING// / and } files are still missing.** They will be added to this page as soon as they finish building; everything else can already be downloaded."
+              echo
+              cat notes.md
+            } > notes.tmp && mv notes.tmp notes.md
+          fi
 
       - uses: softprops/action-gh-release@v2
         with:
