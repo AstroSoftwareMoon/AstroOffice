@@ -4,7 +4,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, screen, p
 const { Readable } = require('node:stream');
 const path = require('node:path');
 const fs = require('node:fs');
-const { t } = require('../shared/i18n.js');
+const { t, getLang } = require('../shared/i18n.js');
 const { resolveLang, registerLangIPC } = require('./lang.js');
 
 const MAX_FILE = 300 * 1024 * 1024;
@@ -119,7 +119,7 @@ function createAstroApp(cfg) {
     if (saved?.maximized) win.maximize();
     win.once('ready-to-show', () => win.show());
     win.loadFile(path.join(__dirname, 'index.html'));
-    win.webContents.session.setSpellCheckerLanguages?.(['es-ES', 'en-US'].filter((l) => win.webContents.session.availableSpellCheckerLanguages.includes(l)));
+    win.webContents.session.setSpellCheckerLanguages?.((getLang() === 'en' ? ['en-US', 'es-ES'] : ['es-ES', 'en-US']).filter((l) => win.webContents.session.availableSpellCheckerLanguages.includes(l)));
 
     const sendState = () => win && win.webContents.send('win:state', { maximized: win.isMaximized(), fullscreen: win.isFullScreen() });
     win.on('maximize', sendState); win.on('unmaximize', sendState);
@@ -167,7 +167,8 @@ function createAstroApp(cfg) {
     if (!fromWin(e)) return;
     if (dirty && !confirmDiscard()) return;
     dirty = false;
-    app.relaunch();
+    // En un AppImage hay que relanzar el propio AppImage (el ejecutable interno deja de existir al salir).
+    app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE, args: process.argv.slice(1) } : undefined);
     app.quit();
   });
   const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromWin(e)) throw new Error('origen no permitido'); return fn(e, ...a); });
