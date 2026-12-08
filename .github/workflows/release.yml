@@ -97,6 +97,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Los archivos de una versión ocupan más de 13 GB.
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+
       - uses: actions/download-artifact@v4
         with:
           path: out

@@ -228,7 +228,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub Actions builds on **Windows, macOS (Intel and Apple Silicon) and Linux**, generates each app's own installer and `.zip`, creates the full `AstroOffice-Setup` installer, computes `SHA256SUMS.txt` and publishes everything to Releases with a download table. If one system fails to build (for example, when GitHub has no Mac runners available), the files for the other systems are published anyway and the release page says which ones are missing; *Re-run failed jobs* in the Actions tab adds them afterwards.
+GitHub Actions builds on **Windows, macOS (Intel and Apple Silicon) and Linux**, generates each app's own installer and `.zip`, creates the full `AstroOffice-Setup` installer, computes `SHA256SUMS.txt` and publishes everything to Releases with a download table. If one system fails to build (for example, when GitHub has no Mac runners available), the files for the other systems are published anyway and the release page says which ones are missing; *Re-run failed jobs* in the Actions tab adds them afterwards. And if publishing doesn't happen at all, *Actions → Publicar archivos ya compilados* uploads the files of another run of the same commit to an existing release, without building again.
 
 ## 📄 License
 

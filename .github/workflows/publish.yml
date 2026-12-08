@@ -1,0 +1,104 @@
+name: Publicar archivos ya compilados
+
+# Sube a una versión ya creada en GitHub Releases los archivos de otra ejecución del flujo
+# «Publicar versión» (sus «Artifacts», que se guardan 14 días), sin volver a compilar.
+# Sirve cuando la publicación automática no llegó a hacerse: por ejemplo, si GitHub canceló
+# la compilación de macOS por falta de equipos pero el mismo commit sí se compiló entero al
+# subirlo a la rama. Solo acepta ejecuciones del mismo commit que la etiqueta de la versión.
+# Uso: Actions → «Publicar archivos ya compilados» → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Versión ya creada en Releases (por ejemplo, v1.0.4)'
+        required: true
+      run_id:
+        description: 'Número de la ejecución de «Publicar versión» cuyos archivos se suben (aparece en su dirección: …/actions/runs/NÚMERO)'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publicar ${{ inputs.tag }} con archivos ya compilados
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      RUN_ID: ${{ inputs.run_id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Comprobar la versión y la ejecución
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^v[0-9][0-9A-Za-z.+-]*$ ]] || { echo "::error::«$TAG» no es una versión válida (por ejemplo, v1.0.4)."; exit 1; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::«$RUN_ID» no es un número de ejecución."; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id > /dev/null || { echo "::error::No existe la versión $TAG en Releases: créala primero."; exit 1; }
+          tagsha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+          runsha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)"
+          echo "Versión $TAG → $tagsha · ejecución $RUN_ID → $runsha"
+          [ "$tagsha" = "$runsha" ] || { echo "::error::La ejecución $RUN_ID compiló otro commit ($runsha), no el de $TAG ($tagsha)."; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      # Los archivos de una versión ocupan más de 13 GB.
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Comprobar qué sistemas hay
+        shell: bash
+        run: |
+          mkdir -p out && cd out
+          missing=()
+          compgen -G '*-win-*.exe' > /dev/null || missing+=(Windows)
+          compgen -G '*-mac-*.dmg' > /dev/null || missing+=(macOS)
+          compgen -G '*-linux-*.AppImage' > /dev/null || missing+=(Linux)
+          if [ "${#missing[@]}" -eq 3 ]; then echo "::error::La ejecución $RUN_ID no tiene archivos de ningún sistema."; exit 1; fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::warning::Faltan los archivos de: ${missing[*]}."
+            echo "MISSING=${missing[*]}" >> "$GITHUB_ENV"
+          fi
+          ls -la
+
+      - name: Sumas de verificación SHA-256
+        run: |
+          cd out
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Manifiesto para el instalador
+        run: node scripts/release-manifest.mjs out "${TAG#v}"
+
+      - name: Notas de la versión
+        shell: bash
+        run: |
+          node scripts/release-notes.mjs "${TAG#v}" > notes.md
+          if [ -n "${MISSING:-}" ]; then
+            {
+              echo "> ⏳ **Todavía faltan los archivos de ${MISSING// / y }.** Se añadirán a esta página en cuanto terminen de compilarse; los demás ya se pueden descargar."
+              echo '> '
+              echo "> ⏳ **The ${MISSING// / and } files are still missing.** They will be added to this page as soon as they finish building; everything else can already be downloaded."
+              echo
+              cat notes.md
+            } > notes.tmp && mv notes.tmp notes.md
+          fi
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: AstroOffice ${{ inputs.tag }}
+          body_path: notes.md
+          files: out/*
+          fail_on_unmatched_files: true
