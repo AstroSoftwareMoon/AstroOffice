@@ -4,6 +4,13 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.5': [
+    '🌍 **Inglés más completo**: arreglados los textos que aún salían en español al usar AstroOffice en inglés: los días de la semana de AstroAgenda (salían mezclados: LUN, MAR, WED…), el nombre de los documentos nuevos de AstroSlides y AstroDraw, los contadores de palabras, caracteres, tareas y eventos, los avisos con números y varios textos del instalador y del launcher («Última versión», «Extrayendo archivos (n/m)»…).',
+    '📊 AstroSheets: el relleno inteligente entiende también los meses y los días en inglés (January → February, Mon → Tue…).',
+    '🗒️ AstroNotes y ✉️ AstroMail: la nota de bienvenida y la cuenta de demostración, en inglés cuando la interfaz está en inglés.',
+    '📖 **README en inglés** ([README.en.md](https://github.com/AstroSoftwareMoon/AstroOffice/blob/v1.0.5/README.en.md)) con capturas de la versión en inglés, y selector de idioma al principio de los dos README.',
+    '🛠️ Publicación más fiable: si GitHub no consigue un equipo para compilar algún sistema (como pasó con macOS al publicar la 1.0.4), la versión se publica igualmente con los demás y se completa después.',
+  ],
   '1.0.4': [
     '🌍 **AstroOffice en inglés**: todas las apps, el instalador y el launcher están ahora también en inglés. El idioma se elige solo según tu sistema y se cambia en *Acerca de → Idioma*, en la paleta de comandos (Ctrl+Shift+P → «Idioma») o en *Ajustes* del launcher. Fechas, números, plantillas y nombres de funciones de AstroSheets (SUM, IF…) se adaptan al idioma.',
     '💶 Nueva app: **AstroFinance** — finanzas personales: cuentas, ingresos y gastos por categoría, **presupuestos** mensuales, movimientos **periódicos**, gráficos, búsqueda y filtros, e importación/exportación **CSV** y **Excel** (.xlsx) con copia de seguridad.',
@@ -41,6 +48,13 @@ const CHANGES = {
 };
 // Resumen en inglés de las novedades (desde la 1.0.4).
 const CHANGES_EN = {
+  '1.0.5': [
+    '🌍 **Better English**: fixed the texts that still appeared in Spanish: AstroAgenda weekdays, the names of new AstroSlides and AstroDraw documents, word, character, task and event counters, and several installer and launcher messages.',
+    '📊 AstroSheets: smart fill also understands English months and days (January → February, Mon → Tue…).',
+    '🗒️ AstroNotes welcome note and ✉️ AstroMail demo account in English.',
+    '📖 **README in English**: [README.en.md](https://github.com/AstroSoftwareMoon/AstroOffice/blob/v1.0.5/README.en.md), with screenshots of the English version.',
+    '🛠️ More reliable publishing: if GitHub cannot provide a machine for one system (as happened with macOS for 1.0.4), the release is still published with the others and completed later.',
+  ],
   '1.0.4': [
     '🌍 **AstroOffice in English**: every app, the installer and the launcher. The language follows your system and can be changed in *About → Language*.',
     '💶 New app: **AstroFinance** — personal finance with accounts, budgets, recurring transactions, charts and CSV/Excel import and export.',
@@ -60,7 +74,7 @@ AstroOffice is a free, open-source office and creative suite for Windows, macOS 
 
 ${CHANGES_EN[v] ? `**What's new in ${v}**\n\n${CHANGES_EN[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}**Download:** get the full installer below (Windows: [AstroOffice-Setup-${v}-win-x64.exe](${base}/AstroOffice-Setup-${v}-win-x64.exe)) and choose the apps you want, or download each app separately from the table. Everything runs on your computer; your files are never uploaded.
 
-`;
+${atLeast(v, '1.0.5') ? `📖 **[Read the full README in English](https://github.com/AstroSoftwareMoon/AstroOffice/blob/v${v}/README.en.md)**: every app, the installer and the launcher, with screenshots.\n\n` : ''}`;
 const rows = Object.values(APPS).map((a) =>
   `| **${a.name}** — ${a.kind} | [Instalador .exe](${base}/${a.name}-Setup-${v}-win-x64.exe) · [.zip](${base}/${a.name}-${v}-win-x64.zip) | [Apple Silicon](${base}/${a.name}-${v}-mac-arm64.dmg) · [Intel](${base}/${a.name}-${v}-mac-x64.dmg) | [AppImage](${base}/${a.name}-${v}-linux-x86_64.AppImage) · [.zip](${base}/${a.name}-${v}-linux-x64.zip) |`);
 
