@@ -358,7 +358,7 @@ function moveItems(list, dx, dy) {
     else { it.x += dx; it.y += dy; }
   }
 }
-function copySel() { const list = items.filter((i) => sel.has(i.id)); if (list.length) { clipboard = JSON.stringify(list); toast(`${list.length} elemento(s) copiados`, 'ok', 'copy'); } }
+function copySel() { const list = items.filter((i) => sel.has(i.id)); if (list.length) { clipboard = JSON.stringify(list); toast(_t('{0} elemento(s) copiados', list.length), 'ok', 'copy'); } }
 function pasteInternal() {
   if (!clipboard) return false;
   const list = JSON.parse(clipboard); const b = withLookup(list, () => bounds(list)); const [cx, cy] = lastPointer || viewCenter();

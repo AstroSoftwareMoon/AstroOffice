@@ -491,7 +491,7 @@ const refreshSide = debounce(() => {
   stats.words.textContent = words.toLocaleString(locale());
   stats.chars.textContent = text.replace(/\n/g, '').length.toLocaleString(locale());
   stats.read.textContent = Math.max(1, Math.round(words / 220)) + ' min';
-  sbWords.textContent = `${words.toLocaleString(locale())} palabras`;
+  sbWords.textContent = _t('{0} palabras', words.toLocaleString(locale()));
   updateGuides();
 }, 250);
 function changed() { setDirty(true); refreshSide(); ribbon.update(); }

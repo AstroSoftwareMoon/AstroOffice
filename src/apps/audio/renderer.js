@@ -173,7 +173,7 @@ const OPS = {
   copy: () => copySel(),
   paste() {
     if (!clipboard) return toast('No hay nada copiado', 'info');
-    if (!clip) { setClip(cloneClip(clipboard), 'Pegado', true); return; }
+    if (!clip) { setClip(cloneClip(clipboard), _t('Pegado'), true); return; }
     edit(null, (i, j, a, b) => { const part = matchFormat(clipboard, clip); if (hasSel()) removeRange(a, b); const at = hasSel() ? a : selA; insertAt(at, part); selA = at; selB = at + part.ch[0].length / clip.sr; });
   },
   del() { if (!hasSel()) return; edit(null, (i, j, a, b) => { removeRange(a, b); selB = selA = a; }, { needSel: true }); },
@@ -285,7 +285,7 @@ async function generate(kind) {
   const sr = clip?.sr || 48000; const n = Math.round(v.d * sr); const d = new Float32Array(n);
   if (isTone) for (let i = 0; i < n; i++) { const ph = (i * v.f / sr) % 1; const s = v.wave === 'square' ? (ph < 0.5 ? 1 : -1) : v.wave === 'sawtooth' ? 2 * ph - 1 : v.wave === 'triangle' ? 1 - 4 * Math.abs(ph - 0.5) : Math.sin(2 * Math.PI * ph); const env = Math.min(1, i / (sr * 0.01), (n - i) / (sr * 0.01)); d[i] = s * v.vol * env * (v.wave === 'square' || v.wave === 'sawtooth' ? 0.6 : 1); }
   const part = { sr, ch: [d] };
-  if (!clip) { setClip(part, isTone ? 'Tono' : 'Silencio', true); return; }
+  if (!clip) { setClip(part, _t(isTone ? 'Tono' : 'Silencio'), true); return; }
   pushUndo(); const at = hasSel() ? range()[0] : selA; insertAt(at, matchFormat(part, clip)); selA = at; selB = at + v.d; changed();
 }
 async function insertFile() {

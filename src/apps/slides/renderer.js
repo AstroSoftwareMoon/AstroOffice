@@ -486,7 +486,7 @@ function renderProps() {
       h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' } }, (() => { const c = h('input', { type: 'checkbox', checked: !!st.shadow }); c.addEventListener('change', () => setStyle({ shadow: c.checked || null })); return c; })(), 'Sombra de texto')));
   }
   secs.push(h('div', { class: 'prop-sec' }, h('div', { class: 'mini-field' }, 'Organizar'),
-    h('div', { class: 'seg' }, [['front', 'bring-to-front', 'Traer al frente'], ['forward', 'arrow-up', 'Adelante'], ['backward', 'arrow-down', 'Atrás'], ['back', 'send-to-back', 'Enviar al fondo']].map(([v, ic, ti]) => h('button', { title: ti, onclick: () => order(v) }, icon(ic, 15)))),
+    h('div', { class: 'seg' }, [['front', 'bring-to-front', 'Traer al frente'], ['forward', 'arrow-up', 'Adelante'], ['backward', 'arrow-down', 'Hacia atrás'], ['back', 'send-to-back', 'Enviar al fondo']].map(([v, ic, ti]) => h('button', { title: ti, onclick: () => order(v) }, icon(ic, 15)))),
     h('div', { class: 'seg' }, [['left', 'align-start-vertical', 'Izquierda'], ['hcenter', 'align-center-vertical', 'Centrar'], ['right', 'align-end-vertical', 'Derecha'], ['top', 'align-start-horizontal', 'Arriba'], ['vcenter', 'align-center-horizontal', 'Medio'], ['bottom', 'align-end-horizontal', 'Abajo']].map(([v, ic, ti]) => h('button', { title: ti, onclick: () => align(v) }, icon(ic, 15))))));
   props.replaceChildren(...secs);
 }
@@ -768,7 +768,7 @@ function deckCard(title, desc, themeId, kind) {
   const prev = pres.theme; pres.theme = themeId;
   const node = renderSlide(s); node.style.transform = 'scale(0.1406)'; node.style.transformOrigin = '0 0';
   pres.theme = prev;
-  return h('div', { class: 'tpl wide', onclick: async () => { if (!(await confirmDiscard())) return; backstage.close(); loadPres({ theme: themeId, slides: kind === 'blank' ? [newSlide('title')] : sampleDeck(kind) }, kind === 'blank' ? _t('Sin título') : title); } },
+  return h('div', { class: 'tpl wide', onclick: async () => { if (!(await confirmDiscard())) return; backstage.close(); loadPres({ theme: themeId, slides: kind === 'blank' ? [newSlide('title')] : sampleDeck(kind) }, kind === 'blank' ? _t('Sin título') : _t(title)); } },
     h('div', { class: 'thumb', style: { position: 'relative' } }, node), h('div', { class: 'name' }, title), h('div', { class: 'desc' }, desc));
 }
 function backstageSections() {
@@ -853,7 +853,7 @@ enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
 astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('slides-recovery', { pres, name: meta.name, time: Date.now() }); }, 20000);
 // Presentación vacía (los ejemplos solo están en «Nuevo» o en el modo de demostración)
-if (await astro.store.get('demo-content')) loadPres({ theme: 'aurora', slides: sampleDeck('project') }, 'Proyecto Órbita');
+if (await astro.store.get('demo-content')) loadPres({ theme: 'aurora', slides: sampleDeck('project') }, _t('Proyecto Órbita'));
 else loadPres({ theme: 'minimal', slides: [newSlide('title')] }, _t('Sin título'));
 fitStage();
 const pendingPath = await astro.pendingFile();

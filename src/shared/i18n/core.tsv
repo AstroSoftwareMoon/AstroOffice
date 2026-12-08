@@ -240,6 +240,15 @@ Incluye mejoras del launcher y de las apps.	Includes improvements to the launche
 Actualizar ahora	Update now
 Buscando actualizaciones…	Checking for updates…
 Sin conexión con GitHub	No connection to GitHub
+Última versión: v{0}	Latest version: v{0}
+Atrás	Back
+{0} (preliminar)	{0} (pre-release)
+Espacio necesario aproximado: {0} · disponible: {1}	Approximate space needed: {0} · available: {1}
+Espacio necesario aproximado: {0}	Approximate space needed: {0}
+1 aplicación instalada en {0}.	1 app installed in {0}.
+{0} aplicaciones instaladas en {1}.	{0} apps installed in {1}.
+1 app instalada · todo al día	1 app installed · all up to date
+Hay una nueva versión de AstroOffice: v{0}	A new version of AstroOffice is available: v{0}
 Buscar ahora	Check now
 Actualizar todo	Update all
 Todo está al día	Everything is up to date
@@ -261,3 +270,15 @@ Espera a que terminen las instalaciones en curso	Wait for the installations in p
 {0}. Respaldo: {1}	{0}. Fallback: {1}
 API desactivada (prueba)	API disabled (test)
 Espacio libre: {0}	Free space: {0}
+1 evento	1 event
+{0} eventos	{0} events
+{0} eventos exportados	{0} events exported
+{0} elemento(s) copiados	{0} item(s) copied
+Copia de finanzas {0}	Finance backup {0}
+{0} palabras	{0} words
+{0} caracteres	{0} characters
+editada {0}	edited {0}
+ahora	now
+{0} celdas modificadas.	{0} cells changed.
+Tus apps de AstroOffice y sus actualizaciones	Your AstroOffice apps and their updates
+Extrayendo archivos ({0}/{1})…	Extracting files ({0}/{1})…

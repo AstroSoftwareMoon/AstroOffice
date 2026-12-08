@@ -541,7 +541,7 @@ async function exportCSV() {
   if (r) toast('CSV exportado', 'ok');
 }
 async function backup() {
-  const r = await astro.file.save({ defaultName: `Copia de finanzas ${today()}.afin`, filters: [{ name: 'Copia de AstroFinance', extensions: ['afin'] }], data: JSON.stringify({ app: 'AstroFinance', ...data }) });
+  const r = await astro.file.save({ defaultName: _t('Copia de finanzas {0}', today()) + '.afin', filters: [{ name: 'Copia de AstroFinance', extensions: ['afin'] }], data: JSON.stringify({ app: 'AstroFinance', ...data }) });
   if (r) toast('Copia de seguridad guardada', 'ok', 'save');
 }
 async function restore(f) {

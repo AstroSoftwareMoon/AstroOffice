@@ -269,7 +269,7 @@ function updateProgress(ev) {
   switch (ev.phase) {
     case 'download': pct = ev.total ? (ev.received / ev.total) * 80 : 5; text = `Descargando ${fmtSize(ev.received)} de ${fmtSize(ev.total)}${ev.speed ? ' · ' + _dec((ev.speed / 1e6).toFixed(1)) + ' MB/s' : ''}`; r.st.replaceChildren(icon('cloud-download')); break;
     case 'verify': pct = 82; text = 'Verificando integridad (SHA-256)…'; r.st.replaceChildren(icon('shield-check')); break;
-    case 'extract': pct = 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0); text = `Extrayendo archivos${ev.totalFiles ? ` (${ev.files}/${ev.totalFiles})` : ''}…`; r.st.replaceChildren(icon('loader-circle')); r.st.firstChild.classList.add('spin'); break;
+    case 'extract': pct = 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0); text = ev.totalFiles ? _t('Extrayendo archivos ({0}/{1})…', ev.files, ev.totalFiles) : _t('Extrayendo archivos…'); r.st.replaceChildren(icon('loader-circle')); r.st.firstChild.classList.add('spin'); break;
     case 'shortcut': pct = 99; text = 'Creando accesos directos…'; break;
     case 'done': pct = 100; text = 'Instalado'; r.row.classList.add('done'); r.st.replaceChildren(icon('circle-check')); break;
     case 'error': pct = 100; text = ev.error; r.row.classList.add('error'); r.st.replaceChildren(icon('circle-alert')); break;
@@ -541,7 +541,7 @@ function launcherScreen() {
   const lu = launcherUpdate();
   const banner = lu ? h('div', { class: 'installed-banner', style: { marginTop: 0, marginBottom: '14px' } }, icon('sparkles'),
     h('div', { class: 'grow' }, h('b', {}, `Hay una nueva versión de AstroOffice: v${lu.version}`), h('div', { class: 'note', style: { marginTop: '2px' } }, 'Incluye mejoras del launcher y de las apps.')), busyBar('launcher') || h('button', { class: 'btn primary', onclick: selfUpdate }, icon('download'), 'Actualizar ahora')) : null;
-  const netChip = S.loadingReleases ? h('span', { class: 'chip' }, 'Buscando actualizaciones…') : S.netError ? h('span', { class: 'chip warn', title: S.netError }, icon('wifi-off'), 'Sin conexión con GitHub') : S.release ? h('span', { class: 'chip ok' }, icon('circle-check'), `Última versión: v${S.release.version}`) : null;
+  const netChip = S.loadingReleases ? h('span', { class: 'chip' }, 'Buscando actualizaciones…') : S.netError ? h('span', { class: 'chip warn', title: S.netError }, icon('wifi-off'), 'Sin conexión con GitHub') : S.release ? h('span', { class: 'chip ok' }, icon('circle-check'), _t('Última versión: v{0}', S.release.version)) : null;
   if (S.tab === 'apps') return appsTab(banner, netChip);
   if (S.tab === 'updates') {
     const ups = updatable();

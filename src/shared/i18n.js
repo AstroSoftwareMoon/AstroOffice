@@ -82,7 +82,8 @@ export function tr(s) {
 }
 
 /** Traduce en profundidad los textos de un objeto (p. ej. una plantilla) sin tocar claves ni ids. */
-const SKIP_KEYS = new Set(['id', 'type', 'font', 'icon', 'shape', 'color', 'fill', 'stroke', 'kind', 'align', 'src', 'url', 'layout', 'theme', 'fmt', 'format', 'formula', 'f']);
+const SKIP_KEYS = new Set(['id', 'type', 'font', 'icon', 'shape', 'color', 'fill', 'stroke', 'kind', 'align', 'src', 'url', 'layout', 'theme', 'fmt', 'format', 'formula', 'f',
+  'cal', 'cat', 'notebook', 'account', 'toAccount', 'freq', 'role', 'anim', 'blend', 'start', 'end', 'date', 'path']);
 export function translateDeep(obj) {
   if (lang !== 'en' || obj == null) return obj;
   if (typeof obj === 'string') {

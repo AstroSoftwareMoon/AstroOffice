@@ -266,7 +266,7 @@ async function installLauncher(dir, opts = {}) {
     fs.writeFileSync(icon, asarFs.readFileSync(path.join(__dirname, 'icon.png')));
     let noSandbox = '';
     try { if (fs.readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1') noSandbox = ' --no-sandbox'; } catch { /* sin restricción */ }
-    const entry = `[Desktop Entry]\nType=Application\nName=AstroOffice\nComment=Tus apps de AstroOffice y sus actualizaciones\nExec="${target}" --launcher${noSandbox}\nIcon=${icon}\nTerminal=false\nCategories=Office;\n`;
+    const entry = `[Desktop Entry]\nType=Application\nName=AstroOffice\nComment=${t('Tus apps de AstroOffice y sus actualizaciones')}\nExec="${target}" --launcher${noSandbox}\nIcon=${icon}\nTerminal=false\nCategories=Office;\n`;
     const df = linuxDesktopFile('launcher'); fs.mkdirSync(path.dirname(df), { recursive: true });
     if (opts.startMenu !== false) { fs.writeFileSync(df, entry, { mode: 0o755 }); created.push(df); }
     if (opts.desktop !== false) { const desk = path.join(app.getPath('desktop'), 'AstroOffice.desktop'); try { fs.writeFileSync(desk, entry, { mode: 0o755 }); created.push(desk); run('gio', ['set', desk, 'metadata::trusted', 'true']); } catch { /* sin escritorio */ } }

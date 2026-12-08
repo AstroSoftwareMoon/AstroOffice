@@ -16,7 +16,8 @@ const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() ==
 const fmtTime = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString(locale(), o);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const DOW = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+// Días de la semana abreviados, de lunes a domingo, en el idioma de la interfaz (el 1-1-2024 fue lunes)
+const DOW = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', ''));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const COLORS = ['#3b82f6', '#e11d48', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#f97316', '#64748b'];
 const REMINDERS = [[null, 'Sin aviso'], [0, 'A la hora'], [5, '5 minutos antes'], [10, '10 minutos antes'], [15, '15 minutos antes'], [30, '30 minutos antes'], [60, '1 hora antes'], [120, '2 horas antes'], [1440, '1 día antes'], [10080, '1 semana antes']];
@@ -293,7 +294,7 @@ function renderList() {
       h('div', {}, items.map((o) => h('div', { class: 'it', onclick: (e) => showDetail(o, e.currentTarget) }, h('span', { class: 'dot', style: { background: colorOf(o.ev) } }),
         h('span', { class: 'tm' }, o.ev.allDay ? 'Todo el día' : `${fmtTime(o.start)} – ${fmtTime(o.end)}`), h('div', { 'data-i18n-skip': '' }, h('b', {}, o.ev.title), o.ev.location ? h('span', { class: 'loc' }, '📍 ' + o.ev.location) : null)))));
   }) : h('div', { class: 'empty-list' }, query ? 'No hay eventos que coincidan.' : 'No hay eventos en los próximos 60 días.')));
-  sbInfo.textContent = `${occ.length} eventos`;
+  sbInfo.textContent = occ.length === 1 ? _t('1 evento') : _t('{0} eventos', occ.length);
 }
 
 /* ============================================================ Detalle y edición */
@@ -426,7 +427,7 @@ async function importICS(f) {
 async function exportICS(c) {
   const evs = c ? data.events.filter((e) => e.cal === c.id) : data.events;
   const r = await astro.file.save({ defaultName: `${c ? c.name : 'AstroAgenda'}.ics`, filters: [{ name: 'Calendario iCalendar', extensions: ['ics'] }], data: toICS(evs, c?.name || 'AstroAgenda'), mime: 'text/calendar', recent: false });
-  if (r) toast(`${evs.length} eventos exportados`, 'ok', 'upload');
+  if (r) toast(_t('{0} eventos exportados', evs.length), 'ok', 'upload');
 }
 
 /* ============================================================ Recordatorios */
@@ -481,7 +482,7 @@ window.addEventListener('drop', async (e) => { const f = e.dataTransfer?.files?.
 /* ============================================================ Arranque */
 // Sin eventos de ejemplo: solo en el modo de demostración (capturas y pruebas).
 const emptyData = () => translateDeep({ calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6', visible: true }, { id: 'trabajo', name: 'Trabajo', color: '#e11d48', visible: true }], events: [] });
-data = (await astro.store.get('agenda-data')) || ((await astro.store.get('demo-content')) ? sampleData() : emptyData());
+data = (await astro.store.get('agenda-data')) || ((await astro.store.get('demo-content')) ? translateDeep(sampleData()) : emptyData());
 if (!data.calendars?.length) data.calendars = emptyData().calendars;
 save();
 for (const k of (await astro.store.get('agenda-fired')) || []) fired.add(k);

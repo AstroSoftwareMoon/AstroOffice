@@ -14,13 +14,54 @@ marked.setOptions({ gfm: true, breaks: true });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const NB_COLORS = ['#8b5cf6', '#ec4899', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#14b8a6'];
 function welcomeVault() {
+  const en = isEN();
   const nb1 = { id: uid(), name: 'Personal', color: '#ec4899' };
-  const nb2 = { id: uid(), name: 'Trabajo', color: '#0ea5e9' };
+  const nb2 = { id: uid(), name: en ? 'Work' : 'Trabajo', color: '#0ea5e9' };
   const now = Date.now();
-  return {
-    notebooks: [nb1, nb2],
-    notes: [
-      { id: uid(), notebook: nb1.id, pinned: true, fav: true, created: now, updated: now, title: 'Bienvenido a AstroNotes 🚀', body: `Tus ideas, **siempre a mano**. Escribe en *Markdown* y mira el resultado al instante.
+  const W = en ? {
+    t1: 'Welcome to AstroNotes 🚀', b1: `Your ideas, **always at hand**. Write in *Markdown* and see the result instantly.
+
+## What you can do
+- Organize notes in **notebooks** and with #tags
+- Pin 📌 and star ⭐ your important notes
+- Search all your content instantly
+- Export to Markdown, HTML or PDF
+
+## Tasks
+- [x] Install AstroNotes
+- [ ] Create my first notebook
+- [ ] Try the split view
+
+> Tip: press **${'Ctrl'}+K** to open the command palette.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+N | New note |
+| Ctrl+F | Search |
+| Ctrl+E | Switch view |
+
+\`\`\`js
+console.log('Hello, universe!');
+\`\`\`
+
+#welcome #guide`,
+    t2: 'Shopping list', b2: `- [x] Coffee
+- [ ] Wholemeal bread
+- [ ] Seasonal fruit
+- [ ] Oat milk
+- [x] Dark chocolate
+
+#home`,
+    t3: 'Launch ideas', b3: `## Brainstorming
+1. Social media countdown campaign
+2. Demo webinar
+3. Ambassador program
+
+**Next meeting:** Thursday 10:00
+
+#marketing #ideas`,
+  } : {
+    t1: 'Bienvenido a AstroNotes 🚀', b1: `Tus ideas, **siempre a mano**. Escribe en *Markdown* y mira el resultado al instante.
 
 ## Lo que puedes hacer
 - Organizar notas en **cuadernos** y con #etiquetas
@@ -45,22 +86,29 @@ function welcomeVault() {
 console.log('¡Hola, universo!');
 \`\`\`
 
-#bienvenida #guía` },
-      { id: uid(), notebook: nb1.id, pinned: false, fav: false, created: now - 3600e3, updated: now - 3600e3, title: 'Lista de la compra', body: `- [x] Café
+#bienvenida #guía`,
+    t2: 'Lista de la compra', b2: `- [x] Café
 - [ ] Pan integral
 - [ ] Fruta de temporada
 - [ ] Leche de avena
 - [x] Chocolate negro
 
-#casa` },
-      { id: uid(), notebook: nb2.id, pinned: false, fav: true, created: now - 86400e3, updated: now - 86400e3, title: 'Ideas para el lanzamiento', body: `## Brainstorming
+#casa`,
+    t3: 'Ideas para el lanzamiento', b3: `## Brainstorming
 1. Campaña en redes con cuenta atrás
 2. Webinar de demostración
 3. Programa de embajadores
 
 **Próxima reunión:** jueves 10:00
 
-#marketing #ideas` },
+#marketing #ideas`,
+  };
+  return {
+    notebooks: [nb1, nb2],
+    notes: [
+      { id: uid(), notebook: nb1.id, pinned: true, fav: true, created: now, updated: now, title: W.t1, body: W.b1 },
+      { id: uid(), notebook: nb1.id, pinned: false, fav: false, created: now - 3600e3, updated: now - 3600e3, title: W.t2, body: W.b2 },
+      { id: uid(), notebook: nb2.id, pinned: false, fav: true, created: now - 86400e3, updated: now - 86400e3, title: W.t3, body: W.b3 },
     ],
   };
 }
@@ -250,7 +298,7 @@ const renderPreview = debounce((n) => {
   preview.querySelectorAll('input[type=checkbox]').forEach((c, i) => { c.disabled = !!n.trashed; c.dataset.i = i; });
   const words = (n.body.match(/\S+/g) || []).length;
   const tk = tasksOf(n);
-  if (footInfo) footInfo.textContent = `${words} palabras · ${n.body.length} caracteres${tk.total ? ` · ${tk.done}/${tk.total} tareas` : ''} · editada ${relTime(n.updated)}`;
+  if (footInfo) footInfo.textContent = [_t('{0} palabras', words), _t('{0} caracteres', n.body.length), ...(tk.total ? [_t('{0}/{1} tareas', tk.done, tk.total)] : []), _t('editada {0}', tr(relTime(n.updated)))].join(' · ');
 }, 80);
 function toggleTaskFromPreview(e, n) {
   if (e.target.type !== 'checkbox') return;

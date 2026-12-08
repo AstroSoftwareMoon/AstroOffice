@@ -277,13 +277,13 @@ function templateCard(t, onClick) {
 }
 function createDesign(w, hh, name = _t('Sin título')) {
   doc = { w, h: hh, bg: { type: 'color', color: '#ffffff' }, els: [], assets: {} };
-  meta = { name: name === 'Personalizado' ? _t('Sin título') : name, path: null }; tb.setName(meta.name);
+  meta = { name: name === 'Personalizado' ? _t('Sin título') : _t(name), path: null }; tb.setName(meta.name);
   openEditor();
 }
 function useTemplate(t) {
   const d = t.make();
   for (const e of d.els) { e.id = uid(); if (e.type === 'text') fitText(e); }
-  doc = { ...d, assets: {} }; meta = { name: t.name, path: null }; tb.setName(meta.name);
+  doc = { ...d, assets: {} }; meta = { name: _t(t.name), path: null }; tb.setName(meta.name);
   openEditor();
 }
 async function applyTemplate(t) {

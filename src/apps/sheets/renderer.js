@@ -534,6 +534,8 @@ function clearCF() {
 /* ------------------------------------------- Relleno inteligente */
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const DAYS_EN = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 function seriesNext(values, step) {
   // values: crudos de la fila/columna origen; devuelve una función i => valor
   const nums = values.map((v) => literal(v));
@@ -543,7 +545,8 @@ function seriesNext(values, step) {
     if (n === 1 && !step) return null;
     return (i) => String(+(nums[n - 1] + d * (i + 1)).toPrecision(12));
   }
-  const lists = [MONTHS, DAYS, MONTHS.map((m) => m.slice(0, 3)), DAYS.map((d) => d.slice(0, 3))];
+  const full = [MONTHS, DAYS, MONTHS_EN, DAYS_EN];
+  const lists = [...full, ...full.map((l) => l.map((w) => w.slice(0, 3)))];
   for (const list of lists) {
     const idx = values.map((v) => list.indexOf(String(v).toLowerCase()));
     if (idx.every((x) => x >= 0)) {
@@ -1207,7 +1210,7 @@ async function findDialog() {
     const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
     for (const cell of Object.values(sheet().cells)) if (typeof cell.v === 'string' && cell.v[0] !== '=' && re.test(cell.v)) { cell.v = cell.v.replace(re, rep.value); n++; }
     commitChange();
-    info.textContent = `${n} celdas modificadas.`;
+    info.textContent = _t('{0} celdas modificadas.', n);
     return false;
   };
   await modal({ title: 'Buscar y reemplazar', icon: 'search', body: h('div', { style: { display: 'grid', gap: '10px' } }, q, rep, info),
@@ -1541,4 +1544,4 @@ else {
 }
 void escapeHTML; void FUNCTIONS;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
-globalThis.__astroTest = { writeXlsx, readXlsx, toCSV, loadWorkbook };
+globalThis.__astroTest = { writeXlsx, readXlsx, toCSV, loadWorkbook, seriesNext };
