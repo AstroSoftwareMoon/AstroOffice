@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>🇪🇸 Español</b> · <a href="README.en.md">🇬🇧 English</a>
+</p>
+
+<p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
   Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Video · Fotos · Diseño gráfico · Audio · Finanzas<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · En <b>español</b> e <b>inglés</b>
@@ -13,7 +17,7 @@
   <a href="#-el-instalador">El instalador</a> ·
   <a href="#-las-aplicaciones">Las apps</a> ·
   <a href="#-desarrollo">Desarrollo</a> ·
-  <a href="#-in-english">🇬🇧 English</a>
+  <a href="README.en.md">🇬🇧 English</a>
 </p>
 
 ---
@@ -212,7 +216,7 @@ node scripts/i18n-extract.mjs --missing
 ASTRO_LANG=en npm run start:writer   # fuerza un idioma al probar (es | en)
 ```
 
-El contenido del usuario no se traduce: las zonas editables y las marcadas con `data-i18n-skip` se dejan tal cual.
+El contenido del usuario no se traduce: las zonas editables y las marcadas con `data-i18n-skip` se dejan tal cual. Las capturas del README se generan con `xvfb-run -a node scripts/screenshots.cjs` (con `ASTRO_LANG=en`, las de inglés, en `docs/images/en`).
 
 ### Compilación automática
 
@@ -225,9 +229,11 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub Actions compila en **Windows, macOS (Intel y Apple Silicon) y Linux**, genera para cada app su instalador propio y su `.zip`, crea el instalador completo `AstroOffice-Setup`, calcula `SHA256SUMS.txt` y lo publica todo en Releases con una tabla de descargas.
+GitHub Actions compila en **Windows, macOS (Intel y Apple Silicon) y Linux**, genera para cada app su instalador propio y su `.zip`, crea el instalador completo `AstroOffice-Setup`, calcula `SHA256SUMS.txt` y lo publica todo en Releases con una tabla de descargas. Si un sistema no llega a compilarse (por ejemplo, porque GitHub no tiene equipos Mac libres), se publican igualmente los archivos de los demás y la página de la versión avisa de cuáles faltan; con *Re-run failed jobs* en la pestaña Actions se añaden después.
 
 ## 🇬🇧 In English
+
+📖 **[Read the full README in English](README.en.md)**
 
 **AstroOffice** is a free, open-source office and creative suite for **Windows, macOS and Linux**, with light and dark mode, and it is **fully available in English**: word processor, spreadsheets, presentations, Markdown notes, email, calendar, PDF editor, infinite whiteboard, personal finance, video editor, photo editor, graphic design and audio editor.
 

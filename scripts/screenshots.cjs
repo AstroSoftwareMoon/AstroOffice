@@ -1,69 +1,86 @@
 // Genera las capturas del README (modo claro y oscuro) y el banner.
 // Uso: xvfb-run -a node scripts/screenshots.cjs [carpeta-con-videos-de-ejemplo]
+//   ASTRO_LANG=en …           interfaz en inglés, en docs/images/en (para README.en.md)
+//   ONLY=writer,launcher …    solo esas capturas (también «banner»)
 const { _electron: electron, chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
-const out = path.join(root, 'docs', 'images');
+const EN = process.env.ASTRO_LANG === 'en';
+const L = (es, en) => (EN ? en : es);
+const out = path.join(root, 'docs', 'images', ...(EN ? ['en'] : []));
 const media = process.argv[2];
+const VERSION = require('../package.json').version;
 fs.mkdirSync(out, { recursive: true });
+
+// Documento de ejemplo de AstroPDF
+const PDF = L({
+  title: 'Informe trimestral', page: 'AstroOffice · Página ', note: '¡Buen trimestre!', search: 'contrato', file: 'Informe trimestral.pdf',
+  body: ['Este documento resume los resultados del trimestre y los próximos', 'pasos del proyecto AstroOffice. La facturación creció un 18 % y el', 'equipo lanzó dos aplicaciones nuevas: AstroPDF y AstroBoard.', '', 'Objetivos para el próximo trimestre:', '  •  Ampliar la base de usuarios en un 25 %', '  •  Publicar la versión móvil', '  •  Firmar el contrato de colaboración'],
+}, {
+  title: 'Quarterly report', page: 'AstroOffice · Page ', note: 'Great quarter!', search: 'contract', file: 'Quarterly report.pdf',
+  body: ['This document summarizes the results of the quarter and the next', 'steps of the AstroOffice project. Revenue grew by 18% and the', 'team launched two new applications: AstroPDF and AstroBoard.', '', 'Goals for next quarter:', '  •  Grow the user base by 25%', '  •  Release the mobile version', '  •  Sign the partnership contract'],
+});
+const CLIP = L({ media: ['aurora.mp4', 'galaxia.mp4', 'musica.mp3'], title: 'Título', text: 'Mi viaje espacial', sub: 'Editado con AstroClip' },
+  { media: ['aurora.mp4', 'galaxy.mp4', 'music.mp3'], title: 'Title', text: 'My space trip', sub: 'Edited with AstroClip' });
 
 const setTheme = (win, t) => win.evaluate((th) => { document.documentElement.dataset.theme = th; }, t);
 const SETUP = {
-  writer: async (win) => { await win.click('text=Informe profesional'); await win.waitForTimeout(700); await win.click('.doc-editor h2'); },
-  sheets: async (win) => { await win.click('text=Presupuesto mensual'); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
-  slides: async (win) => { await win.click('text=Pitch de startup'); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
+  writer: async (win) => { await win.click('text=' + L('Informe profesional', 'Professional report')); await win.waitForTimeout(700); await win.click('.doc-editor h2'); },
+  sheets: async (win) => { await win.click('text=' + L('Presupuesto mensual', 'Monthly budget')); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
+  slides: async (win) => { await win.click('text=' + L('Pitch de startup', 'Startup pitch')); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
   notes: async () => {},
   agenda: async (win) => { await win.click('.tev >> nth=1'); await win.waitForTimeout(400); },
   mail: async (win) => { await win.waitForTimeout(800); await win.click('.msg >> nth=1'); await win.waitForTimeout(1200); },
   pdf: async (win) => {
-    await win.evaluate(async () => {
+    await win.evaluate(async (S) => {
       const T = globalThis.__astroTest; const { PDFDocument, StandardFonts, rgb } = T.lib;
       const d = await PDFDocument.create(); const f = await d.embedFont(StandardFonts.Helvetica); const b = await d.embedFont(StandardFonts.HelveticaBold);
-      const body = ['Este documento resume los resultados del trimestre y los próximos', 'pasos del proyecto AstroOffice. La facturación creció un 18 % y el', 'equipo lanzó dos aplicaciones nuevas: AstroPDF y AstroBoard.', '', 'Objetivos para el próximo trimestre:', '  •  Ampliar la base de usuarios en un 25 %', '  •  Publicar la versión móvil', '  •  Firmar el contrato de colaboración'];
       for (let i = 1; i <= 5; i++) {
         const p = d.addPage([595, 842]);
         p.drawRectangle({ x: 0, y: 742, width: 595, height: 100, color: rgb(0.73, 0.11, 0.11) });
-        p.drawText('Informe trimestral', { x: 50, y: 790, size: 30, font: b, color: rgb(1, 1, 1) });
-        p.drawText('AstroOffice · Página ' + i, { x: 50, y: 762, size: 13, font: f, color: rgb(1, 0.85, 0.85) });
-        body.forEach((l, k) => p.drawText(l, { x: 50, y: 680 - k * 24, size: 13, font: f, color: rgb(0.15, 0.15, 0.2) }));
+        p.drawText(S.title, { x: 50, y: 790, size: 30, font: b, color: rgb(1, 1, 1) });
+        p.drawText(S.page + i, { x: 50, y: 762, size: 13, font: f, color: rgb(1, 0.85, 0.85) });
+        S.body.forEach((l, k) => p.drawText(l, { x: 50, y: 680 - k * 24, size: 13, font: f, color: rgb(0.15, 0.15, 0.2) }));
         [0.62, 0.38, 0.85, 0.5].forEach((v, k) => p.drawRectangle({ x: 70 + k * 120, y: 330, width: 70, height: 200 * v, color: rgb(0.86 - k * 0.1, 0.25 + k * 0.1, 0.25) }));
       }
-      await T.openBytes(await d.save(), 'Informe trimestral.pdf');
+      await T.openBytes(await d.save(), S.file);
       await new Promise((r) => setTimeout(r, 1200));
       T.addAnnot(0, { type: 'hl', color: '#fde047', rects: [{ x: 48, y: 180, w: 420, h: 20 }] });
-      T.addAnnot(0, { type: 'text', x: 360, y: 420, rot: 0, text: '¡Buen trimestre!', size: 22, color: '#e11d48', font: 'helv', bold: true });
+      T.addAnnot(0, { type: 'text', x: 360, y: 420, rot: 0, text: S.note, size: 22, color: '#e11d48', font: 'helv', bold: true });
       T.addAnnot(0, { type: 'ellipse', color: '#2563eb', width: 3, x: 60, y: 300, w: 220, h: 40 });
       T.addAnnot(0, { type: 'arrow', color: '#e11d48', width: 3, x1: 400, y1: 450, x2: 330, y2: 520 });
-      await T.runSearch('contrato');
-    });
+      await T.runSearch(S.search);
+    }, PDF);
     await win.waitForTimeout(800);
   },
   board: async (win) => {
     await win.evaluate(() => globalThis.__astroTest.templatesDialog()); await win.waitForTimeout(800);
-    await win.click('text=Lluvia de ideas'); await win.waitForTimeout(300);
+    await win.click('text=' + L('Lluvia de ideas', 'Brainstorm')); await win.waitForTimeout(300);
     await win.evaluate(() => globalThis.__astroTest.templatesDialog()); await win.waitForTimeout(800);
-    await win.click('text=Diagrama de flujo'); await win.waitForTimeout(300);
+    await win.click('text=' + L('Diagrama de flujo', 'Flowchart')); await win.waitForTimeout(300);
     await win.evaluate(() => globalThis.__astroTest.fitAll()); await win.waitForTimeout(300);
   },
   clip: async (win) => {
     if (!media) return;
-    await win.evaluate(async (d) => {
+    await win.evaluate(async ({ d, S }) => {
       const T = globalThis.__astroTest;
-      const a = await T.addMedia({ name: 'aurora.mp4', path: d + '/aurora.mp4' });
-      const g = await T.addMedia({ name: 'galaxia.mp4', path: d + '/galaxia.mp4' });
-      const m = await T.addMedia({ name: 'musica.mp3', path: d + '/musica.mp3' });
+      const a = await T.addMedia({ name: S.media[0], path: d + '/aurora.mp4' });
+      const g = await T.addMedia({ name: S.media[1], path: d + '/galaxia.mp4' });
+      const m = await T.addMedia({ name: S.media[2], path: d + '/musica.mp3' });
       T.addMediaClip(a); T.addMediaClip(g); T.addMediaClip(m, 'a2', 0);
-      T.addText({ name: 'Título', style: { font: "'Montserrat Variable'", size: 96, weight: 800, color: '#ffffff', y: 46, shadow: true, anim: 'none' }, text: 'Mi viaje espacial' });
-      T.addText({ name: 'Sub', style: { font: "'Inter Variable'", size: 38, weight: 600, color: '#ffffff', y: 86, box: 'rgba(0,0,0,0.55)', anim: 'none' }, text: 'Editado con AstroClip' });
+      T.addText({ name: S.title, style: { font: "'Montserrat Variable'", size: 96, weight: 800, color: '#ffffff', y: 46, shadow: true, anim: 'none' }, text: S.text });
+      T.addText({ name: 'Sub', style: { font: "'Inter Variable'", size: 38, weight: 600, color: '#ffffff', y: 86, box: 'rgba(0,0,0,0.55)', anim: 'none' }, text: S.sub });
       T.seek(2);
-    }, media);
+    }, { d: media, S: CLIP });
     await win.waitForTimeout(1500);
   },
   photo: async (win) => {
     const b = await win.locator('.canvas-box canvas').nth(1).boundingBox();
-    await win.evaluate(() => globalThis.__astroTest.addLayer('Trazos'));
+    await win.evaluate((n) => globalThis.__astroTest.addLayer(n), L('Trazos', 'Strokes'));
     await win.mouse.move(b.x + b.width * 0.15, b.y + b.height * 0.78); await win.mouse.down();
     for (let i = 0; i <= 24; i++) await win.mouse.move(b.x + b.width * (0.15 + i * 0.029), b.y + b.height * (0.8 - Math.sin(i / 3.5) * 0.08));
     await win.mouse.up();
@@ -78,29 +95,67 @@ const SETUP = {
     await win.waitForTimeout(900);
   },
   audio: async (win) => {
-    await win.evaluate(() => {
-      const sr = 44100; const n = sr * 26; const L = new Float32Array(n); const R = new Float32Array(n); let ph = 0;
+    await win.evaluate((name) => {
+      const sr = 44100; const n = sr * 26; const Lc = new Float32Array(n); const R = new Float32Array(n); let ph = 0;
       for (let i = 0; i < n; i++) {
         const t = i / sr; const word = Math.max(0, Math.sin(t * 7.3) * Math.sin(t * 1.9 + 1)); const pause = (Math.floor(t / 2.6) % 4) === 3 ? 0.03 : 1;
         ph += (150 + 60 * Math.sin(t * 2.2)) / sr;
         const v = (Math.sin(2 * Math.PI * ph) * 0.6 + Math.sin(4 * Math.PI * ph) * 0.25 + (Math.random() - 0.5) * 0.12) * word * pause * 0.85;
-        L[i] = v; R[i] = v * 0.92;
+        Lc[i] = v; R[i] = v * 0.92;
       }
-      const T = globalThis.__astroTest; T.setClip({ sr, ch: [L, R] }, 'Episodio 12 · Entrevista'); setTimeout(() => T.sel(6.2, 10.4), 50);
-    });
+      const T = globalThis.__astroTest; T.setClip({ sr, ch: [Lc, R] }, name); setTimeout(() => T.sel(6.2, 10.4), 50);
+    }, L('Episodio 12 · Entrevista', 'Episode 12 · Interview'));
     await win.waitForTimeout(900);
   },
   installer: async (win) => { await win.click('#accept-license'); await win.click('.footer .btn.primary'); await win.waitForTimeout(500); },
+  launcher: async () => {},
 };
 
+// El instalador y el launcher se abren con una carpeta personal temporal (el launcher, con
+// 10 de las 13 apps instaladas) y con la versión actual como si ya estuviera publicada en
+// GitHub, para que se vean igual que con conexión.
+function tempHome(APPS, installed) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'astro-shot-'));
+  if (installed) {
+    const dir = path.join(home, '.local', 'share', 'AstroOffice');
+    const components = {};
+    for (const id of installed) {
+      const name = APPS[id].name; const p = path.join(dir, name); const exe = path.join(p, name.toLowerCase());
+      fs.mkdirSync(p, { recursive: true }); fs.writeFileSync(exe, '#!/bin/sh\n'); fs.chmodSync(exe, 0o755);
+      components[id] = { version: VERSION, path: p, exe };
+    }
+    fs.writeFileSync(path.join(dir, 'astrooffice.json'), JSON.stringify({ version: VERSION, components }));
+  }
+  return home;
+}
+function fakeReleases(APPS) {
+  const plat = { win32: 'win', darwin: 'mac' }[process.platform] || 'linux'; const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
+  const tag = 'v' + VERSION; const page = `https://github.com/AstroSoftwareMoon/AstroOffice/releases/tag/${tag}`;
+  const files = Object.values(APPS).map((a, i) => [`${a.name}-${VERSION}-${plat}-${arch}.zip`, 119e6 + ((i * 37) % 17) * 1.4e5]);
+  files.push([`AstroOffice-Setup-${VERSION}-win-x64.exe`, 98e6], [`AstroOffice-Setup-${VERSION}-mac-${arch}.dmg`, 121e6], [`AstroOffice-Setup-${VERSION}-linux-x86_64.AppImage`, 112e6], ['SHA256SUMS.txt', 6e3]);
+  const notes = execFileSync(process.execPath, [path.join(__dirname, 'release-notes.mjs'), VERSION], { encoding: 'utf8' });
+  return [{ tag, version: VERSION, name: 'AstroOffice ' + tag, prerelease: false, published: new Date().toISOString(), page, notes: notes.slice(0, 4000), source: 'api',
+    assets: files.map(([name, size]) => ({ name, size: Math.round(size), url: `https://github.com/AstroSoftwareMoon/AstroOffice/releases/download/${tag}/${name}` })) }];
+}
+
 (async () => {
+  const { APPS, appIconSVG, suiteIconSVG } = await import(require('node:url').pathToFileURL(path.join(root, 'src/shared/brand.js')).href);
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   for (const [id, setup] of Object.entries(SETUP)) {
     if (only && !only.includes(id)) continue;
-    const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', id, 'main.js'), '--no-sandbox'], env: { ...process.env, ASTRO_LANG: process.env.ASTRO_LANG || 'es' } });
+    const inst = id === 'installer' || id === 'launcher';
+    const home = inst ? tempHome(APPS, id === 'launcher' && ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'photo', 'finance', 'draw']) : null;
+    const env = { ...process.env, ASTRO_LANG: EN ? 'en' : 'es', ...(home && { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ASTRO_INSTALLER_NO_API: '1' }) };
+    const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', inst ? 'installer' : id, 'main.js'), '--no-sandbox', ...(id === 'launcher' ? ['--launcher'] : [])], env });
     const win = await app.firstWindow();
-    await win.setViewportSize({ width: 1440, height: 900 });
+    if (id !== 'launcher') await win.setViewportSize({ width: 1440, height: 900 }); // el launcher, a su tamaño normal
     await win.waitForTimeout(2200);
+    if (inst) {
+      await app.evaluate(({ ipcMain }, rel) => { ipcMain.removeHandler('inst:releases'); ipcMain.handle('inst:releases', () => rel); }, fakeReleases(APPS));
+      if (id === 'launcher') await win.evaluate(() => localStorage.setItem('launcher-recent', JSON.stringify(['writer', 'sheets', 'draw', 'finance'])));
+      await win.reload();
+      await win.waitForTimeout(3500);
+    }
     // Las apps arrancan vacías; para pruebas y capturas se activa el contenido de demostración.
     if (['notes', 'agenda', 'mail', 'slides', 'photo', 'finance'].includes(id)) {
       await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); await window.astro.store.set('finance-data', null); });
@@ -118,9 +173,10 @@ const SETUP = {
     }
     console.log('📸', id);
     await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+    if (home) fs.rmSync(home, { recursive: true, force: true });
   }
-  // Banner
-  const { APPS, appIconSVG, suiteIconSVG } = await import(require('node:url').pathToFileURL(path.join(root, 'src/shared/brand.js')).href);
+  if (only && !only.includes('banner')) return;
+  // Banner (y, una sola vez para los dos idiomas, la tira de iconos)
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 560 } });
   const icons = Object.keys(APPS).map((k) => `<div class="ap"><div class="ic">${appIconSVG(k)}</div><span>${APPS[k].name.replace('Astro', '')}</span></div>`).join('');
@@ -130,15 +186,17 @@ const SETUP = {
     <div style="position:absolute;left:90px;top:92px;display:flex;align-items:center;gap:30px">
       <div style="width:150px;height:150px;filter:drop-shadow(0 20px 40px rgba(124,108,255,.6))">${suiteIconSVG().replace('width="512" height="512"', 'width="150" height="150"')}</div>
       <div><div style="font-size:84px;font-weight:800;letter-spacing:-2px">AstroOffice</div>
-      <div style="font-size:28px;opacity:.85;margin-top:4px">Tu universo de productividad · suite ofimática y creativa</div></div>
+      <div style="font-size:28px;opacity:.85;margin-top:4px">${L('Tu universo de productividad · suite ofimática y creativa', 'Your productivity universe · office and creative suite')}</div></div>
     </div>
     <div style="position:absolute;left:90px;right:90px;bottom:64px;display:flex;justify-content:space-between">${icons}</div>
     <style>.ap{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:600;opacity:.95;width:76px}.ic svg{width:70px;height:70px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}</style>
   </div></body></html>`);
   await page.screenshot({ path: path.join(out, 'banner.png') });
-  const p2 = await browser.newPage({ viewport: { width: Object.keys(APPS).length * 240 + 60, height: 300 } });
-  await p2.setContent(`<html><body style="margin:0;background:transparent;display:flex;gap:40px;padding:30px">${Object.keys(APPS).map((k) => `<div style="width:200px;height:200px">${appIconSVG(k).replace('width="512" height="512"', 'width="200" height="200"')}</div>`).join('')}</body></html>`);
-  await p2.screenshot({ path: path.join(out, 'icons.png'), omitBackground: true, clip: { x: 0, y: 0, width: Object.keys(APPS).length * 240 + 30, height: 260 } });
+  if (!EN) {
+    const p2 = await browser.newPage({ viewport: { width: Object.keys(APPS).length * 240 + 60, height: 300 } });
+    await p2.setContent(`<html><body style="margin:0;background:transparent;display:flex;gap:40px;padding:30px">${Object.keys(APPS).map((k) => `<div style="width:200px;height:200px">${appIconSVG(k).replace('width="512" height="512"', 'width="200" height="200"')}</div>`).join('')}</body></html>`);
+    await p2.screenshot({ path: path.join(out, 'icons.png'), omitBackground: true, clip: { x: 0, y: 0, width: Object.keys(APPS).length * 240 + 30, height: 260 } });
+  }
   await browser.close();
   console.log('📸 banner');
 })().catch((e) => { console.error(e); process.exit(1); });
