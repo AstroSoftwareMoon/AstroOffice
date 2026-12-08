@@ -1,0 +1,209 @@
+Carta	Letter
+Oficio	Legal
+Normal (2,5 cm)	Normal (2.5 cm)
+Estrecho (1,27 cm)	Narrow (1.27 cm)
+Ancho (3,8 cm)	Wide (3.8 cm)
+Documento	Document
+Esquema	Outline
+páginas	pages
+de lectura	reading
+Página 1 de 1	Page 1 of 1
+Español	Spanish
+Leyendo en voz alta…	Reading aloud…
+Panel de esquema	Outline panel
+Modo enfoque	Focus mode
+Salir del modo enfoque	Exit focus mode
+Insertar tabla	Insert table
+Tabla {0} × {1}	Table {0} × {1}
+Columna {0}	Column {0}
+Texto a mostrar	Text to display
+Dirección	Address
+Símbolos y emojis	Symbols and emoji
+Añade títulos (Título 1, 2 o 3) para generar el índice.	Add headings (Heading 1, 2 or 3) to generate the table of contents.
+Contenido	Contents
+Índice actualizado	Table of contents updated
+Ajustar a la izquierda	Wrap left
+Ajustar a la derecha	Wrap right
+En línea con el texto	In line with text
+Eliminar imagen	Delete image
+Eliminar fila	Delete row
+Eliminar columna	Delete column
+Eliminar tabla	Delete table
+Título 1	Heading 1
+Título 2	Heading 2
+Título 3	Heading 3
+Aumentar tamaño	Increase size
+Reducir tamaño	Decrease size
+Subíndice	Subscript
+Superíndice	Superscript
+Color de texto	Text color
+Lista de tareas	Task list
+Disminuir sangría	Decrease indent
+Aumentar sangría	Increase indent
+Alinear a la izquierda	Align left
+Alinear a la derecha	Align right
+Justificar	Justify
+Interlineado {0}	Line spacing {0}
+Estilos	Styles
+«Cita»	“Quote”
+Reemplazar	Replace
+Salto de página	Page break
+Insertar o actualizar la tabla de contenido	Insert or update the table of contents
+Tablas	Tables
+Ilustraciones	Illustrations
+Destacado	Callout
+Nota:	Note:
+escribe aquí un texto destacado.	write a highlighted text here.
+Vínculos	Links
+Línea horizontal	Horizontal line
+Fecha y hora	Date and time
+Símbolo	Symbol
+Temas del documento	Document themes
+Aa Título	Aa Title
+Texto de ejemplo	Sample text
+Configurar página	Page setup
+Márgenes	Margins
+Orientación	Orientation
+Vertical{0}	Portrait{0}
+Vertical	Portrait
+Horizontal	Landscape
+Horizontal{0}	Landscape{0}
+Color de página	Page color
+Revisar	Review
+Revisión	Review
+Ortografía	Spelling
+Activar o desactivar la revisión ortográfica	Turn spell check on or off
+Revisión ortográfica activada	Spell check on
+Revisión ortográfica desactivada	Spell check off
+Contar palabras	Word count
+Voz	Voice
+Leer en voz alta	Read aloud
+Ancho de página	Page width
+Pág.	P.
+Pág. {0}{1}	P. {0}{1}
+Página {0} de {1}	Page {0} of {1}
+Usa estilos de título para ver aquí la estructura del documento.	Use heading styles to see the document structure here.
+Palabras	Words
+Caracteres (sin espacios)	Characters (no spaces)
+Caracteres (con espacios)	Characters (with spaces)
+Párrafos	Paragraphs
+Tiempo de lectura	Reading time
+Tiempo para leer en voz alta	Time to read aloud
+Buscar en el documento	Search in document
+Reemplazar por	Replace with
+Coincidir mayúsculas y minúsculas	Match case
+Documento AstroWriter	AstroWriter document
+Documento de Word	Word document
+Página web	Web page
+Texto sin formato	Plain text
+Documentos compatibles	Supported documents
+Imagen en formato {0}	{0} image
+No se puede mostrar aquí. Guárdala como PNG o JPG en Word.	Can't be shown here. Save it as PNG or JPG in Word.
+No es un documento de AstroWriter	Not an AstroWriter document
+Imagen en formato no compatible	Unsupported image format
+Documento AstroWriter (.awd)	AstroWriter document (.awd)
+Conserva todo: temas, página y formato.	Keeps everything: themes, page and formatting.
+Compatible con Word, LibreOffice y Google Docs.	Works with Word, LibreOffice and Google Docs.
+Página web (.html)	Web page (.html)
+Un archivo listo para publicar o compartir.	A file ready to publish or share.
+Ideal para GitHub, wikis y notas.	Ideal for GitHub, wikis and notes.
+Texto sin formato (.txt)	Plain text (.txt)
+Solo el texto, sin estilos.	Just the text, no styles.
+Elige una plantilla para empezar con buen pie.	Choose a template to get off to a good start.
+Crea una copia en otro formato sin cambiar el documento actual.	Create a copy in another format without changing the current document.
+Diseño fijo, perfecto para imprimir o enviar.	Fixed layout, perfect for printing or sending.
+Exportar a Word (.docx)	Export to Word (.docx)
+Insertar tabla 3×3	Insert 3×3 table
+Insertar índice	Insert table of contents
+Insertar salto de página	Insert page break
+Mostrar/ocultar esquema	Show/hide outline
+diseño	design
+Acerca de AstroWriter	About AstroWriter
+Recuperar documento	Recover document
+Encontramos una versión sin guardar de «{0}» del {1}.	We found an unsaved version of “{0}” from {1}.
+¿Quieres recuperarla?	Do you want to recover it?
+Informe profesional	Professional report
+Portada, índice y secciones	Cover, contents and sections
+INFORME · {0}	REPORT · {0}
+Informe de resultados trimestrales	Quarterly results report
+Análisis del rendimiento, hallazgos clave y próximos pasos	Performance analysis, key findings and next steps
+Preparado por el equipo de Estrategia · {1}	Prepared by the Strategy team · {1}
+Resumen ejecutivo	Executive summary
+Este trimestre el equipo alcanzó un	This quarter the team achieved
+crecimiento del 18 %	18% growth
+en ingresos recurrentes, impulsado por la adopción de los nuevos planes y la expansión a dos mercados regionales. A continuación se detallan los indicadores principales.	in recurring revenue, driven by the adoption of the new plans and the expansion into two regional markets. The main indicators are detailed below.
+Dato clave:	Key fact:
+la retención de clientes subió al 94 %, la cifra más alta en tres años.	customer retention rose to 94%, the highest figure in three years.
+Indicadores principales	Main indicators
+Indicador	Indicator
+Variación	Change
+Ingresos (M€)	Revenue (€M)
+Clientes activos	Active customers
+Retención	Retention
+Hallazgos	Findings
+La campaña de otoño superó el objetivo de captación en un 22 %.	The autumn campaign beat the acquisition target by 22%.
+El tiempo medio de respuesta de soporte bajó a 2 h 10 min.	Average support response time fell to 2 h 10 min.
+Los costes de adquisición se mantuvieron estables.	Acquisition costs remained stable.
+Próximos pasos	Next steps
+Consolidar la expansión regional.	Consolidate the regional expansion.
+Lanzar el programa de fidelización.	Launch the loyalty program.
+Automatizar los informes mensuales.	Automate monthly reports.
+Carta formal	Formal letter
+Remitente, destinatario y firma	Sender, recipient and signature
+Calle de las Estrellas, 42	42 Star Street
+Sr. Carlos Gómez	Mr. Carlos Gómez
+Director de Recursos Humanos	Head of Human Resources
+Av. de la Luna, 7 · Barcelona	7 Moon Avenue · Barcelona
+Madrid, {0}	Madrid, {0}
+Asunto:	Subject:
+Solicitud de reunión	Meeting request
+Estimado Sr. Gómez:	Dear Mr. Gómez,
+Me pongo en contacto con usted para solicitar una breve reunión en la que presentar nuestra propuesta de colaboración. Creemos que nuestra experiencia puede aportar un gran valor a los proyectos de su departamento.	I am writing to request a short meeting to present our collaboration proposal. We believe our experience can bring great value to your department's projects.
+Quedo a su disposición para acordar la fecha y hora que mejor le convenga. Agradezco de antemano su atención.	I am at your disposal to arrange a date and time that suits you best. Thank you in advance for your attention.
+Atentamente,	Yours sincerely,
+Currículum	Résumé
+Moderno y fácil de leer	Modern and easy to read
+Diseñadora de producto · Madrid · andrea@ejemplo.com · +34 600 000 000	Product designer · Madrid · andrea@example.com · +34 600 000 000
+Perfil	Profile
+Diseñadora con 7 años de experiencia creando productos digitales centrados en las personas. Me apasiona convertir problemas complejos en experiencias sencillas.	Designer with 7 years of experience creating people-centered digital products. I love turning complex problems into simple experiences.
+Experiencia	Experience
+Diseñadora sénior — Nébula Labs	Senior designer — Nébula Labs
+Lideré el rediseño de la app móvil (+35 % en retención).	Led the redesign of the mobile app (+35% retention).
+Creé el sistema de diseño usado por 6 equipos.	Created the design system used by 6 teams.
+Diseñadora UX — Órbita Digital	UX designer — Órbita Digital
+Investigación con usuarios y prototipado de alta fidelidad.	User research and high-fidelity prototyping.
+Formación	Education
+Grado en Diseño Multimedia	Degree in Multimedia Design
+Habilidades	Skills
+Figma · Investigación UX · Prototipado · HTML/CSS · Inglés C1	Figma · UX research · Prototyping · HTML/CSS · Spanish (native)
+Acta de reunión	Meeting minutes
+Asistentes, acuerdos y tareas	Attendees, agreements and tasks
+Hora	Time
+Lugar	Location
+Sala Andrómeda / videollamada	Andromeda room / video call
+Asistentes	Attendees
+Orden del día	Agenda
+Revisión del sprint anterior	Review of the previous sprint
+Planificación del lanzamiento	Launch planning
+Ruegos y preguntas	Any other business
+Acuerdos	Agreements
+Se aprueba la fecha de lanzamiento: 15 de marzo.	Launch date approved: March 15.
+Se asigna presupuesto adicional para pruebas.	Additional budget assigned for testing.
+Preparar notas de la versión — Ana	Prepare the release notes — Ana
+Actualizar documentación — Bruno	Update documentation — Bruno
+Reservar sala para la demo — Carla	Book a room for the demo — Carla
+Trabajo académico	Academic paper
+Título, resumen y bibliografía	Title, abstract and bibliography
+La exploración espacial en el siglo XXI	Space exploration in the 21st century
+Nombre del estudiante · Asignatura · {0}	Student name · Subject · {0}
+Este trabajo analiza los principales hitos de la exploración espacial reciente, el papel de las agencias públicas y privadas y los retos éticos de la colonización de otros mundos.	This paper analyzes the main milestones of recent space exploration, the role of public and private agencies and the ethical challenges of colonizing other worlds.
+1. Introducción	1. Introduction
+Desde el lanzamiento del Sputnik en 1957, la humanidad ha mirado al cielo con una mezcla de curiosidad y ambición…	Since the launch of Sputnik in 1957, humanity has looked to the sky with a mix of curiosity and ambition…
+«La Tierra es la cuna de la humanidad, pero no se puede vivir en la cuna para siempre.» — K. Tsiolkovski	“Earth is the cradle of humanity, but one cannot live in the cradle forever.” — K. Tsiolkovsky
+Escribe aquí el desarrollo de tu trabajo.	Write the body of your paper here.
+Resume tus conclusiones.	Summarize your conclusions.
+Bibliografía	Bibliography
+Un punto azul pálido	Pale Blue Dot
+Moderno	Modern
+Clásico	Classic
+Técnico	Technical

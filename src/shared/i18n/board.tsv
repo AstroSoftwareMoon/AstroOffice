@@ -1,0 +1,97 @@
+Plantillas	Templates
+Tu pizarra está vacía	Your whiteboard is empty
+Doble clic para crear una nota, elige una herramienta abajo o empieza con una plantilla.	Double-click to create a note, pick a tool below or start with a template.
+Ver plantillas	See templates
+Seleccionar	Select
+Mover lienzo	Pan canvas
+Nota adhesiva	Sticky note
+Rectángulo	Rectangle
+Elipse	Ellipse
+Rombo	Diamond
+Texto	Text
+Conector / flecha	Connector / arrow
+Lápiz	Pencil
+Borrador	Eraser
+Sección	Section
+Imagen	Image
+Restablecer zoom	Reset zoom
+Ver todo (Mayús+1)	Fit all (Shift+1)
+Más colores	More colors
+Personalizado…	Custom…
+Relleno sólido	Solid fill
+Texto más pequeño	Smaller text
+Texto más grande	Larger text
+Negrita	Bold
+Curva	Curved
+Flecha al final	Arrow at end
+Flecha al inicio	Arrow at start
+Discontinua	Dashed
+Etiqueta…	Label…
+Etiqueta del conector	Connector label
+Más fino	Thinner
+Más grueso	Thicker
+Traer al frente	Bring to front
+Enviar al fondo	Send to back
+Duplicar ({0}+D)	Duplicate ({0}+D)
+Eliminar (Supr)	Delete (Del)
+Nombre de la sección	Section name
+Título	Title
+Editar texto	Edit text
+Exportar selección como PNG	Export selection as PNG
+Nota aquí	Note here
+Texto aquí	Text here
+Ver todo	Fit all
+Pizarra de AstroBoard	AstroBoard whiteboard
+Pizarra guardada	Whiteboard saved
+No es una pizarra de AstroBoard	Not an AstroBoard whiteboard
+¿Abrir otra pizarra y descartar los cambios?	Open another whiteboard and discard the changes?
+No se pudo abrir:	Couldn't open:
+No se pudo abrir: {0}	Couldn't open: {0}
+Nueva pizarra	New whiteboard
+La pizarra está vacía	The whiteboard is empty
+Imagen exportada	Image exported
+SVG exportado	SVG exported
+PDF exportado	PDF exported
+Imagen PNG	PNG image
+PNG con fondo transparente	PNG with transparent background
+Selección como PNG	Selection as PNG
+Vector SVG	SVG vector
+Documento PDF	PDF document
+Guardar como…	Save as…
+Se añaden en el centro de la vista; puedes editarlas libremente.	They're added at the center of the view; you can edit them freely.
+Abrir…	Open…
+Plantillas…	Templates…
+Exportar PNG	Export PNG
+Exportar SVG	Export SVG
+Exportar PDF	Export PDF
+Insertar imagen…	Insert image…
+Pendiente, en curso y hecho	To do, in progress and done
+Pendiente	To do
+En curso	In progress
+Hecho	Done
+Tarea	Task
+Lluvia de ideas	Brainstorm
+Idea central con ramas	Central idea with branches
+Tema central	Central topic
+Idea {0}	Idea {0}
+Diagrama de flujo	Flowchart
+Inicio, pasos y decisión	Start, steps and decision
+Inicio	Start
+Paso 1	Step 1
+¿Correcto?	Correct?
+Corregir	Fix
+Fin	End
+Sí	Yes
+No	No
+Retrospectiva	Retrospective
+Qué fue bien, qué mejorar, acciones	What went well, what to improve, actions
+Retrospectiva del sprint	Sprint retrospective
+😀 Qué fue bien	😀 What went well
+🤔 Qué mejorar	🤔 What to improve
+Mapa de proyecto	Project map
+Objetivo, fases y entregables	Goal, phases and deliverables
+Objetivo del proyecto	Project goal
+Fase 1 · Investigación	Phase 1 · Research
+Fase 2 · Diseño	Phase 2 · Design
+Fase 3 · Lanzamiento	Phase 3 · Launch
+Entregables	Deliverables

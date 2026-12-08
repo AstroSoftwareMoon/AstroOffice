@@ -4,6 +4,8 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, screen, p
 const { Readable } = require('node:stream');
 const path = require('node:path');
 const fs = require('node:fs');
+const { t } = require('../shared/i18n.js');
+const { resolveLang, registerLangIPC } = require('./lang.js');
 
 const MAX_FILE = 300 * 1024 * 1024;
 const MEDIA_TYPES = {
@@ -81,7 +83,7 @@ function createAstroApp(cfg) {
 
   const readFile = (p) => {
     const st = fs.statSync(p);
-    if (st.size > MAX_FILE) throw new Error('El archivo es demasiado grande.');
+    if (st.size > MAX_FILE) throw new Error(t('El archivo es demasiado grande.'));
     return { path: p, name: path.basename(p), data: fs.readFileSync(p) };
   };
   const addRecent = (p) => {
@@ -135,11 +137,11 @@ function createAstroApp(cfg) {
       const items = [];
       for (const s of p.dictionarySuggestions || []) items.push({ label: s, click: () => win.webContents.replaceMisspelling(s) });
       if (p.misspelledWord) {
-        items.push({ label: 'Añadir al diccionario', click: () => win.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
+        items.push({ label: t('Añadir al diccionario'), click: () => win.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
         items.push({ type: 'separator' });
       }
-      items.push({ role: 'cut', label: 'Cortar', enabled: p.editFlags.canCut }, { role: 'copy', label: 'Copiar', enabled: p.editFlags.canCopy },
-        { role: 'paste', label: 'Pegar', enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll', label: 'Seleccionar todo' });
+      items.push({ role: 'cut', label: t('Cortar'), enabled: p.editFlags.canCut }, { role: 'copy', label: t('Copiar'), enabled: p.editFlags.canCopy },
+        { role: 'paste', label: t('Pegar'), enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll', label: t('Seleccionar todo') });
       if (cfg.customContextMenu && !p.misspelledWord) return; // la app muestra su propio menú
       Menu.buildFromTemplate(items).popup({ window: win });
     });
@@ -148,16 +150,26 @@ function createAstroApp(cfg) {
       store.set('_bounds', { ...win.getNormalBounds(), maximized: win.isMaximized() });
       store.flush();
       if (!dirty) return;
-      const r = dialog.showMessageBoxSync(win, {
-        type: 'warning', buttons: ['Salir sin guardar', 'Cancelar'], defaultId: 1, cancelId: 1,
-        title: name, message: 'Hay cambios sin guardar.', detail: '¿Quieres cerrar de todos modos? Los cambios se perderán.',
-      });
-      if (r === 1) e.preventDefault();
+      if (!confirmDiscard()) e.preventDefault();
     });
     win.on('closed', () => { win = null; });
   }
 
+  const confirmDiscard = () => dialog.showMessageBoxSync(win, {
+    type: 'warning', buttons: [t('Salir sin guardar'), t('Cancelar')], defaultId: 1, cancelId: 1,
+    title: name, message: t('Hay cambios sin guardar.'), detail: t('¿Quieres cerrar de todos modos? Los cambios se perderán.'),
+  }) === 0;
   const fromWin = (e) => e.sender === win?.webContents;
+  // Los textos de los diálogos nativos llegan en español desde la interfaz: se traducen aquí.
+  const trFilters = (f) => f?.map((x) => ({ ...x, name: t(x.name) }));
+  registerLangIPC(fromWin);
+  ipcMain.on('app:relaunch', (e) => {
+    if (!fromWin(e)) return;
+    if (dirty && !confirmDiscard()) return;
+    dirty = false;
+    app.relaunch();
+    app.quit();
+  });
   const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromWin(e)) throw new Error('origen no permitido'); return fn(e, ...a); });
 
   handle('app:info', () => ({ id, name, version: app.getVersion(), platform: process.platform, electron: process.versions.electron, chrome: process.versions.chrome }));
@@ -169,7 +181,7 @@ function createAstroApp(cfg) {
   ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\//i.test(String(url))) shell.openExternal(url); });
 
   handle('file:open', async (_e, opts = {}) => {
-    const r = await dialog.showOpenDialog(win, { title: opts.title || 'Abrir', properties: ['openFile'], filters: opts.filters });
+    const r = await dialog.showOpenDialog(win, { title: t(opts.title || 'Abrir'), properties: ['openFile'], filters: trFilters(opts.filters) });
     if (r.canceled || !r.filePaths[0]) return null;
     const p = r.filePaths[0];
     granted.add(p);
@@ -180,9 +192,9 @@ function createAstroApp(cfg) {
     let p = opts.path && granted.has(opts.path) ? opts.path : null;
     if (!p) {
       const r = await dialog.showSaveDialog(win, {
-        title: opts.title || 'Guardar como',
-        defaultPath: path.join(opts.path ? path.dirname(opts.path) : app.getPath('documents'), opts.defaultName || 'documento'),
-        filters: opts.filters,
+        title: t(opts.title || 'Guardar como'),
+        defaultPath: path.join(opts.path ? path.dirname(opts.path) : app.getPath('documents'), opts.defaultName || t('documento')),
+        filters: trFilters(opts.filters),
       });
       if (r.canceled || !r.filePath) return null;
       p = r.filePath;
@@ -195,7 +207,7 @@ function createAstroApp(cfg) {
   handle('file:read', (_e, p) => {
     const rp = path.resolve(String(p));
     const known = granted.has(rp) || (store.get('_recent') || []).some((r) => r.path === rp);
-    if (!known) throw new Error('Ruta no autorizada');
+    if (!known) throw new Error(t('Ruta no autorizada'));
     granted.add(rp);
     addRecent(rp);
     return readFile(rp);
@@ -204,19 +216,19 @@ function createAstroApp(cfg) {
     if (!p) return null;
     const rp = path.resolve(String(p));
     const ext = path.extname(rp).slice(1).toLowerCase();
-    if (!(cfg.dropExtensions || extensions).includes(ext)) throw new Error('Tipo de archivo no compatible');
+    if (!(cfg.dropExtensions || extensions).includes(ext)) throw new Error(t('Tipo de archivo no compatible'));
     granted.add(rp);
     addRecent(rp);
     return readFile(rp);
   });
   handle('file:pick-media', async (_e, opts = {}) => {
-    const r = await dialog.showOpenDialog(win, { title: opts.title || 'Importar', properties: ['openFile', 'multiSelections'], filters: opts.filters });
+    const r = await dialog.showOpenDialog(win, { title: t(opts.title || 'Importar'), properties: ['openFile', 'multiSelections'], filters: trFilters(opts.filters) });
     if (r.canceled) return [];
     return r.filePaths.filter((p) => MEDIA_TYPES[path.extname(p).slice(1).toLowerCase()]).map((p) => ({ path: p, name: path.basename(p), size: fs.statSync(p).size }));
   });
   handle('file:save-many', async (_e, files = []) => {
     // Guarda varios archivos en una carpeta elegida (p. ej. al dividir un PDF)
-    const r = await dialog.showOpenDialog(win, { title: 'Elige la carpeta de destino', properties: ['openDirectory', 'createDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: t('Elige la carpeta de destino'), properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return null;
     const dir = r.filePaths[0];
     const out = [];
@@ -238,8 +250,8 @@ function createAstroApp(cfg) {
   handle('store:set', (_e, k, v) => { if (!String(k).startsWith('_')) store.set(k, v); });
   handle('export:pdf', async (_e, opts = {}) => {
     const r = await dialog.showSaveDialog(win, {
-      title: 'Exportar a PDF',
-      defaultPath: path.join(app.getPath('documents'), (opts.defaultName || 'documento') + '.pdf'),
+      title: t('Exportar a PDF'),
+      defaultPath: path.join(app.getPath('documents'), (opts.defaultName || t('documento')) + '.pdf'),
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
     if (r.canceled || !r.filePath) return null;
@@ -256,10 +268,11 @@ function createAstroApp(cfg) {
   if (extraHandlers) extraHandlers({ handle, getWin: () => win });
 
   app.whenReady().then(() => {
+    resolveLang();
     if (cfg.media) protocol.handle('astromedia', mediaResponse);
     if (process.platform === 'darwin') {
       Menu.setApplicationMenu(Menu.buildFromTemplate([
-        { role: 'appMenu' }, { role: 'editMenu', label: 'Edición' }, { role: 'viewMenu', label: 'Vista' }, { role: 'windowMenu', label: 'Ventana' },
+        { role: 'appMenu' }, { role: 'editMenu', label: t('Edición') }, { role: 'viewMenu', label: t('Vista') }, { role: 'windowMenu', label: t('Ventana') },
       ]));
     } else {
       Menu.setApplicationMenu(null);

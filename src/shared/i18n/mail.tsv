@@ -1,0 +1,153 @@
+Activa la verificación en dos pasos y crea una «contraseña de aplicación» en myaccount.google.com/apppasswords.	Turn on 2-Step Verification and create an “app password” at myaccount.google.com/apppasswords.
+Genera una contraseña de aplicación en la seguridad de tu cuenta de Yahoo.	Generate an app password in your Yahoo account security settings.
+Usa una contraseña específica de app creada en appleid.apple.com.	Use an app-specific password created at appleid.apple.com.
+Activa IMAP en los ajustes de Zoho Mail.	Turn on IMAP in the Zoho Mail settings.
+Activa el acceso POP3/IMAP en los ajustes de GMX.	Turn on POP3/IMAP access in the GMX settings.
+Crea una contraseña de aplicación en Ajustes → Contraseñas y seguridad.	Create an app password in Settings → Passwords & Security.
+Otro servidor (IMAP/SMTP)	Other server (IMAP/SMTP)
+Pide los datos IMAP y SMTP a tu proveedor de correo.	Ask your email provider for the IMAP and SMTP details.
+La cuenta no existe	The account doesn't exist
+El servidor rechazó el usuario o la contraseña. Si usas Gmail, Yahoo o iCloud necesitas una contraseña de aplicación.	The server rejected the username or password. If you use Gmail, Yahoo or iCloud you need an app password.
+No se encuentra el servidor. Revisa el nombre del servidor y tu conexión a internet.	Server not found. Check the server name and your internet connection.
+No se pudo conectar con el servidor (puerto cerrado o sin conexión).	Couldn't connect to the server (port closed or offline).
+El certificado de seguridad del servidor no es válido.	The server's security certificate isn't valid.
+El mensaje ya no existe	The message no longer exists
+Esta cuenta no tiene carpeta de {0}	This account has no {0} folder
+Los adjuntos superan los 25 MB.	Attachments exceed 25 MB.
+El correo electrónico no es válido	The email address isn't valid
+Indica los servidores IMAP y SMTP	Enter the IMAP and SMTP servers
+El adjunto ya no está disponible; vuelve a abrir el mensaje.	The attachment is no longer available; reopen the message.
+Error desconocido	Unknown error
+Destacados	Starred
+Todos los correos	All mail
+Correo	Mail
+Redactar ({0}+N)	Compose ({0}+N)
+Actualizar (F5)	Refresh (F5)
+Cuentas y ajustes	Accounts and settings
+Buscar correos…	Search mail…
+Actualizar	Refresh
+Redactar	Compose
+Estás viendo una bandeja de demostración.	You're viewing a demo inbox.
+Conecta tu correo	Connect your email
+Añadir cuenta	Add account
+Modo demostración	Demo mode
+Conectado	Connected
+Sin conexión	Offline
+Todos	All
+No leídos	Unread
+Con adjuntos	With attachments
+Cargando…	Loading…
+Para:	To:
+Sin resultados para tu búsqueda	No results for your search
+No hay correos aquí	No mail here
+Cargar más	Load more
+· {0} sin leer	· {0} unread
+Responder	Reply
+Reenviar	Forward
+Marcar como no leído	Mark as unread
+Marcar como leído	Mark as read
+Quitar destacado	Unstar
+Destacar	Star
+Archivar	Archive
+Marcar como spam	Mark as spam
+Movido a la papelera	Moved to trash
+Archivado	Archived
+Marcado como spam	Marked as spam
+Mensaje movido	Message moved
+Abriendo…	Opening…
+Selecciona un correo	Select an email
+Elige un mensaje de la lista para leerlo.	Choose a message from the list to read it.
+Tu bandeja está al día ✨	Your inbox is all caught up ✨
+Contenido del mensaje	Message content
+Por seguridad solo se abren enlaces https://	For security, only https:// links are opened
+Responder (R)	Reply (R)
+Responder a todos (A)	Reply all (A)
+Reenviar (F)	Forward (F)
+Destacar (S)	Star (S)
+Marcar como no leído (U)	Mark as unread (U)
+Archivar (E)	Archive (E)
+Mover a…	Move to…
+Se bloquearon {0} imágenes remotas para proteger tu privacidad (pueden usarse para rastrearte).	{0} remote images were blocked to protect your privacy (they can be used to track you).
+Mostrar imágenes	Show images
+Guardar {0}	Save {0}
+Responder a {0}…	Reply to {0}…
+Abrir enlace	Open link
+Vas a abrir este sitio en tu navegador:	You're about to open this site in your browser:
+Adjunto guardado	Attachment saved
+Para	To
+correo@ejemplo.com, …	email@example.com, …
+CC/CCO	CC/BCC
+Asunto	Subject
+De	From
+Quitar	Remove
+Mensaje nuevo	New message
+Añade al menos un destinatario	Add at least one recipient
+Direcciones no válidas:	Invalid addresses:
+Direcciones no válidas: {0}	Invalid addresses: {0}
+Sin asunto	No subject
+¿Enviar el mensaje sin asunto?	Send the message without a subject?
+Enviar	Send
+Enviando…	Sending…
+Mensaje enviado 🚀	Message sent 🚀
+No se pudo enviar:	Couldn't send:
+No se pudo enviar: {0}	Couldn't send: {0}
+Enviar (Ctrl+Intro)	Send (Ctrl+Enter)
+Minimizar	Minimize
+Ampliar	Expand
+Descartar mensaje	Discard message
+¿Descartar este borrador?	Discard this draft?
+Subrayado	Underline
+Tachado	Strikethrough
+Viñetas	Bullets
+Numeración	Numbering
+Enlace	Link
+Insertar enlace	Insert link
+Quitar formato	Clear formatting
+{0}+Intro para enviar	{0}+Enter to send
+Las cuentas reales están disponibles en la app de escritorio	Real accounts are available in the desktop app
+No se pudo abrir el asistente:	Couldn't open the wizard:
+No se pudo abrir el asistente: {0}	Couldn't open the wizard: {0}
+Tu nombre	Your name
+tu@correo.com	you@email.com
+Contraseña de aplicación	App password
+Usuario (si es distinto del correo)	Username (if different from the email)
+Configuración avanzada del servidor	Advanced server settings
+Servidor de entrada (IMAP)	Incoming server (IMAP)
+Servidor de salida (SMTP)	Outgoing server (SMTP)
+Contraseña	Password
+Añadir cuenta de correo	Add email account
+🔒 La contraseña se guarda cifrada con el llavero de tu sistema y solo se usa para conectar con tu proveedor.	🔒 The password is stored encrypted with your system keychain and only used to connect to your provider.
+Conectar	Connect
+Comprobando la conexión con el servidor…	Checking the connection to the server…
+Cuenta {0} conectada	Account {0} connected
+Tu sistema no tiene un llavero seguro disponible: la contraseña se guarda sin cifrar en tu perfil.	Your system has no secure keychain available: the password is stored unencrypted in your profile.
+Firma (texto)	Signature (text)
+Firma guardada	Signature saved
+· contraseña cifrada	· encrypted password
+Quitar cuenta	Remove account
+¿Quitar {0} de AstroMail? Tus correos siguen en el servidor.	Remove {0} from AstroMail? Your emails stay on the server.
+Añadir otra cuenta	Add another account
+Mostrar siempre las imágenes remotas (menos privado)	Always show remote images (less private)
+Avisarme cuando lleguen correos nuevos	Notify me when new mail arrives
+Tienes {0} correo(s) nuevo(s)	You have {0} new email(s)
+Responder a todos	Reply all
+Ir a:	Go to:
+Acerca de AstroMail	About AstroMail
+Añade una cuenta para ver tu correo	Add an account to see your mail
+Bienvenido a AstroMail	Welcome to AstroMail
+Conecta tu correo de Gmail, Yahoo, iCloud, Zoho, Fastmail o cualquier servidor IMAP/SMTP. Tus mensajes se quedan en tu proveedor y en tu equipo: sin intermediarios.	Connect your Gmail, Yahoo, iCloud, Zoho, Fastmail or any IMAP/SMTP email. Your messages stay with your provider and on your computer: no middlemen.
+Ahora no	Not now
+Bandeja de entrada	Inbox
+Cuenta de demostración	Demo account
+Enviado desde AstroMail	Sent from AstroMail
+(Sin asunto)	(No subject)
+En la demostración los adjuntos no se pueden descargar.	Attachments can't be downloaded in the demo.
+El {0}, {1} &lt;{2}&gt; escribió:	On {0}, {1} &lt;{2}&gt; wrote:
+Esta cuenta no tiene carpeta de	This account has no folder for
+Enviados	Sent
+Borradores	Drafts
+Papelera	Trash
+Archivados	Archive
+Mensaje reenviado	Forwarded message
+De:	From:
+Fecha:	Date:

@@ -1,9 +1,10 @@
+import { t as _t } from '../../shared/i18n.js';
 import './draw.css';
 import { PDFDocument } from 'pdf-lib';
 import { icons as LUCIDE, createElement as lucideEl } from 'lucide';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, menuPopover, contextMenu, commandPalette,
-  aboutDialog, colorPopover, fileBase, extOf, modKey, recentSection, PALETTE,
+  aboutDialog, colorPopover, fileBase, extOf, modKey, recentSection, PALETTE, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { TEMPLATES } from './templates.js';
@@ -36,7 +37,7 @@ const cssProp = (el, k, v) => { el.style.setProperty(k, v); return el; };
 
 /* ============================================================ Estado */
 let doc = null;                // { w, h, bg, els, assets }
-let meta = { name: 'Sin título', path: null };
+let meta = { name: _t('Sin título'), path: null };
 let sel = [];                  // ids seleccionados
 let zoom = 1; let fitMode = true;
 let editing = null;            // id del texto que se edita
@@ -210,7 +211,7 @@ function renderToCanvas(d, scale, opts) {
 /* ============================================================ Interfaz */
 await initTheme('draw');
 const tb = Titlebar({
-  appId: 'draw', docName: 'Sin título', onRename: (n) => { meta.name = n; setDirty(true); },
+  appId: 'draw', docName: _t('Sin título'), onRename: (n) => { meta.name = n; setDirty(true); },
   quick: [
     { icon: 'file-plus', title: `Nuevo diseño (${modKey()}+N)`, onClick: () => newDesign() },
     { icon: 'folder-open', title: `Abrir (${modKey()}+O)`, onClick: () => openDialog() },
@@ -274,9 +275,9 @@ function templateCard(t, onClick) {
   setTimeout(() => { const c2 = renderToCanvas(d, s * 2); c.getContext('2d').drawImage(c2, 0, 0); }, 300);
   return h('button', { class: 'tpl', onclick: onClick }, h('div', { class: 'tpl-prev' }, c), h('b', {}, t.name), h('small', {}, `${d.w} × ${d.h}`));
 }
-function createDesign(w, hh, name = 'Sin título') {
+function createDesign(w, hh, name = _t('Sin título')) {
   doc = { w, h: hh, bg: { type: 'color', color: '#ffffff' }, els: [], assets: {} };
-  meta = { name: name === 'Personalizado' ? 'Sin título' : name, path: null }; tb.setName(meta.name);
+  meta = { name: name === 'Personalizado' ? _t('Sin título') : name, path: null }; tb.setName(meta.name);
   openEditor();
 }
 function useTemplate(t) {
@@ -672,15 +673,15 @@ function renderPanel() {
   panel.replaceChildren(...body.filter(Boolean));
 }
 function layerName(e) {
-  if (e.type === 'text') return (e.text || '').split('\n')[0].slice(0, 40) || 'Texto';
+  if (e.type === 'text') return (e.text || '').split('\n')[0].slice(0, 40) || _t('Texto');
   if (e.type === 'shape') return SHAPES.find((s) => s[0] === e.shape || (s[0] === 'round' && e.shape === 'rect' && e.radius))?.[2] || 'Forma';
-  if (e.type === 'icon') return 'Icono · ' + e.name;
+  if (e.type === 'icon') return _t('Icono') + ' · ' + e.name;
   return 'Imagen';
 }
 function layerRow(e) {
   const ic = { text: 'type', shape: 'shapes', icon: 'smile', image: 'image' }[e.type];
   const row = h('div', { class: 'layer' + (sel.includes(e.id) ? ' on' : '') + (e.hidden ? ' hidden' : ''), draggable: true, onclick: (ev) => { sel = ev.shiftKey ? [...new Set([...sel, e.id])] : [e.id]; renderAll(); } },
-    h('span', { class: 'l-ico' }, icon(ic)), h('span', { class: 'l-name' }, layerName(e)),
+    h('span', { class: 'l-ico' }, icon(ic)), h('span', { class: 'l-name', ...(e.type === 'text' ? { 'data-i18n-skip': '' } : {}) }, layerName(e)),
     h('button', { class: 'l-btn', title: e.locked ? 'Desbloquear' : 'Bloquear', onclick: (ev) => { ev.stopPropagation(); e.locked = !e.locked; commit(); } }, icon(e.locked ? 'lock' : 'lock-open')),
     h('button', { class: 'l-btn', title: e.hidden ? 'Mostrar' : 'Ocultar', onclick: (ev) => { ev.stopPropagation(); e.hidden = !e.hidden; commit(); } }, icon(e.hidden ? 'eye-off' : 'eye')));
   row.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/x-layer', e.id); });
@@ -863,7 +864,7 @@ async function openDialog() {
 async function openPath(p) { try { openFile(await astro.file.read(p)); } catch (e) { toast(e.message, 'error'); } }
 async function newDesign() {
   if (doc && dirty && doc.els.length && !(await confirmDialog('Nuevo diseño', '¿Descartar los cambios sin guardar?', 'Descartar', true))) return;
-  setDirty(false); meta = { name: 'Sin título', path: null }; tb.setName(meta.name); showStart();
+  setDirty(false); meta = { name: _t('Sin título'), path: null }; tb.setName(meta.name); showStart();
 }
 const toBytes = (c, type, q) => new Promise((res) => c.toBlob(async (b) => res(new Uint8Array(await b.arrayBuffer())), type, q));
 async function exportDialog() {

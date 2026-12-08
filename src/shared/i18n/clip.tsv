@@ -1,0 +1,150 @@
+Superposición	Overlay
+Música	Music
+Original	Original
+Blanco y negro	Black and white
+Sepia	Sepia
+Vívido	Vivid
+Frío	Cool
+Cálido	Warm
+Cine	Cinema
+Sueño	Dream
+Retro	Retro
+Noir	Noir
+Tu gran título	Your big title
+Subtítulo	Subtitle
+Un subtítulo legible	A readable subtitle
+Tercio inferior	Lower third
+Directora creativa	Creative director
+Neón	Neon
+NEÓN	NEON
+Elegante	Elegant
+Capítulo uno	Chapter one
+Pegatina emoji	Emoji sticker
+Cita	Quote
+«Lo esencial es invisible	“What is essential is invisible
+a los ojos»	to the eye”
+Contador	Counter
+Máquina de escribir	Typewriter
+Había una vez…	Once upon a time…
+Guardar proyecto ({0}+S)	Save project ({0}+S)
+Paleta de comandos (Ctrl+Shift+P)	Command palette (Ctrl+Shift+P)
+Formato del video	Video format
+Abrir	Open
+Dividir en el cabezal (S)	Split at playhead (S)
+Dividir	Split
+Duplicar (Ctrl+D)	Duplicate (Ctrl+D)
+Fotograma	Frame
+Exportar video	Export video
+Reproducir (Espacio)	Play (Space)
+Al inicio (Inicio)	To start (Home)
+Fotograma anterior (←)	Previous frame (←)
+Fotograma siguiente (→)	Next frame (→)
+Al final (Fin)	To end (End)
+Línea de tiempo	Timeline
+Ajustar a la ventana	Fit to window
+Textos	Text
+Filtros	Filters
+Importar medios	Import media
+Videos, audio e imágenes · o arrástralos aquí	Videos, audio and images · or drag them here
+Añadir a la línea de tiempo	Add to timeline
+Quitar del proyecto	Remove from project
+Consejo: haz doble clic en un medio o arrástralo a la línea de tiempo. Las imágenes duran 5 s por defecto y puedes alargarlas desde el borde.	Tip: double-click a media item or drag it to the timeline. Images last 5 s by default and you can lengthen them from the edge.
+Los textos se añaden en el cabezal. Edita contenido, fuente, color y animación en el panel derecho.	Text is added at the playhead. Edit the content, font, color and animation in the right panel.
+Se aplica al clip seleccionado.	Applies to the selected clip.
+Selecciona un clip de video o imagen para aplicar un filtro.	Select a video or image clip to apply a filter.
+Formato no compatible:	Unsupported format:
+Formato no compatible: {0}	Unsupported format: {0}
+imagen no válida	invalid image
+el formato o códec no es compatible	the format or codec isn't supported
+Ninguna	None
+Deslizar	Slide
+Subir	Rise
+Barrido	Wipe
+Giro	Spin
+Desenfoque	Blur
+Importa videos, imágenes o música para empezar	Import videos, images or music to get started
+Arrastra aquí tus medios o haz doble clic en ellos	Drag your media here or double-click them
+clip {0}{1}	clip {0}{1}
+Dividir en el cabezal	Split at playhead
+Fundido de entrada y salida	Fade in and out
+Activar sonido	Unmute
+Coloca el cabezal sobre un clip para dividirlo	Place the playhead over a clip to split it
+Selecciona un clip de video o imagen	Select a video or image clip
+Proyecto	Project
+Color de fondo	Background color
+Atajos: Espacio reproducir · S dividir · Supr eliminar · ←/→ mover fotograma · Ctrl+rueda zoom en la línea de tiempo.	Shortcuts: Space play · S split · Del delete · ←/→ step frame · Ctrl+wheel zoom the timeline.
+Clip de video	Video clip
+Inicio (s)	Start (s)
+Duración (s)	Duration (s)
+Fundido ent.	Fade in
+Fundido sal.	Fade out
+Sin animación	No animation
+Aparecer	Appear
+Deslizar hacia arriba	Slide up
+Fuente	Font
+Animación	Animation
+Tamaño	Size
+Posición X	Position X
+Posición Y	Position Y
+Fondo detrás del texto	Background behind text
+Sombra	Shadow
+Ajustar	Fit
+Rellenar	Fill
+Encuadre	Framing
+Filtro	Filter
+Escala	Scale
+Opacidad	Opacity
+Esquinas	Corners
+Rotación	Rotation
+Efecto Ken Burns (zoom lento)	Ken Burns effect (slow zoom)
+Ajustes de color	Color adjustments
+Brillo	Brightness
+Contraste	Contrast
+Saturación	Saturation
+Restablecer	Reset
+Transiciones	Transitions
+Ver la entrada	Preview the intro
+Menos de 1× = cámara lenta · más de 1× = cámara rápida	Under 1× = slow motion · over 1× = fast motion
+Añade clips a la línea de tiempo antes de exportar	Add clips to the timeline before exporting
+MP4 (H.264) · máxima compatibilidad	MP4 (H.264) · maximum compatibility
+WebM (VP9) · web y YouTube	WebM (VP9) · web and YouTube
+Estándar · 4 Mbps	Standard · 4 Mbps
+Alta · 8 Mbps	High · 8 Mbps
+Máxima · 16 Mbps	Maximum · 16 Mbps
+Resolución {0}×{1} · {2} · 30 fps	Resolution {0}×{1} · {2} · 30 fps
+Calidad	Quality
+La exportación se hace en tiempo real y en tu equipo: nada se sube a internet.	Export happens in real time on your computer: nothing is uploaded to the internet.
+Preparando…	Preparing…
+Exportando video…	Exporting video…
+Mantén la ventana abierta hasta que termine.	Keep the window open until it finishes.
+{0} % · {1} de {2}	{0}% · {1} of {2}
+Exportación cancelada	Export cancelled
+Video MP4	MP4 video
+Video WebM	WebM video
+Video exportado ({0} MB)	Video exported ({0} MB)
+Fotograma guardado	Frame saved
+No se pudo exportar el fotograma:	Couldn't export the frame:
+No se pudo exportar el fotograma: {0}	Couldn't export the frame: {0}
+En la versión web los medios no se guardan dentro del proyecto	In the web version media isn't saved inside the project
+Proyecto de AstroClip	AstroClip project
+Proyecto guardado	Project saved
+¿Descartar los cambios del proyecto actual?	Discard the changes to the current project?
+No es un proyecto de AstroClip	Not an AstroClip project
+No se encontraron:	Not found:
+No se encontraron: {0}	Not found: {0}
+Abierto «{0}»	Opened “{0}”
+No se pudo abrir el proyecto:	Couldn't open the project:
+No se pudo abrir el proyecto: {0}	Couldn't open the project: {0}
+Reproducir / pausar	Play / pause
+Exportar fotograma (PNG)	Export frame (PNG)
+Guardar proyecto	Save project
+Guardar proyecto como…	Save project as…
+Abrir proyecto	Open project
+Nuevo proyecto	New project
+Añadir texto:	Add text:
+Añadir texto: {0}	Add text: {0}
+Filtro:	Filter:
+Filtro: {0}	Filter: {0}
+Formato {0}	Format {0}
+Ajustar línea de tiempo	Fit timeline
+Acerca de AstroClip	About AstroClip

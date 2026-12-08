@@ -1,8 +1,9 @@
+import { t as _t, dec as _dec } from '../../shared/i18n.js';
 import './mail.css';
 import DOMPurify from 'dompurify';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, contextMenu, menuPopover, colorPopover,
-  commandPalette, aboutDialog, debounce, escapeHTML, appIconURL, modKey, extOf, decodeText,
+  commandPalette, aboutDialog, debounce, escapeHTML, appIconURL, modKey, extOf, decodeText, locale, t, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { demoBackend } from './demo.js';
@@ -39,15 +40,15 @@ const fmtAddr = (list) => (list || []).map((p) => (p.name ? `${p.name} <${p.addr
 function fmtDate(iso, long = false) {
   if (!iso) return '';
   const d = new Date(iso); const now = new Date();
-  if (long) return d.toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-  if (now - d < 6 * 864e5) return d.toLocaleDateString('es-ES', { weekday: 'short' });
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: '2-digit' } : {}) });
+  if (long) return d.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  if (now - d < 6 * 864e5) return d.toLocaleDateString(locale(), { weekday: 'short' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: '2-digit' } : {}) });
 }
-const fmtSize = (b) => (b > 1e6 ? (b / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+const fmtSize = (b) => (b > 1e6 ? _dec((b / 1e6).toFixed(1)) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 const FOLDER_META = {
   '\\Inbox': ['Bandeja de entrada', 'inbox', 0], '\\Flagged': ['Destacados', 'star', 1], '\\Drafts': ['Borradores', 'file-pen', 2], '\\Sent': ['Enviados', 'send', 3],
-  '\\Archive': ['Archivo', 'archive', 4], '\\All': ['Todos los correos', 'mails', 5], '\\Junk': ['Spam', 'shield-alert', 6], '\\Trash': ['Papelera', 'trash-2', 7],
+  '\\Archive': ['Archivados', 'archive', 4], '\\All': ['Todos los correos', 'mails', 5], '\\Junk': ['Spam', 'shield-alert', 6], '\\Trash': ['Papelera', 'trash-2', 7],
 };
 
 /* ============================================================ Layout */
@@ -83,14 +84,14 @@ function folderLabel(f) { return FOLDER_META[f.special]?.[0] || f.name; }
 function renderNav() {
   const items = [h('button', { class: 'btn primary compose-btn', onclick: () => compose() }, icon('square-pen'), 'Redactar')];
   for (const a of S.accounts) {
-    items.push(h('div', { class: 'acc', title: a.email, onclick: () => selectAccount(a) }, avatar({ name: a.name, address: a.email }), h('div', { class: 'who' }, h('b', {}, a.name), h('span', {}, a.email))));
+    items.push(h('div', { class: 'acc', title: a.email, onclick: () => selectAccount(a) }, avatar({ name: a.name, address: a.email }), h('div', { class: 'who', 'data-i18n-skip': '' }, h('b', {}, a.name), h('span', {}, a.email))));
     if (S.acc?.id !== a.id) continue;
     const fl = [...(S.folders[a.id] || [])].sort((x, y) => (FOLDER_META[x.special]?.[2] ?? 50) - (FOLDER_META[y.special]?.[2] ?? 50) || x.path.localeCompare(y.path));
     for (const f of fl) {
       const meta = FOLDER_META[f.special];
       const depth = f.delimiter ? f.path.split(f.delimiter).length - 1 : 0;
       const el = h('div', { class: 'folder' + (f.path === S.folder ? ' active' : '') + (depth && !meta ? ' sub' : ''), onclick: () => openFolder(f.path) },
-        icon(meta?.[1] || 'folder', 17), h('span', { class: 'n' }, folderLabel(f)), f.unseen && f.special !== '\\Sent' && f.special !== '\\Trash' ? h('span', { class: 'badge' }, f.unseen) : null);
+        icon(meta?.[1] || 'folder', 17), h('span', { class: 'n', ...(FOLDER_META[f.special] ? {} : { 'data-i18n-skip': '' }) }, folderLabel(f)), f.unseen && f.special !== '\\Sent' && f.special !== '\\Trash' ? h('span', { class: 'badge' }, f.unseen) : null);
       el.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('text/x-astro-uid')) e.preventDefault(); });
       el.addEventListener('drop', (e) => { const uid = +e.dataTransfer.getData('text/x-astro-uid'); if (uid) moveTo([uid], f.path); });
       items.push(el);
@@ -155,8 +156,8 @@ function renderList() {
     const p = isSent ? m.to?.[0] : m.from;
     const el = h('div', { class: 'msg' + (m.seen ? '' : ' unread') + (S.sel === m.uid ? ' active' : ''), draggable: 'true', onclick: () => openMessage(m) },
       avatar(p), h('div', { class: 'body' },
-        h('div', { class: 'top' }, h('span', { class: 'from' }, (isSent ? 'Para: ' : '') + who(p)), h('span', { class: 'date' }, fmtDate(m.date))),
-        h('div', { class: 'subj' }, m.subject),
+        h('div', { class: 'top' }, h('span', { class: 'from' }, isSent ? _t('Para: ') : null, h('span', { 'data-i18n-skip': '' }, who(p))), h('span', { class: 'date' }, fmtDate(m.date))),
+        h('div', { class: 'subj', 'data-i18n-skip': '' }, m.subject),
         h('div', { class: 'ic' }, m.attach ? icon('paperclip') : null, m.answered ? icon('reply') : null)),
       m.flagged ? h('span', { class: 'star' }, icon('star')) : null);
     el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/x-astro-uid', String(m.uid)));
@@ -258,15 +259,15 @@ function renderReader() {
       tool('folder-input', 'Mover a…', (e) => menuPopover(e.currentTarget, (S.folders[S.acc.id] || []).filter((f) => f.path !== S.folder).map((f) => ({ label: folderLabel(f), icon: FOLDER_META[f.special]?.[1] || 'folder', onClick: () => moveTo([m.uid], f.path) })), { align: 'end' })),
       tool('trash-2', 'Eliminar (Supr)', () => moveTo([m.uid], '\\Trash'))),
     h('div', { class: 'r-scroll' },
-      h('div', { class: 'r-head' }, h('h1', {}, m.subject),
+      h('div', { class: 'r-head' }, h('h1', { 'data-i18n-skip': '' }, m.subject),
         h('div', { class: 'r-from' }, avatar(m.from[0], 42),
-          h('div', { class: 'who' }, h('b', {}, who(m.from[0])), ' ', h('span', { class: 'addr' }, `<${m.from[0]?.address || ''}>`),
+          h('div', { class: 'who' }, h('b', { 'data-i18n-skip': '' }, who(m.from[0])), ' ', h('span', { class: 'addr' }, `<${m.from[0]?.address || ''}>`),
             h('div', { class: 'to' }, 'Para: ' + (fmtAddr(m.to) || '—') + (m.cc?.length ? ' · CC: ' + fmtAddr(m.cc) : ''))),
           h('div', { class: 'when' }, fmtDate(m.date, true)))),
       blocked ? h('div', { class: 'banner' }, icon('shield-check', 16), `Se bloquearon ${blocked} imágenes remotas para proteger tu privacidad (pueden usarse para rastrearte).`,
         h('button', { class: 'btn outline', onclick: () => { S.showImages = true; renderReader(); } }, 'Mostrar imágenes')) : null,
       m.attachments?.length ? h('div', { class: 'atts' }, m.attachments.map((a) => h('div', { class: 'att', title: 'Guardar ' + a.filename, onclick: () => saveAttachment(a) },
-        h('span', { class: 'ai' }, icon(/image/.test(a.contentType) ? 'image' : /pdf/.test(a.contentType) ? 'file-text' : 'paperclip', 16)), h('div', {}, h('b', {}, a.filename), h('span', {}, fmtSize(a.size)))))) : null,
+        h('span', { class: 'ai' }, icon(/image/.test(a.contentType) ? 'image' : /pdf/.test(a.contentType) ? 'file-text' : 'paperclip', 16)), h('div', {}, h('b', { 'data-i18n-skip': '' }, a.filename), h('span', {}, fmtSize(a.size)))))) : null,
       frame,
       h('div', { class: 'quick-reply', onclick: () => reply('reply') }, icon('reply', 16), `Responder a ${who(m.from[0])}…`)));
 }
@@ -357,12 +358,12 @@ function reply(kind) {
   const m = S.msg; if (!m) return;
   const me = S.acc.email.toLowerCase();
   const re = (s) => (/^(re|aw|sv):/i.test(s) ? s : 'Re: ' + s);
-  const fw = (s) => (/^(fwd?|rv|reenv):/i.test(s) ? s : 'Rv: ' + s);
+  const fw = (s) => (/^(fwd?|rv|reenv):/i.test(s) ? s : (isEN() ? 'Fwd: ' : 'Rv: ') + s);
   const target = m.replyTo?.length ? m.replyTo : m.from;
-  const quoteHead = `El ${fmtDate(m.date, true)}, ${escapeHTML(who(m.from[0]))} &lt;${escapeHTML(m.from[0]?.address || '')}&gt; escribió:`;
+  const quoteHead = _t('El {0}, {1} &lt;{2}&gt; escribió:', fmtDate(m.date, true), escapeHTML(who(m.from[0])), escapeHTML(m.from[0]?.address || ''));
   const bodyHTML = m.html ? DOMPurify.sanitize(m.html, { FORBID_TAGS: ['style', 'script', 'meta', 'link', 'img'] }) : textToHTML(m.text);
   if (kind === 'forward') {
-    compose({ subject: fw(m.subject), quote: `<br><div>---------- Mensaje reenviado ----------<br>De: ${escapeHTML(fmtAddr(m.from))}<br>Fecha: ${fmtDate(m.date, true)}<br>Asunto: ${escapeHTML(m.subject)}<br>Para: ${escapeHTML(fmtAddr(m.to))}</div><br>${bodyHTML}` });
+    compose({ subject: fw(m.subject), quote: `<br><div>---------- ${_t('Mensaje reenviado')} ----------<br>${_t('De:')} ${escapeHTML(fmtAddr(m.from))}<br>${_t('Fecha:')} ${fmtDate(m.date, true)}<br>${_t('Asunto:')} ${escapeHTML(m.subject)}<br>${_t('Para:')} ${escapeHTML(fmtAddr(m.to))}</div><br>${bodyHTML}` });
     return;
   }
   const cc = kind === 'all' ? [...m.to, ...(m.cc || [])].filter((p) => p.address && p.address.toLowerCase() !== me && !target.some((t) => t.address === p.address)) : [];
@@ -449,7 +450,7 @@ async function refresh(manual) {
   const inbox = (S.folders[S.acc.id] || []).find((f) => f.special === '\\Inbox');
   if (S.folder === inbox?.path || manual) loadList();
   if (inbox && lastUnseen != null && inbox.unseen > lastUnseen && !manual && (await astro.store.get('mail-notify')) !== false && !document.hasFocus()) {
-    try { new Notification('AstroMail', { body: `Tienes ${inbox.unseen - lastUnseen} correo(s) nuevo(s)`, icon: appIconURL('mail') }); } catch { /* sin notificaciones */ }
+    try { new Notification('AstroMail', { body: _t('Tienes {0} correo(s) nuevo(s)', inbox.unseen - lastUnseen), icon: appIconURL('mail') }); } catch { /* sin notificaciones */ }
   }
   lastUnseen = inbox?.unseen ?? before;
 }

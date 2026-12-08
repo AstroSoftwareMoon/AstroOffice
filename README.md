@@ -5,14 +5,15 @@
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
   Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Video · Fotos · Diseño gráfico · Audio · Finanzas<br>
-  Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · 100 % en español
+  Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · En <b>español</b> e <b>inglés</b>
 </p>
 
 <p align="center">
   <a href="https://github.com/AstroSoftwareMoon/AstroOffice/releases/latest"><b>⬇️ Descargar AstroOffice</b></a> ·
   <a href="#-el-instalador">El instalador</a> ·
   <a href="#-las-aplicaciones">Las apps</a> ·
-  <a href="#-desarrollo">Desarrollo</a>
+  <a href="#-desarrollo">Desarrollo</a> ·
+  <a href="#-in-english">🇬🇧 English</a>
 </p>
 
 ---
@@ -27,6 +28,8 @@ Todo se publica en **[GitHub Releases](https://github.com/AstroSoftwareMoon/Astr
 | **📦 Cada app por separado** | `AstroWriter-Setup-<versión>-win-x64.exe`, … | `AstroWriter-<versión>-mac-arm64.dmg`, … | `AstroWriter-<versión>-linux-x86_64.AppImage`, … |
 
 Cada versión incluye `SHA256SUMS.txt`; el instalador comprueba automáticamente la integridad de todo lo que descarga.
+
+> ⏳ Los archivos de una versión nueva se compilan después de publicarla y tardan **unos 20 minutos** en aparecer. Si un enlace da error 404 justo tras una publicación, espera unos minutos y vuelve a intentarlo (la página de la versión lo indica mientras tanto).
 
 > Los binarios aún no están firmados digitalmente. En **Windows**, si SmartScreen avisa, pulsa *Más información → Ejecutar de todas formas*. En **macOS**, la primera vez abre la app con *clic derecho → Abrir*.
 
@@ -128,6 +131,15 @@ Elige un **tamaño** (publicación y historia de Instagram, miniatura de YouTube
 
 **Resumen del mes** con ingresos, gastos, ahorro y saldo total, gráfico de **gastos por categoría** y de los **últimos 12 meses**. Varias **cuentas** (banco, efectivo, tarjeta… con su color e icono) y transferencias entre ellas, **categorías** con icono y color, **presupuestos** mensuales con barra de progreso y aviso al pasarte, **movimientos periódicos** (nómina, alquiler, suscripciones) que se añaden solos, búsqueda y filtros. **Importa** el CSV de tu banco (detecta columnas, fechas y la coma decimal), **exporta** a CSV y **Excel (.xlsx)** y haz copias de seguridad (`.afin`). Empieza vacía: solo tus datos, solo en tu equipo.
 
+## 🌍 Idiomas
+
+Todas las apps, el instalador y el launcher están en **español** y en **inglés**. La primera vez se usa el idioma de tu sistema (español si tu sistema está en español; inglés en cualquier otro caso), y puedes cambiarlo cuando quieras:
+
+- en cualquier app: **Acerca de → Idioma**, o la paleta de comandos (`Ctrl+Shift+P` → «Idioma»);
+- en el launcher: **Ajustes → Idioma**; en el instalador, el botón de idioma de la primera pantalla.
+
+El idioma es común a toda la suite (se guarda en la carpeta de datos de AstroOffice) y la app se reinicia para aplicarlo. Se adaptan también las fechas, los números, las plantillas y los nombres de las funciones de AstroSheets (en inglés se escriben `=SUM(A1:A3)`, `=IF(…)`, etc.; los nombres en español siguen funcionando). Tus documentos nunca se traducen.
+
 ## 🌗 Modo claro y oscuro
 
 Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀️/🌙 de la barra de título (automático → claro → oscuro).
@@ -191,6 +203,17 @@ scripts/       build (esbuild), package (electron-builder), iconos, capturas, pr
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)
 ```
 
+### Idiomas
+
+La interfaz se escribe en español y la traducción al inglés vive en `src/shared/i18n/*.tsv` (una línea por texto: `español<TAB>inglés`, con huecos `{0}`, `{1}`… para los valores). `npm run build` los compila en `src/shared/i18n-en.json`. Para buscar textos de la interfaz que aún no tienen traducción:
+
+```bash
+node scripts/i18n-extract.mjs --missing
+ASTRO_LANG=en npm run start:writer   # fuerza un idioma al probar (es | en)
+```
+
+El contenido del usuario no se traduce: las zonas editables y las marcadas con `data-i18n-skip` se dejan tal cual.
+
 ### Compilación automática
 
 Cada cambio que se sube al repositorio se compila automáticamente en **Windows, macOS y Linux** con GitHub Actions; los instaladores resultantes se pueden descargar durante 14 días desde la pestaña **Actions** (sección *Artifacts* de cada ejecución).
@@ -203,6 +226,16 @@ git push origin v1.0.0
 ```
 
 GitHub Actions compila en **Windows, macOS (Intel y Apple Silicon) y Linux**, genera para cada app su instalador propio y su `.zip`, crea el instalador completo `AstroOffice-Setup`, calcula `SHA256SUMS.txt` y lo publica todo en Releases con una tabla de descargas.
+
+## 🇬🇧 In English
+
+**AstroOffice** is a free, open-source office and creative suite for **Windows, macOS and Linux**, with light and dark mode, and it is **fully available in English**: word processor, spreadsheets, presentations, Markdown notes, email, calendar, PDF editor, infinite whiteboard, personal finance, video editor, photo editor, graphic design and audio editor.
+
+- **Download** the latest version from **[GitHub Releases](https://github.com/AstroSoftwareMoon/AstroOffice/releases/latest)**. On Windows, get `AstroOffice-Setup-<version>-win-x64.exe`: it lets you pick which apps to install and stays installed as the *AstroOffice* launcher (open, update, repair or uninstall your apps). Every app can also be downloaded on its own.
+- **Language:** the apps follow your system language. To switch, use *About → Language* or the command palette (`Ctrl+Shift+P` → “Language”) in any app, *Settings → Language* in the launcher, or the language button on the installer's first screen.
+- **Just released?** The files of a new version are built after it is published and take **about 20 minutes** to appear. If a download link returns a 404 error right after a release, wait a few minutes and try again.
+- The binaries are not code-signed yet: on Windows, if SmartScreen warns you, click *More info → Run anyway*; on macOS, open the app the first time with *right-click → Open*.
+- Everything runs on your computer: your files are never uploaded anywhere.
 
 ## 📄 Licencia
 

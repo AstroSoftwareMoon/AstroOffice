@@ -1,7 +1,8 @@
+import { t as _t } from '../../shared/i18n.js';
 import './agenda.css';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, popover, closePopover, popoverAt, menuPopover,
-  commandPalette, aboutDialog, debounce, extOf, decodeText, escapeHTML, appIconURL, modKey,
+  commandPalette, aboutDialog, debounce, extOf, decodeText, escapeHTML, appIconURL, modKey, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { toICS, fromICS, occurrences, toLocalISO, parseLocal } from './ics.js';
@@ -12,8 +13,8 @@ const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const startOfWeek = (d) => { const x = startOfDay(d); return addDays(x, -((x.getDay() + 6) % 7)); };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const fmtTime = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('es-ES', o);
+const fmtTime = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+const fmtDay = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString(locale(), o);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const DOW = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -123,7 +124,7 @@ function renderSide() {
   const busy = new Set(occIn(first, addDays(first, 42)).map((o) => startOfDay(o.start).getTime()));
   const days = Array.from({ length: 42 }, (_, i) => addDays(first, i));
   const mini = h('div', { class: 'mini' },
-    h('div', { class: 'mh' }, h('span', {}, cap(mm.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))),
+    h('div', { class: 'mh' }, h('span', {}, cap(mm.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }))),
       h('button', { class: 'icon-btn', onclick: () => { miniMonth = new Date(mm.getFullYear(), mm.getMonth() - 1, 1); renderSide(); } }, icon('chevron-left')),
       h('button', { class: 'icon-btn', onclick: () => { miniMonth = new Date(mm.getFullYear(), mm.getMonth() + 1, 1); renderSide(); } }, icon('chevron-right'))),
     h('div', { class: 'grid' }, DOW.map((d) => h('div', { class: 'dow' }, d[0].toUpperCase())),
@@ -135,7 +136,7 @@ function renderSide() {
     h('div', { class: 'sec-t' }, 'Mis calendarios', h('button', { class: 'icon-btn', title: 'Nuevo calendario', onclick: () => editCalendar() }, icon('plus'))),
     ...data.calendars.map((c) => {
       const el = h('div', { class: 'cal-item', onclick: () => { c.visible = !c.visible; save(); render(); } },
-        h('span', { class: 'chk', style: { borderColor: c.color, background: c.visible ? c.color : 'transparent' } }, c.visible ? icon('check') : null), h('span', {}, c.name));
+        h('span', { class: 'chk', style: { borderColor: c.color, background: c.visible ? c.color : 'transparent' } }, c.visible ? icon('check') : null), h('span', { 'data-i18n-skip': '' }, c.name));
       el.addEventListener('contextmenu', (e) => { e.preventDefault(); menuPopover({ getBoundingClientRect: () => ({ left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }), contains: () => false }, [
         { label: 'Editar calendario', icon: 'pencil', onClick: () => editCalendar(c) },
         { label: 'Mostrar solo este', icon: 'eye', onClick: () => { data.calendars.forEach((x) => (x.visible = x === c)); save(); render(); } },
@@ -145,14 +146,14 @@ function renderSide() {
     }),
     h('div', { class: 'sec-t' }, 'Hoy y mañana'),
     ...(upcoming.length ? upcoming.map((o) => h('div', { class: 'up-item', onclick: (e) => showDetail(o, e.currentTarget) }, h('span', { class: 'bar', style: { background: colorOf(o.ev) } }),
-      h('div', {}, h('b', {}, o.ev.title), h('small', {}, (sameDay(o.start, today) ? 'Hoy' : 'Mañana') + (o.ev.allDay ? ' · todo el día' : ' · ' + fmtTime(o.start)))))) : [h('div', { class: 'hint', style: { padding: '4px 8px', fontSize: '12px', color: 'var(--text-3)' } }, 'Nada programado. ¡Disfruta! ✨')]));
+      h('div', {}, h('b', { 'data-i18n-skip': '' }, o.ev.title), h('small', {}, _t(sameDay(o.start, today) ? 'Hoy' : 'Mañana') + (o.ev.allDay ? _t(' · todo el día') : ' · ' + fmtTime(o.start)))))) : [h('div', { class: 'hint', style: { padding: '4px 8px', fontSize: '12px', color: 'var(--text-3)' } }, 'Nada programado. ¡Disfruta! ✨')]));
 }
 
 /* ------------------------------------------------- Mes */
 function renderMonth() {
   const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const start = startOfWeek(first);
-  title.textContent = cap(first.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+  title.textContent = cap(first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }));
   const occ = occIn(start, addDays(start, 42));
   const today = new Date();
   const weeks = [];
@@ -174,7 +175,7 @@ function renderMonth() {
 }
 function chip(o) {
   const c = colorOf(o.ev);
-  const el = h('div', { class: 'chip-ev ' + (o.ev.allDay ? 'all' : 'timed'), style: { '--c': c }, title: o.ev.title, onclick: (e) => { e.stopPropagation(); showDetail(o, el); } },
+  const el = h('div', { class: 'chip-ev ' + (o.ev.allDay ? 'all' : 'timed'), 'data-i18n-skip': '', style: { '--c': c }, title: o.ev.title, onclick: (e) => { e.stopPropagation(); showDetail(o, el); } },
     !o.ev.allDay ? h('span', { class: 't' }, fmtTime(o.start)) : null, h('span', {}, o.ev.title));
   el.style.setProperty('--c', c);
   return el;
@@ -184,7 +185,7 @@ function chip(o) {
 function renderTime(n) {
   const start = n === 7 ? startOfWeek(cursor) : startOfDay(cursor);
   const end = addDays(start, n);
-  title.textContent = n === 7 ? `${start.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} – ${addDays(end, -1).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}` : cap(fmtDay(start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  title.textContent = n === 7 ? `${start.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} – ${addDays(end, -1).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}` : cap(fmtDay(start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   const cols = `56px repeat(${n}, 1fr)`;
   const occ = occIn(start, end);
   const today = new Date();
@@ -202,7 +203,7 @@ function renderTime(n) {
       const top = ((s - d) / 3600000) * HOUR; const hgt = Math.max(20, ((e - s) / 3600000) * HOUR - 2);
       const c = colorOf(o.ev);
       const el = h('div', { class: 'tev', style: { top: top + 'px', height: hgt + 'px', left: `calc(${(lane / lanes) * 100}% + 2px)`, width: `calc(${100 / lanes}% - 4px)` } },
-        h('b', {}, o.ev.title), hgt > 34 ? h('small', {}, `${fmtTime(o.start)} – ${fmtTime(o.end)}`) : null, hgt > 54 && o.ev.location ? h('small', { style: { display: 'block' } }, '📍 ' + o.ev.location) : null, h('div', { class: 'rz' }));
+        h('b', { 'data-i18n-skip': '' }, o.ev.title), hgt > 34 ? h('small', {}, `${fmtTime(o.start)} – ${fmtTime(o.end)}`) : null, hgt > 54 && o.ev.location ? h('small', { style: { display: 'block' } }, '📍 ' + o.ev.location) : null, h('div', { class: 'rz' }));
       el.style.setProperty('--c', c); el.style.background = c;
       el.addEventListener('mousedown', (ev) => dragEvent(ev, o, el, d, colEls));
       col.append(el);
@@ -290,7 +291,7 @@ function renderList() {
     const d = new Date(k);
     return h('div', { class: 'day' + (sameDay(d, today) ? ' today' : '') }, h('div', { class: 'dl' }, h('b', {}, d.getDate()), h('small', {}, fmtDay(d, { weekday: 'short', month: 'short', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined }))),
       h('div', {}, items.map((o) => h('div', { class: 'it', onclick: (e) => showDetail(o, e.currentTarget) }, h('span', { class: 'dot', style: { background: colorOf(o.ev) } }),
-        h('span', { class: 'tm' }, o.ev.allDay ? 'Todo el día' : `${fmtTime(o.start)} – ${fmtTime(o.end)}`), h('div', {}, h('b', {}, o.ev.title), o.ev.location ? h('span', { class: 'loc' }, '📍 ' + o.ev.location) : null)))));
+        h('span', { class: 'tm' }, o.ev.allDay ? 'Todo el día' : `${fmtTime(o.start)} – ${fmtTime(o.end)}`), h('div', { 'data-i18n-skip': '' }, h('b', {}, o.ev.title), o.ev.location ? h('span', { class: 'loc' }, '📍 ' + o.ev.location) : null)))));
   }) : h('div', { class: 'empty-list' }, query ? 'No hay eventos que coincidan.' : 'No hay eventos en los próximos 60 días.')));
   sbInfo.textContent = `${occ.length} eventos`;
 }
@@ -299,22 +300,22 @@ function renderList() {
 function repeatLabel(r) {
   if (!r || r.freq === 'none') return '';
   const base = { daily: 'Cada día', weekly: 'Cada semana', monthly: 'Cada mes', yearly: 'Cada año' }[r.freq];
-  return base + (r.interval > 1 ? ` (cada ${r.interval})` : '') + (r.until ? ` hasta el ${parseLocal(r.until + 'T00:00').toLocaleDateString('es-ES')}` : '');
+  return base + (r.interval > 1 ? ` (cada ${r.interval})` : '') + (r.until ? ` hasta el ${parseLocal(r.until + 'T00:00').toLocaleDateString(locale())}` : '');
 }
 function showDetail(o, anchor) {
   const e = o.ev;
-  const ln = (ic, txt) => (txt ? h('div', { class: 'ln' }, icon(ic), h('span', {}, txt)) : null);
+  const ln = (ic, txt, user) => (txt ? h('div', { class: 'ln' }, icon(ic), h('span', user ? { 'data-i18n-skip': '' } : {}, txt)) : null);
   const when = e.allDay ? (sameDay(o.start, o.end) ? fmtDay(o.start) : `${fmtDay(o.start, { day: 'numeric', month: 'short' })} – ${fmtDay(o.end, { day: 'numeric', month: 'short', year: 'numeric' })}`) : `${fmtDay(o.start)}, ${fmtTime(o.start)} – ${fmtTime(o.end)}`;
   popover(anchor, h('div', { class: 'popcard' },
-    h('h4', {}, h('i', { style: { background: colorOf(e) } }), e.title),
-    ln('clock', when), ln('repeat', repeatLabel(e.repeat)), ln('map-pin', e.location), ln('bell', e.reminder != null ? REMINDERS.find((r) => r[0] === e.reminder)?.[1] : ''),
-    ln('calendar', calOf(e)?.name), e.notes ? h('div', { class: 'ln' }, icon('notebook-pen'), h('span', { style: { whiteSpace: 'pre-wrap' } }, e.notes)) : null,
+    h('h4', {}, h('i', { style: { background: colorOf(e) } }), h('span', { 'data-i18n-skip': '' }, e.title)),
+    ln('clock', when), ln('repeat', repeatLabel(e.repeat)), ln('map-pin', e.location, true), ln('bell', e.reminder != null ? REMINDERS.find((r) => r[0] === e.reminder)?.[1] : ''),
+    ln('calendar', calOf(e)?.name, true), e.notes ? h('div', { class: 'ln' }, icon('notebook-pen'), h('span', { 'data-i18n-skip': '', style: { whiteSpace: 'pre-wrap' } }, e.notes)) : null,
     h('div', { class: 'acts' },
       h('button', { class: 'btn danger', onclick: () => { closePopover(); deleteEvent(o); } }, icon('trash-2'), 'Eliminar'),
       h('button', { class: 'btn outline', onclick: () => { closePopover(); duplicate(e); } }, icon('copy'), 'Duplicar'),
       h('button', { class: 'btn primary', onclick: () => { closePopover(); editEvent(e); } }, icon('pencil'), 'Editar'))));
 }
-function duplicate(e) { const c = { ...JSON.parse(JSON.stringify(e)), id: uid(), title: e.title + ' (copia)' }; data.events.push(c); save(); render(); toast('Evento duplicado', 'ok', 'copy'); }
+function duplicate(e) { const c = { ...JSON.parse(JSON.stringify(e)), id: uid(), title: e.title + _t(' (copia)') }; data.events.push(c); save(); render(); toast('Evento duplicado', 'ok', 'copy'); }
 async function deleteEvent(o) {
   const e = o.ev;
   if (e.repeat?.freq && e.repeat.freq !== 'none') {
@@ -341,7 +342,7 @@ async function editEvent(init = {}) {
   all.addEventListener('change', sync); sync();
   sd.addEventListener('change', () => { const dur = parseLocal(`${base.end.slice(0, 10)}T00:00`) - parseLocal(`${base.start.slice(0, 10)}T00:00`); const ne = addDays(parseLocal(sd.value + 'T00:00'), Math.round(dur / DAY)); ed.value = toLocalISO(ne).slice(0, 10); base.start = sd.value + base.start.slice(10); base.end = ed.value + base.end.slice(10); });
   st.addEventListener('change', () => { const s0 = parseLocal(base.start); const e0 = parseLocal(base.end); const ns = parseLocal(sd.value + 'T' + st.value); const ne = new Date(ns.getTime() + (e0 - s0)); ed.value = toLocalISO(ne).slice(0, 10); et.value = toLocalISO(ne).slice(11, 16); base.start = toLocalISO(ns); base.end = toLocalISO(ne); });
-  const calSel = h('select', { class: 'select' }, data.calendars.map((c) => h('option', { value: c.id, selected: c.id === base.cal }, c.name)));
+  const calSel = h('select', { class: 'select', 'data-i18n-skip': '' }, data.calendars.map((c) => h('option', { value: c.id, selected: c.id === base.cal }, c.name)));
   const rep = h('select', { class: 'select' }, REPEATS.map(([v, l]) => h('option', { value: v, selected: (base.repeat?.freq || 'none') === v }, l)));
   const until = h('input', { class: 'input', type: 'date', value: base.repeat?.until || '', title: 'Repetir hasta (opcional)' });
   const untilWrap = h('label', { class: 'field' }, h('label', {}, 'Hasta (opcional)'), until);
@@ -438,7 +439,7 @@ async function checkReminders() {
     const key = o.key + '|' + o.ev.reminder;
     if (at <= now && now - at < 10 * 60000 && !fired.has(key)) {
       fired.add(key);
-      const msg = o.ev.allDay ? `${o.ev.title} · ${sameDay(o.start, now) ? 'hoy' : fmtDay(o.start, { weekday: 'long', day: 'numeric' })}` : `${o.ev.title} · ${fmtTime(o.start)}${o.ev.location ? ' · ' + o.ev.location : ''}`;
+      const msg = o.ev.allDay ? `${o.ev.title} · ${sameDay(o.start, now) ? _t('hoy') : fmtDay(o.start, { weekday: 'long', day: 'numeric' })}` : `${o.ev.title} · ${fmtTime(o.start)}${o.ev.location ? ' · ' + o.ev.location : ''}`;
       try { new Notification('AstroAgenda', { body: msg, icon: appIconURL('agenda') }); } catch { /* sin notificaciones */ }
       toast('🔔 ' + msg, 'info', 'bell');
     }
@@ -479,7 +480,7 @@ window.addEventListener('drop', async (e) => { const f = e.dataTransfer?.files?.
 
 /* ============================================================ Arranque */
 // Sin eventos de ejemplo: solo en el modo de demostración (capturas y pruebas).
-const emptyData = () => ({ calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6', visible: true }, { id: 'trabajo', name: 'Trabajo', color: '#e11d48', visible: true }], events: [] });
+const emptyData = () => translateDeep({ calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6', visible: true }, { id: 'trabajo', name: 'Trabajo', color: '#e11d48', visible: true }], events: [] });
 data = (await astro.store.get('agenda-data')) || ((await astro.store.get('demo-content')) ? sampleData() : emptyData());
 if (!data.calendars?.length) data.calendars = emptyData().calendars;
 save();

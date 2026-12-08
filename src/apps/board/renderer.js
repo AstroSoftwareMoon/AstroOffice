@@ -1,8 +1,9 @@
+import { t as _t } from '../../shared/i18n.js';
 import './board.css';
 import { PDFDocument } from 'pdf-lib';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, popover, closePopover, menuPopover, contextMenu,
-  commandPalette, aboutDialog, debounce, extOf, fileBase, modKey, askText, PALETTE,
+  commandPalette, aboutDialog, debounce, extOf, fileBase, modKey, askText, PALETTE, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { TEMPLATES } from './templates.js';
@@ -26,7 +27,7 @@ const SHAPE_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#e
 /* ============================================================ Estado */
 let items = [];
 let view = { x: 0, y: 0, z: 1 };
-let meta = { name: 'Sin título', path: null };
+let meta = { name: _t('Sin título'), path: null };
 let tool = 'select';
 let sel = new Set();
 let history = []; let hIndex = -1;
@@ -55,7 +56,7 @@ const redo = () => { if (hIndex < history.length - 1) restore(hIndex + 1); };
 /* ============================================================ Interfaz */
 await initTheme('board');
 const tb = Titlebar({
-  appId: 'board', docName: 'Sin título', onRename: (n) => { meta.name = n; setDirty(true); },
+  appId: 'board', docName: _t('Sin título'), onRename: (n) => { meta.name = n; setDirty(true); },
   quick: [
     { icon: 'folder-open', title: `Abrir (${modKey()}+O)`, onClick: () => openDialog() },
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -70,9 +71,9 @@ const tb = Titlebar({
     { icon: 'info', title: 'Acerca de', onClick: () => aboutDialog('board') },
   ],
 });
-const frames = h('div', { class: 'layer frames' });
-const itemsL = h('div', { class: 'layer items' });
-const svg = s('svg', { class: 'layer lines' });
+const frames = h('div', { class: 'layer frames', 'data-i18n-skip': '' }); // contenido del usuario
+const itemsL = h('div', { class: 'layer items', 'data-i18n-skip': '' });
+const svg = s('svg', { class: 'layer lines', 'data-i18n-skip': '' });
 const overlay = h('div', { class: 'layer overlay' });
 const world = h('div', { class: 'world' }, frames, itemsL, svg, overlay);
 const marquee = h('div', { class: 'marquee', hidden: true });
@@ -669,7 +670,7 @@ async function openFile(f) {
 async function openDialog() { const f = await astro.file.open({ filters: [{ name: 'Pizarra de AstroBoard', extensions: ['aboard'] }] }); if (f) openFile(f); }
 async function newBoard() {
   if (dirty && items.length && !(await confirmDialog('Nueva pizarra', '¿Descartar los cambios sin guardar?', 'Descartar', true))) return;
-  items = []; sel = new Set(); meta = { name: 'Sin título', path: null }; tb.setName(meta.name); history = []; hIndex = -1; commit(); setDirty(false);
+  items = []; sel = new Set(); meta = { name: _t('Sin título'), path: null }; tb.setName(meta.name); history = []; hIndex = -1; commit(); setDirty(false);
   render(); fitAll();
 }
 

@@ -1,8 +1,9 @@
+import { t as _t, dec as _dec } from '../../shared/i18n.js';
 import './audio.css';
 import { Mp3Encoder } from '@breezystack/lamejs';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, contextMenu, commandPalette, aboutDialog,
-  fileBase, extOf, modKey, recentSection,
+  fileBase, extOf, modKey, recentSection, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -10,7 +11,7 @@ import { astro } from '../../shared/bridge.js';
    El audio se guarda como canales Float32 (clip = { sr, ch: [Float32Array…] }). Así las
    ediciones son simples operaciones sobre arrays y el deshacer guarda instantáneas. */
 let clip = null;
-let meta = { name: 'Sin título', path: null, ext: 'wav' };
+let meta = { name: _t('Sin título'), path: null, ext: 'wav' };
 let selA = 0; let selB = 0;       // selección en segundos (selA === selB → solo cursor)
 let pps = 100;                    // píxeles por segundo
 let scrollT = 0;                  // segundo visible a la izquierda
@@ -94,7 +95,7 @@ async function startRecording() {
       try {
         const bytes = new Uint8Array(await new Blob(chunks, { type: mime }).arrayBuffer());
         const got = await decode(bytes);
-        if (!clip) { setClip(got, 'Grabación ' + new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }).replace(/\//g, '-').replace(',', ''), true); selA = selB = 0; }
+        if (!clip) { setClip(got, _t('Grabación') + ' ' + new Date().toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }).replace(/\//g, '-').replace(',', ''), true); selA = selB = 0; }
         else {
           pushUndo();
           const conv = matchFormat(got, clip);
@@ -358,7 +359,7 @@ async function save() {
 /* ============================================================ Interfaz */
 await initTheme('audio');
 const tb = Titlebar({
-  appId: 'audio', docName: 'Sin título', onRename: (n) => { meta.name = n; setDirty(true); },
+  appId: 'audio', docName: _t('Sin título'), onRename: (n) => { meta.name = n; setDirty(true); },
   quick: [
     { icon: 'folder-open', title: `Abrir (${modKey()}+O)`, onClick: () => openDialog() },
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -481,7 +482,7 @@ function drawWave() {
       }
       ctx.globalAlpha = 1;
     }
-    if (nc > 1) { ctx.fillStyle = css('--text-3'); ctx.font = '600 10px Inter Variable, sans-serif'; ctx.fillText(c === 0 ? 'I' : 'D', 6, laneH * c + 14); }
+    if (nc > 1) { ctx.fillStyle = css('--text-3'); ctx.font = '600 10px Inter Variable, sans-serif'; ctx.fillText(c === 0 ? _t('I') : _t('D'), 6, laneH * c + 14); }
   }
   // fin del audio
   const xe = (dur() - scrollT) * pps; if (xe < w) { ctx.fillStyle = css('--past-end'); ctx.fillRect(xe, 0, w - xe, H); }
@@ -500,7 +501,7 @@ function drawLive(ctx, w, H) {
   const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(244,63,94,.25)'); g.addColorStop(1, '#f43f5e'); ctx.fillStyle = g;
   rec.live.forEach((v, i) => { const hgt = Math.max(2, v * (H - 30)); ctx.beginPath(); ctx.roundRect(i * 3, mid - hgt / 2, 2, hgt, 1); ctx.fill(); });
   const secs = (performance.now() - rec.t0) / 1000;
-  ctx.fillStyle = '#f43f5e'; ctx.font = '700 13px Inter Variable, sans-serif'; ctx.fillText(`● GRABANDO  ${fmtT(secs, false)}`, 14, 24);
+  ctx.fillStyle = '#f43f5e'; ctx.font = '700 13px Inter Variable, sans-serif'; ctx.fillText(`● ${_t('GRABANDO')}  ${fmtT(secs, false)}`, 14, 24);
   timeEl.textContent = fmtT(secs);
 }
 function niceStep(pxPerSec) { const steps = [0.001, 0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]; return steps.find((s) => s * pxPerSec >= 70) || 600; }
@@ -534,8 +535,8 @@ function renderInfo() {
   selInfo.textContent = hasSel() ? `Selección ${fmtT(a)} – ${fmtT(b)} (${fmtT(b - a)})` : `Duración ${fmtT(dur())}`;
   if (!playing() && !rec) timeEl.textContent = fmtT(selA);
   infoBar.replaceChildren(
-    h('span', {}, icon('audio-lines'), clip.ch.length === 1 ? 'Mono' : `Estéreo (${clip.ch.length} canales)`), h('span', {}, icon('activity'), `${clip.sr.toLocaleString('es-ES')} Hz`),
-    h('span', {}, icon('clock'), fmtT(dur())), h('span', {}, icon('hard-drive'), `${(clip.ch[0].length * clip.ch.length * 2 / 1e6).toFixed(1).replace('.', ',')} MB en WAV`),
+    h('span', {}, icon('audio-lines'), clip.ch.length === 1 ? 'Mono' : `Estéreo (${clip.ch.length} canales)`), h('span', {}, icon('activity'), `${clip.sr.toLocaleString(locale())} Hz`),
+    h('span', {}, icon('clock'), fmtT(dur())), h('span', {}, icon('hard-drive'), `${_dec((clip.ch[0].length * clip.ch.length * 2 / 1e6).toFixed(1))} MB en WAV`),
     h('span', { class: 'grow' }), h('span', { class: 'hint' }, 'Arrastra para seleccionar · Mayús+clic amplía · ' + modKey() + '+rueda: zoom · Espacio: reproducir'));
 }
 function renderTransport() {
@@ -627,7 +628,7 @@ async function openDialog() { const f = await astro.file.open({ title: 'Abrir au
 async function openPath(p) { try { openFile(await astro.file.read(p)); } catch (e) { toast(e.message, 'error'); } }
 async function newAudio() {
   if (dirty && clip && !(await confirmDialog('Nuevo', '¿Descartar los cambios sin guardar?', 'Descartar', true))) return;
-  stop(); clip = null; setDirty(false); meta = { name: 'Sin título', path: null, ext: 'wav' }; tb.setName(meta.name); showStart();
+  stop(); clip = null; setDirty(false); meta = { name: _t('Sin título'), path: null, ext: 'wav' }; tb.setName(meta.name); showStart();
 }
 window.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); app.classList.add('dropping'); } });
 window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) app.classList.remove('dropping'); });

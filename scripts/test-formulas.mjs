@@ -1,4 +1,7 @@
-import { parse, evaluate, shiftFormula, toExcelFormula, transformRefs } from '../src/apps/sheets/formula.js';
+// formula.js usa el diccionario de idiomas (src/shared/i18n-en.json), que se genera aquí si hace falta.
+import { buildDict } from './i18n-build.mjs';
+buildDict();
+const { parse, evaluate, shiftFormula, toExcelFormula, transformRefs } = await import('../src/apps/sheets/formula.js');
 const data = { 'A1': 10, 'A2': 20, 'A3': 30, 'B1': 'Ana', 'B2': 'Bruno', 'B3': 'Carla', 'C1': 1.5 };
 const sheets = [data, { 'A1': 99 }];
 const ctx = { sheet: 0, sheetIndex: (n) => (n === 'Hoja2' ? 1 : -1), get: (s, r, c) => sheets[s][String.fromCharCode(65 + c) + (r + 1)] ?? '' };

@@ -1,0 +1,176 @@
+Multiplicar	Multiply
+Trama	Screen
+Superponer	Overlay
+Aclarar	Lighten
+Sobreexponer color	Color dodge
+Subexponer color	Color burn
+Luz fuerte	Hard light
+Luz suave	Soft light
+Diferencia	Difference
+Exclusión	Exclusion
+Luminosidad	Luminosity
+Historia / Reel	Story / Reel
+Miniatura YouTube	YouTube thumbnail
+A4 (150 ppp)	A4 (150 dpi)
+Lienzo libre	Free canvas
+Nuevo documento	New document
+Exportar imagen (Ctrl+Shift+E)	Export image (Ctrl+Shift+E)
+Modo de fusión	Blend mode
+Opacidad de capa	Layer opacity
+Navegador	Navigator
+Fusión	Blend
+Nueva capa (Ctrl+Shift+N)	New layer (Ctrl+Shift+N)
+Duplicar capa (Ctrl+J)	Duplicate layer (Ctrl+J)
+Combinar hacia abajo (Ctrl+E)	Merge down (Ctrl+E)
+Eliminar capa	Delete layer
+Historial	History
+Mover	Move
+Selección	Selection
+Lazo	Lasso
+Varita mágica	Magic wand
+Pincel	Brush
+Tampón de clonar	Clone stamp
+Bote de pintura	Paint bucket
+Cuentagotas	Eyedropper
+Mano	Hand
+Color principal	Foreground color
+Intercambiar colores (X)	Swap colors (X)
+Colores por defecto (D)	Default colors (D)
+Dureza	Hardness
+Flujo	Flow
+Presión del lápiz	Pen pressure
+Presión	Pressure
+Tolerancia	Tolerance
+Contiguo	Contiguous
+Lineal	Linear
+Radial	Radial
+Principal → fondo	Foreground → background
+Principal → transparente	Foreground → transparent
+Rectangular	Rectangular
+Elíptica	Elliptical
+Mayús = proporción 1:1 · Ctrl+D quita la selección	Shift = 1:1 ratio · Ctrl+D deselects
+Dibuja libremente para seleccionar · suelta para cerrar	Draw freely to select · release to close
+Origen fijado ✓ · Alt+clic para cambiarlo	Source set ✓ · Alt+click to change it
+Alt+clic para elegir el punto de origen	Alt+click to choose the source point
+Clic para seleccionar zonas de color parecido	Click to select areas of similar color
+Libre	Free
+Dibuja el área y pulsa Intro para recortar	Draw the area and press Enter to crop
+Haz clic en la imagen para escribir	Click on the image to type
+Arrastra para mover la capa activa (o la selección)	Drag to move the active layer (or the selection)
+Clic: color principal · Alt+clic: color de fondo	Click: foreground color · Alt+click: background color
+La capa está bloqueada	The layer is locked
+La capa está oculta	The layer is hidden
+Origen del tampón fijado	Clone source set
+Primero haz Alt+clic sobre la zona que quieres copiar	First Alt+click the area you want to copy
+Deshacer	Undo
+Deseleccionar	Deselect
+Invertir selección	Invert selection
+Capa vía copiar	Layer via copy
+Borrar contenido	Clear content
+Rellenar con color principal	Fill with foreground color
+Nueva capa	New layer
+Escribe tu texto…	Type your text…
+Fuente: {0} · {1} px · color principal	Font: {0} · {1} px · foreground color
+Texto:	Text:
+Seleccionados {0} píxeles	{0} pixels selected
+Transformar capa	Transform layer
+Voltear horizontal	Flip horizontal
+Voltear vertical	Flip vertical
+Capa «{0}» · se transforma desde el centro del lienzo.	Layer “{0}” · transforms from the center of the canvas.
+Transformar	Transform
+Distancia X	Distance X
+Distancia Y	Distance Y
+Sombra paralela	Drop shadow
+Selección {0} × {1}{2}	Selection {0} × {1}{2}
+Dibuja primero el área de recorte	Draw the crop area first
+Capa	Layer
+Capa {0}	Layer {0}
+{0} copia	{0} copy
+Duplicar capa	Duplicate layer
+El documento necesita al menos una capa	The document needs at least one layer
+Ordenar capas	Arrange layers
+Combinar hacia abajo	Merge down
+Acoplar imagen	Flatten image
+Nombre de la capa	Layer name
+Aceptar	OK
+Mostrar capa	Show layer
+Ocultar capa	Hide layer
+Brillo y contraste	Brightness and contrast
+Tono y saturación	Hue and saturation
+Exposición y temperatura	Exposure and temperature
+Exposición	Exposure
+Temperatura	Temperature
+Matiz	Tint
+Niveles	Levels
+Negros	Blacks
+Blancos	Whites
+Gamma ×100	Gamma ×100
+Desenfoque gaussiano	Gaussian blur
+Radio	Radius
+Enfocar	Sharpen
+Pixelar	Pixelate
+Añadir ruido	Add noise
+Cantidad	Amount
+Viñeta	Vignette
+Nivel	Level
+Posterizar	Posterize
+Contraste automático	Auto contrast
+Relieve	Emboss
+Hallar bordes	Find edges
+dentro de la selección	inside the selection
+Se aplica a la capa «{0}»{1}. La vista previa es en directo.	Applies to layer “{0}”{1}. The preview is live.
+Rotar 180°	Rotate 180°
+Rotar 90° {0}	Rotate 90° {0}
+Voltear capa	Flip layer
+Tamaño del lienzo	Canvas size
+Tamaño de imagen	Image size
+Mantener proporciones	Keep proportions
+El contenido se mantiene centrado; el espacio nuevo queda transparente.	The content stays centered; the new space is transparent.
+Se remuestrean todas las capas con alta calidad.	All layers are resampled at high quality.
+No es un proyecto de AstroPhoto	Not an AstroPhoto project
+Colocar imagen	Place image
+Abrir imagen	Open image
+Imágenes y proyectos	Images and projects
+Proyecto de AstroPhoto	AstroPhoto project
+Proyecto guardado con todas sus capas	Project saved with all its layers
+PNG · sin pérdida, con transparencia	PNG · lossless, with transparency
+JPG · fotos, menor tamaño	JPG · photos, smaller size
+WebP · web moderna	WebP · modern web
+Exportar imagen	Export image
+Calidad (JPG/WebP)	Quality (JPG/WebP)
+Imagen exportada ({0} KB)	Image exported ({0} KB)
+Blanco	White
+Negro	Black
+Transparente	Transparent
+Ancho	Width
+Alto	Height
+«{0}» tiene cambios sin guardar. ¿Descartarlos?	“{0}” has unsaved changes. Discard them?
+Nuevo…	New…
+Colocar imagen como capa…	Place image as layer…
+Guardar proyecto (.aph)	Save project (.aph)
+Exportar imagen…	Export image…
+Acerca de AstroPhoto	About AstroPhoto
+Rehacer	Redo
+Pegar como capa	Paste as layer
+Rellenar con color de fondo	Fill with background color
+Borrar capa	Clear layer
+Tamaño de imagen…	Image size…
+Tamaño del lienzo…	Canvas size…
+Rotar 90° a la derecha	Rotate 90° right
+Rotar 90° a la izquierda	Rotate 90° left
+Transformar capa…	Transform layer…
+Sombra paralela…	Drop shadow…
+Contorno…	Stroke…
+Voltear capa horizontal	Flip layer horizontally
+Voltear capa vertical	Flip layer vertically
+Todo	All
+Píxeles reales (100 %)	Actual pixels (100%)
+Copiado al portapapeles	Copied to clipboard
+No se pudo copiar	Couldn't copy
+No hay ninguna imagen en el portapapeles	There's no image on the clipboard
+Imagen pegada	Pasted image
+No se pudo pegar la imagen	Couldn't paste the image
+Herramienta:	Tool:
+Herramienta: {0}	Tool: {0}
+a la derecha	right
+a la izquierda	left

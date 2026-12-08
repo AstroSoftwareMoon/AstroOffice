@@ -1,9 +1,10 @@
+import { t as _t } from '../../shared/i18n.js';
 import './notes.css';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, askText, confirmDialog, contextMenu, menuPopover, colorPopover,
-  commandPalette, aboutDialog, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, appIconURL, modKey,
+  commandPalette, aboutDialog, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, appIconURL, modKey, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -112,7 +113,7 @@ function renderNav() {
   const item = (kind, id, ic, label, count, color) => {
     const active = view.kind === kind && (id == null || view.id === id) && !view.tag;
     const el = h('div', { class: 'nav-item' + (active ? ' active' : ''), onclick: () => { view = { kind, id, tag: null }; currentId = null; renderAll(); } },
-      color ? h('span', { class: 'dot', style: { background: color } }) : icon(ic), h('span', { style: { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, label), count != null ? h('span', { class: 'count' }, count) : null);
+      color ? h('span', { class: 'dot', style: { background: color } }) : icon(ic), h('span', { style: { flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, ...(kind === 'nb' ? { 'data-i18n-skip': '' } : {}) }, label), count != null ? h('span', { class: 'count' }, count) : null);
     if (kind === 'nb') el.addEventListener('contextmenu', (e) => contextMenu(e, [
       { label: 'Cambiar nombre', icon: 'pencil', onClick: () => renameNotebook(id) },
       { label: 'Cambiar color', icon: 'palette', onClick: () => colorPopover(el, { onPick: (c) => { if (!c) return; vault.notebooks.find((n) => n.id === id).color = c; persist(); renderAll(); } }) },
@@ -161,19 +162,20 @@ function relTime(t) {
   if (d < 3600) return `hace ${Math.floor(d / 60)} min`;
   if (d < 86400) return `hace ${Math.floor(d / 3600)} h`;
   if (d < 604800) return `hace ${Math.floor(d / 86400)} d`;
-  return new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 function renderList() {
   const titles = { all: 'Todas las notas', fav: 'Favoritas', tasks: 'Tareas pendientes', trash: 'Papelera', nb: vault.notebooks.find((n) => n.id === view.id)?.name || 'Cuaderno' };
+  listTitle.toggleAttribute('data-i18n-skip', view.kind === 'nb' && !view.tag);
   listTitle.textContent = view.tag ? '#' + view.tag : titles[view.kind];
   const list = filtered();
   noteList.replaceChildren(...(list.length ? list.map((n) => {
     const nb = vault.notebooks.find((x) => x.id === n.notebook);
     const tk = tasksOf(n);
     const card = h('div', { class: 'note-card' + (n.id === currentId ? ' active' : ''), style: { borderLeftColor: n.color || nb?.color || 'var(--border)' }, onclick: () => openNote(n.id) },
-      h('div', { class: 'nc-title' }, n.pinned ? icon('pin') : null, n.fav ? icon('star') : null, h('span', { html: highlight(n.title || 'Sin título') })),
-      h('div', { class: 'nc-snip', html: highlight(snippet(n)) }),
-      h('div', { class: 'nc-meta' }, h('span', {}, relTime(n.updated)), nb ? h('span', {}, '· ' + nb.name) : null,
+      h('div', { class: 'nc-title' }, n.pinned ? icon('pin') : null, n.fav ? icon('star') : null, h('span', { 'data-i18n-skip': '', html: highlight(n.title || _t('Sin título')) })),
+      h('div', { class: 'nc-snip', 'data-i18n-skip': '', html: highlight(snippet(n)) }),
+      h('div', { class: 'nc-meta' }, h('span', {}, relTime(n.updated)), nb ? h('span', { 'data-i18n-skip': '' }, '· ' + nb.name) : null,
         tk.total ? h('span', { class: 'prog', title: `${tk.done}/${tk.total} tareas` }, h('i', { style: { width: (tk.done / tk.total) * 100 + '%' } })) : null,
         ...tagsOf(n).slice(0, 2).map((t) => h('span', { class: 'tag' }, '#' + t))));
     card.addEventListener('contextmenu', (e) => contextMenu(e, noteMenu(n)));
@@ -187,7 +189,7 @@ function noteMenu(n) {
   return [
     { label: n.pinned ? 'Desfijar' : 'Fijar arriba', icon: 'pin', onClick: () => { n.pinned = !n.pinned; save(n); renderAll(); } },
     { label: n.fav ? 'Quitar de favoritas' : 'Añadir a favoritas', icon: 'star', onClick: () => { n.fav = !n.fav; save(n); renderAll(); } },
-    { label: 'Duplicar', icon: 'copy-plus', onClick: () => { const c = { ...n, id: uid(), title: n.title + ' (copia)', created: Date.now(), updated: Date.now(), pinned: false }; vault.notes.push(c); persist(); openNote(c.id); } },
+    { label: 'Duplicar', icon: 'copy-plus', onClick: () => { const c = { ...n, id: uid(), title: n.title + _t(' (copia)'), created: Date.now(), updated: Date.now(), pinned: false }; vault.notes.push(c); persist(); openNote(c.id); } },
     { label: 'Exportar a Markdown', icon: 'download', onClick: () => exportNote(n, 'md') },
     '-', { label: 'Mover a la papelera', icon: 'trash-2', danger: true, onClick: () => trashNote(n) }];
 }
@@ -206,11 +208,11 @@ function renderEditor() {
   title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ta.focus(); } });
   ta = h('textarea', { spellcheck: true, placeholder: 'Escribe en Markdown… usa # para títulos, - [ ] para tareas y #etiquetas', readOnly: !!n.trashed });
   ta.value = n.body;
-  preview = h('div', { class: 'preview md' });
+  preview = h('div', { class: 'preview md', 'data-i18n-skip': '' }); // nota del usuario
   bodyBox = h('div', { class: 'ed-body mode-' + mode }, ta, preview);
   const T = (ic, title2, fn) => h('button', { class: 'r-btn icon-only', title: title2, onmousedown: (e) => e.preventDefault(), onclick: fn }, icon(ic));
   const modeBtn = (m, ic, title2) => h('button', { class: 'r-btn icon-only' + (mode === m ? ' on' : ''), title: title2, onclick: () => setMode(m) }, icon(ic));
-  const nbSel = h('select', {}, vault.notebooks.map((nb) => h('option', { value: nb.id, selected: nb.id === n.notebook }, nb.name)));
+  const nbSel = h('select', { 'data-i18n-skip': '' }, vault.notebooks.map((nb) => h('option', { value: nb.id, selected: nb.id === n.notebook }, nb.name)));
   nbSel.addEventListener('change', () => { n.notebook = nbSel.value; touch(n); renderNav(); });
   footInfo = h('span');
   editorCol.replaceChildren(
@@ -231,11 +233,11 @@ function renderEditor() {
       T('list', 'Lista', () => linePrefix('- ')), T('list-ordered', 'Lista numerada', () => linePrefix('1. ')), T('list-checks', 'Tarea', () => linePrefix('- [ ] ')),
       T('quote', 'Cita', () => linePrefix('> ')), T('code-xml', 'Bloque de código', () => insert('\n```\n', '\n```\n')),
       T('link', 'Enlace (Ctrl+K)', insertLink), T('table', 'Tabla', () => insert('\n| Columna 1 | Columna 2 |\n| --- | --- |\n| Dato | Dato |\n', '')), T('minus', 'Separador', () => insert('\n---\n', '')),
-      T('calendar', 'Fecha', () => insert(new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), '')),
+      T('calendar', 'Fecha', () => insert(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), '')),
       h('div', { class: 'spacer' }),
       modeBtn('edit', 'pencil', 'Solo edición'), modeBtn('split', 'columns-2', 'Dividido'), modeBtn('preview', 'eye', 'Vista previa')),
     bodyBox,
-    h('div', { class: 'ed-foot' }, icon('folder', 14), nbSel, footInfo, h('span', { class: 'grow' }), h('span', {}, 'Creada ' + new Date(n.created).toLocaleDateString('es-ES'))));
+    h('div', { class: 'ed-foot' }, icon('folder', 14), nbSel, footInfo, h('span', { class: 'grow' }), h('span', {}, 'Creada ' + new Date(n.created).toLocaleDateString(locale()))));
   ta.addEventListener('input', () => { n.body = ta.value; touch(n); renderPreview(n); });
   ta.addEventListener('keydown', (e) => editorKeys(e, n));
   preview.addEventListener('change', (e) => toggleTaskFromPreview(e, n));
@@ -422,7 +424,7 @@ function openPalette() {
     { label: 'Vista: dividida', icon: 'columns-2', run: () => setMode('split') },
     { label: 'Vista: previa', icon: 'eye', run: () => setMode('preview') },
     ...vault.notebooks.map((nb) => ({ label: 'Ir al cuaderno: ' + nb.name, icon: 'folder', run: () => { view = { kind: 'nb', id: nb.id, tag: null }; renderAll(); } })),
-    ...live().slice(0, 50).map((n) => ({ label: 'Abrir: ' + (n.title || 'Sin título'), icon: 'file-text', keywords: n.body.slice(0, 200), run: () => openNote(n.id) })),
+    ...live().slice(0, 50).map((n) => ({ label: 'Abrir: ' + (n.title || _t('Sin título')), icon: 'file-text', keywords: n.body.slice(0, 200), run: () => openNote(n.id) })),
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', run: cycleTheme },
     { label: 'Acerca de AstroNotes', icon: 'info', run: () => aboutDialog('notes') },
   ]);
@@ -439,7 +441,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ============================================================ Arranque */
 // Sin notas de ejemplo: solo se cargan en el modo de demostración (capturas y pruebas).
-vault = (await astro.store.get('notes-vault')) || ((await astro.store.get('demo-content')) ? welcomeVault() : { notebooks: [{ id: uid(), name: 'Notas', color: NB_COLORS[0] }], notes: [] });
+vault = (await astro.store.get('notes-vault')) || ((await astro.store.get('demo-content')) ? welcomeVault() : { notebooks: [{ id: uid(), name: _t('Notas'), color: NB_COLORS[0] }], notes: [] });
 if (!vault.notebooks?.length) vault.notebooks = [{ id: uid(), name: 'Notas', color: NB_COLORS[0] }];
 mode = (await astro.store.get('notes-mode')) || 'split';
 currentId = filtered()[0]?.id || null;

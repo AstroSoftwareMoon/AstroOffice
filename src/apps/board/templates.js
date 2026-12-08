@@ -1,3 +1,4 @@
+import { translateDeep } from '../../shared/i18n.js';
 // Plantillas de AstroBoard (se insertan solo cuando el usuario las elige).
 const line = (uid, a, b, extra = {}) => ({ id: uid(), type: 'line', a: { id: a }, b: { id: b }, color: '#475569', width: 2.5, curve: true, arrowEnd: true, arrowStart: false, dash: false, label: '', ...extra });
 
@@ -65,3 +66,6 @@ export const TEMPLATES = [
     },
   },
 ];
+
+// Plantillas en el idioma de la interfaz
+for (const tp of TEMPLATES) { const f = tp.build; tp.build = (...a) => translateDeep(f(...a)); }

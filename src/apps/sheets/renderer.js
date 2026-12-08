@@ -1,9 +1,10 @@
+import { t as _t, dec as _dec } from '../../shared/i18n.js';
 import './sheets.css';
 import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import { Chart, registerables } from 'chart.js';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, contextMenu, menuPopover,
-  commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, modKey,
+  commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, modKey, locale, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import {
@@ -16,7 +17,7 @@ Chart.register(...registerables);
 
 /* ============================================================ Estado */
 let wb = SHEET_TEMPLATES[0].build();
-const meta = { name: 'Sin título', path: null, format: 'asx' };
+const meta = { name: _t('Sin título'), path: null, format: 'asx' };
 let dirty = false;
 let sel = { r1: 0, c1: 0, r2: 0, c2: 0 };
 let act = { r: 0, c: 0 };
@@ -41,6 +42,7 @@ function literal(raw) {
   const s = String(raw);
   if (s.startsWith("'")) return s.slice(1);
   const t = s.trim();
+  if (isEN() && /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return parseFloat(t.replace(/,/g, '')); // «1,000.5» en inglés
   if (/^[-+]?(\d+([.,]\d+)?|[.,]\d+)([eE][-+]?\d+)?$/.test(t)) return parseFloat(t.replace(',', '.'));
   if (/^[-+]?\d+([.,]\d+)?\s?%$/.test(t)) return parseFloat(t.replace(',', '.')) / 100;
   if (/^(verdadero|true)$/i.test(t)) return true;
@@ -76,13 +78,13 @@ const val = (r, c) => getVal(wb.active, r, c);
 function recalc() { cache.clear(); computing.clear(); }
 
 /* ============================================================ Formato */
-const NF = (d, grouping = true) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: grouping ? 'always' : false });
+const NF = (d, grouping = true) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: grouping ? 'always' : false });
 function display(v, st = {}) {
   if (v instanceof FErr) return v.code;
   if (v === '' || v == null) return '';
   const fmt = st.fmt || 'general';
   if (fmt === 'text') return String(v);
-  if (v instanceof Date) return fmt === 'general' || fmt === 'date' ? (v.getHours() || v.getMinutes() ? v.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : v.toLocaleDateString('es-ES')) : display(dateToSerial(v), st);
+  if (v instanceof Date) return fmt === 'general' || fmt === 'date' ? (v.getHours() || v.getMinutes() ? v.toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }) : v.toLocaleDateString(locale())) : display(dateToSerial(v), st);
   if (typeof v === 'boolean') return v ? 'VERDADERO' : 'FALSO';
   if (typeof v === 'number') {
     if (!isFinite(v)) return '#NUM!';
@@ -92,13 +94,13 @@ function display(v, st = {}) {
       case 'usd': return (v < 0 ? '-$' : '$') + NF(d ?? 2).format(Math.abs(v));
       case 'eur': return NF(d ?? 2).format(v) + ' €';
       case 'percent': return NF(d ?? 0).format(v * 100) + ' %';
-      case 'date': return serialToDate(v).toLocaleDateString('es-ES');
-      case 'sci': return v.toExponential(d ?? 2).replace('.', ',');
+      case 'date': return serialToDate(v).toLocaleDateString(locale());
+      case 'sci': return _dec(v.toExponential(d ?? 2));
       default: {
         if (d != null) return NF(d, false).format(v);
         const abs = Math.abs(v);
-        if (abs !== 0 && (abs >= 1e11 || abs < 1e-6)) return v.toExponential(4).replace('.', ',');
-        return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 10, useGrouping: false }).format(+v.toPrecision(12));
+        if (abs !== 0 && (abs >= 1e11 || abs < 1e-6)) return _dec(v.toExponential(4));
+        return new Intl.NumberFormat(locale(), { maximumFractionDigits: 10, useGrouping: false }).format(+v.toPrecision(12));
       }
     }
   }
@@ -125,7 +127,7 @@ const tb = Titlebar({
 const namebox = h('input', { class: 'namebox', value: 'A1', spellcheck: false, title: 'Cuadro de nombres: escribe una celda o rango y pulsa Intro' });
 const fbar = h('input', { class: 'fbar-input', spellcheck: false, placeholder: 'Escribe un valor o una fórmula, p. ej. =SUMA(A1:A10)' });
 const formulaBar = h('div', { class: 'formula-bar' }, namebox, h('button', { class: 'fx-btn', title: 'Insertar función', onclick: () => functionDialog() }, 'fx'), fbar);
-const table = h('table', { class: 'grid' });
+const table = h('table', { class: 'grid', 'data-i18n-skip': '' });
 const selBox = h('div', { class: 'sel-box' });
 const activeBox = h('div', { class: 'active-box' });
 const fillHandle = h('div', { class: 'fill-handle', title: 'Arrastra para rellenar' });
@@ -696,7 +698,7 @@ function acUpdate(input) {
   const seen = new Set();
   acItems = [];
   for (const f of FUNCTION_LIST) {
-    for (const name of [f.es, f.en]) if (name.startsWith(q) && !seen.has(name)) { seen.add(name); acItems.push({ name, f }); }
+    for (const name of isEN() ? [f.en, f.es] : [f.es, f.en]) if (name.startsWith(q) && !seen.has(name)) { seen.add(name); acItems.push({ name, f }); }
   }
   acItems = acItems.slice(0, 8);
   if (!acItems.length) return acHide();
@@ -710,6 +712,7 @@ function acRender() {
   acBox.replaceChildren(...acItems.map((it, i) => h('div', { class: 'ac-item' + (i === acSel ? ' sel' : ''), onmousedown: (e) => { e.preventDefault(); acSel = i; acAccept(); } },
     h('b', {}, it.name), h('small', {}, it.f.desc + ' — ' + it.f.sig))));
 }
+const fnName = (f) => (isEN() ? f.en : f.es);
 function acHide() { acBox.style.display = 'none'; acItems = []; acTarget = null; }
 function acAccept() {
   const it = acItems[acSel]; if (!it || !acTarget) return;
@@ -1000,7 +1003,7 @@ function chartData(ch) {
     const start = header ? 1 : 0;
     const labels = []; const data = [];
     for (let i = start; i <= g.r2 - g.r1; i++) { labels.push(display(val(g.r1 + i, g.c1))); data.push(+val(vg.r1 + i, vg.c1) || 0); }
-    return { labels, datasets: [{ label: header ? display(val(vg.r1, vg.c1)) : 'Serie 1', data }] };
+    return { labels, datasets: [{ label: header ? display(val(vg.r1, vg.c1)) : _t('Serie 1'), data }] };
   }
   const firstColLabels = Array.from({ length: g.r2 - g.r1 + 1 }, (_, i) => val(g.r1 + i, g.c1)).some((v) => v !== '' && !isNum(v)) && g.c2 > g.c1;
   const header = Array.from({ length: g.c2 - g.c1 + 1 }, (_, j) => val(g.r1, g.c1 + j)).slice(firstColLabels ? 1 : 0).some((v) => v !== '' && !isNum(v));
@@ -1009,7 +1012,7 @@ function chartData(ch) {
   const labels = Array.from({ length: g.r2 - r0 + 1 }, (_, i) => (firstColLabels ? display(val(r0 + i, g.c1)) : String(i + 1)));
   const datasets = [];
   for (let c = c0; c <= g.c2; c++) {
-    datasets.push({ label: header ? display(val(g.r1, c)) : 'Serie ' + (c - c0 + 1), data: Array.from({ length: g.r2 - r0 + 1 }, (_, i) => { const v = val(r0 + i, c); return typeof v === 'number' ? v : v instanceof Date ? dateToSerial(v) : 0; }) });
+    datasets.push({ label: header ? display(val(g.r1, c)) : _t('Serie {0}', c - c0 + 1), data: Array.from({ length: g.r2 - r0 + 1 }, (_, i) => { const v = val(r0 + i, c); return typeof v === 'number' ? v : v instanceof Date ? dateToSerial(v) : 0; }) });
   }
   return { labels, datasets };
 }
@@ -1087,7 +1090,7 @@ function insertChart(type) {
   }
   pushUndo();
   const last = tds[0]?.[Math.min(g.c2 + 1, sheet().cols - 1)];
-  const ch = { id: 'c' + Date.now().toString(36), type: type === 'barh' ? 'bar' : type, horizontal: type === 'barh', range: rangeStr(g), title: 'Gráfico de ' + rangeStr(g),
+  const ch = { id: 'c' + Date.now().toString(36), type: type === 'barh' ? 'bar' : type, horizontal: type === 'barh', range: rangeStr(g), title: _t('Gráfico de {0}', rangeStr(g)),
     x: (last?.offsetLeft || 400) + 20, y: Math.max(10, wrap.scrollTop / zoom + 20), w: 460, h: 300 };
   (sheet().charts ||= []).push(ch);
   renderCharts(false);
@@ -1100,11 +1103,11 @@ function renderTabs() {
   tabsBar.replaceChildren(
     h('button', { class: 'icon-btn', title: 'Nueva hoja', onclick: () => addSheet() }, icon('plus')),
     ...wb.sheets.map((s, i) => {
-      const b = h('button', { class: 'sheet-tab' + (i === wb.active ? ' active' : ''), onclick: () => switchSheet(i) }, s.name);
+      const b = h('button', { class: 'sheet-tab' + (i === wb.active ? ' active' : ''), 'data-i18n-skip': '', onclick: () => switchSheet(i) }, s.name);
       b.addEventListener('dblclick', () => renameSheet(i));
       b.addEventListener('contextmenu', (e) => contextMenu(e, [
         { label: 'Cambiar nombre', icon: 'pencil', onClick: () => renameSheet(i) },
-        { label: 'Duplicar', icon: 'copy', onClick: () => { pushUndo(); const c = JSON.parse(JSON.stringify(s)); c.name = s.name + ' (copia)'; c.charts.forEach((x) => (x.id += 'd')); wb.sheets.splice(i + 1, 0, c); switchSheet(i + 1); setDirty(true); } },
+        { label: 'Duplicar', icon: 'copy', onClick: () => { pushUndo(); const c = JSON.parse(JSON.stringify(s)); c.name = s.name + _t(' (copia)'); c.charts.forEach((x) => (x.id += 'd')); wb.sheets.splice(i + 1, 0, c); switchSheet(i + 1); setDirty(true); } },
         { label: 'Mover a la izquierda', icon: 'arrow-left', onClick: () => moveSheet(i, -1) },
         { label: 'Mover a la derecha', icon: 'arrow-right', onClick: () => moveSheet(i, 1) },
         '-',
@@ -1117,8 +1120,8 @@ function switchSheet(i) { if (editing) commitEdit(); wb.active = i; sel = { r1: 
 function addSheet() {
   pushUndo();
   let n = wb.sheets.length + 1;
-  while (wb.sheets.some((s) => s.name === 'Hoja ' + n)) n++;
-  wb.sheets.push(newSheet('Hoja ' + n));
+  while (wb.sheets.some((s) => s.name === _t('Hoja {0}', n))) n++;
+  wb.sheets.push(newSheet(_t('Hoja {0}', n)));
   switchSheet(wb.sheets.length - 1);
   setDirty(true);
 }
@@ -1162,7 +1165,7 @@ async function functionDialog() {
     list.replaceChildren(...items.map((f) => {
       const el = h('div', { class: 'fn-item', onclick: () => { list.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel')); el.classList.add('sel'); pick = f; },
         ondblclick: () => { pick = f; el.closest('.modal').querySelector('.btn.primary').click(); } },
-      h('b', {}, f.es), f.es !== f.en ? h('span', { style: { color: 'var(--text-3)' } }, '  ·  ' + f.en) : null, h('div', {}, f.sig + ' — ' + f.desc));
+      h('b', {}, isEN() ? f.en : f.es), f.es !== f.en ? h('span', { style: { color: 'var(--text-3)' } }, '  ·  ' + (isEN() ? f.es : f.en)) : null, h('div', {}, f.sig + ' — ' + f.desc));
       return el;
     }));
   };
@@ -1174,10 +1177,10 @@ async function functionDialog() {
   if (!ok || !pick) return;
   if (editing) {
     const p = editorEl.selectionStart;
-    const ins = editorEl.value ? pick.es + '(' : '=' + pick.es + '(';
+    const ins = editorEl.value ? fnName(pick) + '(' : '=' + fnName(pick) + '(';
     editorEl.value = editorEl.value.slice(0, p) + ins + editorEl.value.slice(p);
     editorEl.setSelectionRange(p + ins.length, p + ins.length);
-  } else startEdit('=' + pick.es + '(', 'edit');
+  } else startEdit('=' + fnName(pick) + '(', 'edit');
   editorEl.focus(); fbar.value = editorEl.value; highlightRefs();
 }
 async function findDialog() {
@@ -1274,9 +1277,9 @@ function autoSum() {
   while (r >= 0 && typeof val(r, c) !== 'number') r--;
   const end = r;
   while (r >= 0 && typeof val(r, c) === 'number') r--;
-  if (end < 0) { startEdit('=SUMA()', 'edit'); editorEl.setSelectionRange(6, 6); return; }
+  if (end < 0) { startEdit(isEN() ? '=SUM()' : '=SUMA()', 'edit'); editorEl.setSelectionRange(isEN() ? 5 : 6, isEN() ? 5 : 6); return; }
   pushUndo();
-  setRaw(act.r, act.c, `=SUMA(${addr(r + 1, c)}:${addr(end, c)})`);
+  setRaw(act.r, act.c, `=${isEN() ? 'SUM' : 'SUMA'}(${addr(r + 1, c)}:${addr(end, c)})`);
   commitChange();
 }
 
@@ -1287,7 +1290,7 @@ function loadWorkbook(w, name, filePath, format) {
   if (editing) endEdit();
   wb = w; wb.active = Math.min(wb.active || 0, wb.sheets.length - 1);
   for (const s of wb.sheets) { s.charts ||= []; s.cf ||= []; s.colW ||= {}; s.rowH ||= {}; s.rows = Math.max(s.rows || 100, (usedRange(s)?.r2 || 0) + 20); s.cols = Math.max(s.cols || 26, (usedRange(s)?.c2 || 0) + 3); }
-  meta.name = name || 'Sin título'; meta.path = filePath || null; meta.format = format || 'asx';
+  meta.name = name || _t('Sin título'); meta.path = filePath || null; meta.format = format || 'asx';
   tb.setName(meta.name);
   undoStack = []; redoStack = []; clip = null; ants.style.display = 'none';
   sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; act = { r: 0, c: 0 }; anchor = { r: 0, c: 0 };
@@ -1442,7 +1445,7 @@ function setDirty(d) { dirty = d; tb.setDirty(d); astro.setDirty(d); document.ti
 async function newFromTemplate(t) {
   if (!(await confirmDiscard())) return;
   backstage.close();
-  loadWorkbook(t.build(), t.id === 'blank' ? 'Sin título' : t.name);
+  loadWorkbook(t.build(), t.id === 'blank' ? _t('Sin título') : _t(t.name));
 }
 
 /* ============================================================ Backstage */
@@ -1525,13 +1528,13 @@ window.addEventListener('resize', debounce(() => updateSelection(), 100));
 enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
 astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('sheets-recovery', { wb, name: meta.name, time: Date.now() }); }, 15000);
-loadWorkbook(SHEET_TEMPLATES[0].build(), 'Sin título');
+loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título'));
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
 else {
   const rec = await astro.store.get('sheets-recovery');
   if (rec?.wb) {
-    const ok = await modal({ title: 'Recuperar libro', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString('es-ES')}. ¿Quieres recuperarla?`),
+    const ok = await modal({ title: 'Recuperar libro', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}. ¿Quieres recuperarla?`),
       actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
     if (ok) { loadWorkbook(rec.wb, rec.name); setDirty(true); } else astro.store.set('sheets-recovery', null);
   } else backstage.open('new');

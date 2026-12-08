@@ -2,6 +2,7 @@
 
 ## 🆕 Novedades de la 1.0.4
 
+- 🌍 **AstroOffice en inglés**: todas las apps, el instalador y el launcher están ahora también en inglés. El idioma se elige solo según tu sistema y se cambia en *Acerca de → Idioma*, en la paleta de comandos (Ctrl+Shift+P → «Idioma») o en *Ajustes* del launcher. Fechas, números, plantillas y nombres de funciones de AstroSheets (SUM, IF…) se adaptan al idioma.
 - 💶 Nueva app: **AstroFinance** — finanzas personales: cuentas, ingresos y gastos por categoría, **presupuestos** mensuales, movimientos **periódicos**, gráficos, búsqueda y filtros, e importación/exportación **CSV** y **Excel** (.xlsx) con copia de seguridad.
 - 🖌️ Nueva app: **AstroDraw** — diseño gráfico al estilo Canva: tamaños para redes sociales, pósters y tarjetas, **plantillas**, 13 tipografías, formas, iconos, imágenes con filtros y recorte, degradados, capas, guías inteligentes y exportación a **PNG, JPG y PDF**.
 - 🎙️ Nueva app: **AstroAudio** — grabadora y editor de audio: graba del micrófono, corta, copia, pega, recorta, fundidos, normalizar, **efectos** (ecualizador, eco, reverb, velocidad, reducción de ruido, quitar silencios) con escucha previa, y exporta a **WAV y MP3**.
@@ -9,7 +10,22 @@
 - ✨ Launcher rediseñado: saludo, **buscador** (Ctrl+F), apps recientes, filtros (Instaladas, Oficina, Creatividad), tarjetas más grandes con el color de cada app, menú con «Mostrar en la carpeta» y «Reparar», y sección «Descubre más apps» para instalar las que te faltan con un clic.
 - 🛠️ Launcher: si una app no se puede abrir, ahora te lo dice y te ofrece repararla en lugar de no hacer nada.
 
-**AstroOffice**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.
+## 🇬🇧 In English
+
+AstroOffice is a free, open-source office and creative suite for Windows, macOS and Linux: word processor, spreadsheets, presentations, notes, email, calendar, PDF, whiteboard, finance, video, photo, graphic design and audio. **It is now available in English**: the language follows your system, and you can change it in *About → Language*, in the command palette (Ctrl+Shift+P → “Language”) or in the launcher *Settings*.
+
+**What's new in 1.0.4**
+
+- 🌍 **AstroOffice in English**: every app, the installer and the launcher. The language follows your system and can be changed in *About → Language*.
+- 💶 New app: **AstroFinance** — personal finance with accounts, budgets, recurring transactions, charts and CSV/Excel import and export.
+- 🖌️ New app: **AstroDraw** — Canva-style graphic design with templates, fonts, shapes, icons and images; exports to PNG, JPG and PDF.
+- 🎙️ New app: **AstroAudio** — audio recorder and editor with effects; exports to WAV and MP3.
+- 🖱️ Launcher: fixed the “Open” and “Repair” buttons that did not respond on Windows for some apps (such as AstroMail).
+- ✨ Redesigned launcher with search, recent apps, filters and one-click install of the apps you do not have yet.
+
+**Download:** get the full installer below (Windows: [AstroOffice-Setup-1.0.4-win-x64.exe](https://github.com/AstroSoftwareMoon/AstroOffice/releases/download/v1.0.4/AstroOffice-Setup-1.0.4-win-x64.exe)) and choose the apps you want, or download each app separately from the table. Everything runs on your computer; your files are never uploaded.
+
+**AstroOffice**: una suite ofimática y creativa gratuita, de código abierto, en español e inglés y con modo claro y oscuro, para Windows, macOS y Linux.
 
 ## ✨ Qué incluye
 

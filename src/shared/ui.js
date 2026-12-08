@@ -2,6 +2,10 @@
 import { icons, createElement } from 'lucide';
 import { APPS, appIconSVG, suiteIconSVG, iconDataURL, SUITE } from './brand.js';
 import { astro } from './bridge.js';
+import { t, tr, startDOMTranslation, getLang, isEN, locale, dec, translateDeep, translateHTML } from './i18n.js';
+
+export { t, tr, getLang, isEN, locale, dec, translateDeep, translateHTML };
+startDOMTranslation();
 
 /* ------------------------------------------------------------------ DOM */
 export function h(tag, props = {}, ...children) {
@@ -71,10 +75,10 @@ export async function cycleTheme() {
 }
 
 /* ------------------------------------------------------------- Title bar */
-export function Titlebar({ appId, docName = 'Sin título', onRename, quick = [], right = [] }) {
+export function Titlebar({ appId, docName = t('Sin título'), onRename, quick = [], right = [] }) {
   const app = APPS[appId];
   const input = h('input', { value: docName, spellcheck: false, title: 'Cambiar nombre del documento' });
-  input.addEventListener('change', () => onRename && onRename(input.value.trim() || 'Sin título'));
+  input.addEventListener('change', () => onRename && onRename(input.value.trim() || t('Sin título')));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
   const maxBtn = h('button', { title: 'Maximizar', onclick: () => astro.win.toggleMaximize() }, icon('square'));
   const el = h('header', { class: 'titlebar' },
@@ -302,6 +306,7 @@ export function toast(msg, type = 'info', ic) {
 
 /* ------------------------------------------------------- Command palette */
 export function commandPalette(commands) {
+  if (astro.setLang && !commands.some((c) => c.lang)) commands = [...commands, { lang: true, label: 'Idioma (Language)', icon: 'languages', keywords: 'idioma language english español ingles', run: () => languageDialog() }];
   let sel = 0;
   const input = h('input', { placeholder: 'Escribe un comando… (p. ej. «exportar», «tabla», «tema»)' });
   const list = h('div', { class: 'palette-list' });
@@ -317,7 +322,7 @@ export function commandPalette(commands) {
   const runCmd = (c) => { bd.remove(); setTimeout(() => c.run(), 10); };
   input.addEventListener('input', () => {
     const q = norm(input.value.trim());
-    filtered = commands.filter((c) => norm(c.label + ' ' + (c.keywords || '')).includes(q));
+    filtered = commands.filter((c) => norm(c.label + ' ' + tr(c.label) + ' ' + (c.keywords || '')).includes(q));
     sel = 0; render();
   });
   input.addEventListener('keydown', (e) => {
@@ -345,10 +350,33 @@ export async function aboutDialog(appId) {
       h('p', { style: { marginBottom: '4px' } }, `Parte de la suite ${SUITE.name} — ${SUITE.tagline}.`),
       h('div', { class: 'about-apps' }, ['suite', ...Object.keys(APPS)].map((id) => h('img', { src: appIconURL(id), title: id === 'suite' ? SUITE.name : APPS[id].name })))),
     actions: [
+      ...(astro.setLang ? [{ label: 'Idioma (Language)', onClick: () => { languageDialog(); return false; } }] : []),
       { label: 'Ver en GitHub', onClick: () => { astro.openExternal(`https://github.com/${SUITE.repo}`); return false; } },
       { label: 'Descargar otras apps', onClick: () => { astro.openExternal(`https://github.com/${SUITE.repo}/releases/latest`); return false; } },
       { label: 'Cerrar', primary: true, value: true }],
   });
+}
+
+/* -------------------------------------------------------------- Idioma
+   Español o inglés para toda la suite. Se aplica al reiniciar la app.      */
+export async function languageDialog(api = astro) {
+  const cur = api.lang?.pref || 'auto';
+  let pick = cur;
+  const opt = (val, label, sub) => h('label', { class: 'lang-opt' + (val === cur ? ' on' : '') },
+    h('input', { type: 'radio', name: 'astro-lang', value: val, checked: val === cur, onchange: (e) => { pick = val; e.target.closest('.lang-list').querySelectorAll('.lang-opt').forEach((x) => x.classList.toggle('on', x.contains(e.target))); } }),
+    h('span', { class: 'lang-txt' }, h('b', val === 'auto' ? {} : { 'data-i18n-skip': '' }, label), sub ? h('small', {}, sub) : null));
+  const body = h('div', { class: 'lang-list' },
+    opt('auto', 'Automático', 'Usa el idioma de tu sistema'),
+    opt('es', 'Español', null),
+    opt('en', 'English', null),
+    h('p', { class: 'lang-note' }, 'El idioma se aplica a todas las apps de AstroOffice. La app se reiniciará para cambiarlo.'));
+  const ok = await modal({ title: 'Idioma (Language)', icon: 'languages', body, cls: 'lang-modal',
+    actions: [{ label: 'Cancelar', value: false }, { label: 'Aplicar y reiniciar', primary: true, value: true }] });
+  if (!ok || pick === cur) return;
+  const before = getLang();
+  const now = await api.setLang(pick);
+  if (now !== before) api.relaunch();
+  else toast(pick === 'auto' ? 'Se usará el idioma del sistema' : 'Idioma guardado', 'success', 'languages');
 }
 
 /* ------------------------------------------------------------- Backstage
@@ -393,7 +421,7 @@ export function recentSection(appId, openPath) {
     for (const r of list) {
       box.append(h('div', { class: 'recent-item', onclick: () => openPath(r.path) },
         h('span', { class: 'ri-ico' }, icon('file-text')),
-        h('div', {}, h('div', { style: { fontWeight: 600 } }, r.name), h('div', { class: 'ri-path' }, r.path)),
+        h('div', { 'data-i18n-skip': '' }, h('div', { style: { fontWeight: 600 } }, r.name), h('div', { class: 'ri-path' }, r.path)),
         h('span', { style: { marginLeft: 'auto', color: 'var(--text-3)', fontSize: '12px' } }, new Date(r.time).toLocaleString())));
     }
     main.append(box, h('button', { class: 'btn outline', style: { marginTop: '14px' }, onclick: async () => { await astro.recent.clear(); main.replaceChildren(); recentSection(appId, openPath)(main); } }, icon('trash-2'), 'Limpiar lista'));

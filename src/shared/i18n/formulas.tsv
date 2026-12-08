@@ -1,0 +1,86 @@
+Suma de valores	Sum of values
+Media aritmética	Arithmetic mean
+Valor mínimo	Minimum value
+Valor máximo	Maximum value
+Cuenta celdas con números	Counts cells with numbers
+Cuenta celdas no vacías	Counts non-empty cells
+Cuenta celdas vacías	Counts empty cells
+Multiplica valores	Multiplies values
+Mediana	Median
+Valor más frecuente	Most frequent value
+Desviación estándar (muestra)	Standard deviation (sample)
+Varianza (muestra)	Variance (sample)
+k-ésimo valor mayor	k-th largest value
+k-ésimo valor menor	k-th smallest value
+Posición de un número en una lista	Rank of a number in a list
+Suma si se cumple un criterio	Sums if a criterion is met
+Cuenta si se cumple un criterio	Counts if a criterion is met
+Promedio si se cumple un criterio	Averages if a criterion is met
+Suma con varios criterios	Sum with several criteria
+Cuenta con varios criterios	Count with several criteria
+Devuelve un valor u otro según una condición	Returns one value or another depending on a condition
+Valor alternativo si hay error	Alternative value on error
+Varias condiciones	Several conditions
+Verdadero si todos lo son	True if all are true
+Verdadero si alguno lo es	True if any is true
+Invierte un valor lógico	Inverts a logical value
+O exclusivo	Exclusive OR
+Valor absoluto	Absolute value
+Redondea a n decimales	Rounds to n decimals
+Redondea hacia arriba	Rounds up
+Redondea hacia abajo	Rounds down
+Parte entera	Integer part
+Trunca decimales	Truncates decimals
+Redondea al múltiplo superior	Rounds up to a multiple
+Redondea al múltiplo inferior	Rounds down to a multiple
+Resto de la división	Remainder of a division
+Potencia	Power
+Raíz cuadrada	Square root
+e elevado a un número	e raised to a power
+Logaritmo natural	Natural logarithm
+Logaritmo en base 10	Base-10 logarithm
+Número π	The number π
+Número aleatorio entre 0 y 1	Random number between 0 and 1
+Entero aleatorio entre dos valores	Random integer between two values
+Signo de un número	Sign of a number
+Suma de productos de rangos	Sum of products of ranges
+Une textos	Joins text
+Une textos con un delimitador	Joins text with a delimiter
+Número de caracteres	Number of characters
+Convierte a mayúsculas	Converts to uppercase
+Convierte a minúsculas	Converts to lowercase
+Primera letra en mayúscula	Capitalizes each word
+Quita espacios sobrantes	Removes extra spaces
+Caracteres de la izquierda	Characters from the left
+Caracteres de la derecha	Characters from the right
+Extrae caracteres	Extracts characters
+Posición de un texto (distingue mayúsculas)	Position of a text (case-sensitive)
+Posición de un texto	Position of a text
+Sustituye texto	Substitutes text
+Repite un texto	Repeats a text
+Da formato a un número	Formats a number
+Convierte texto en número	Converts text to a number
+¿Es un número?	Is it a number?
+¿Es texto?	Is it text?
+¿Está vacía?	Is it empty?
+¿Es un error?	Is it an error?
+Fecha actual	Current date
+Fecha y hora actuales	Current date and time
+Crea una fecha	Creates a date
+Año de una fecha	Year of a date
+Mes de una fecha	Month of a date
+Día de una fecha	Day of a date
+Día de la semana (1 = domingo)	Day of the week (1 = Sunday)
+Días entre dos fechas	Days between two dates
+Suma meses a una fecha	Adds months to a date
+Busca en la primera columna	Looks up in the first column
+Busca en la primera fila	Looks up in the first row
+Búsqueda flexible	Flexible lookup
+Valor en una posición	Value at a position
+Posición de un valor	Position of a value
+Elige un valor de una lista	Chooses a value from a list
+Número de filas	Number of rows
+Número de columnas	Number of columns
+Pago de un préstamo	Loan payment
+Valor futuro de una inversión	Future value of an investment
+Valor neto actual	Net present value

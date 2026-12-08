@@ -5,6 +5,7 @@ const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
   '1.0.4': [
+    '🌍 **AstroOffice en inglés**: todas las apps, el instalador y el launcher están ahora también en inglés. El idioma se elige solo según tu sistema y se cambia en *Acerca de → Idioma*, en la paleta de comandos (Ctrl+Shift+P → «Idioma») o en *Ajustes* del launcher. Fechas, números, plantillas y nombres de funciones de AstroSheets (SUM, IF…) se adaptan al idioma.',
     '💶 Nueva app: **AstroFinance** — finanzas personales: cuentas, ingresos y gastos por categoría, **presupuestos** mensuales, movimientos **periódicos**, gráficos, búsqueda y filtros, e importación/exportación **CSV** y **Excel** (.xlsx) con copia de seguridad.',
     '🖌️ Nueva app: **AstroDraw** — diseño gráfico al estilo Canva: tamaños para redes sociales, pósters y tarjetas, **plantillas**, 13 tipografías, formas, iconos, imágenes con filtros y recorte, degradados, capas, guías inteligentes y exportación a **PNG, JPG y PDF**.',
     '🎙️ Nueva app: **AstroAudio** — grabadora y editor de audio: graba del micrófono, corta, copia, pega, recorta, fundidos, normalizar, **efectos** (ecualizador, eco, reverb, velocidad, reducción de ruido, quitar silencios) con escucha previa, y exporta a **WAV y MP3**.',
@@ -38,13 +39,34 @@ const CHANGES = {
     '🛠️ Correcciones para compilar en Windows y macOS.',
   ],
 };
+// Resumen en inglés de las novedades (desde la 1.0.4).
+const CHANGES_EN = {
+  '1.0.4': [
+    '🌍 **AstroOffice in English**: every app, the installer and the launcher. The language follows your system and can be changed in *About → Language*.',
+    '💶 New app: **AstroFinance** — personal finance with accounts, budgets, recurring transactions, charts and CSV/Excel import and export.',
+    '🖌️ New app: **AstroDraw** — Canva-style graphic design with templates, fonts, shapes, icons and images; exports to PNG, JPG and PDF.',
+    '🎙️ New app: **AstroAudio** — audio recorder and editor with effects; exports to WAV and MP3.',
+    '🖱️ Launcher: fixed the “Open” and “Repair” buttons that did not respond on Windows for some apps (such as AstroMail).',
+    '✨ Redesigned launcher with search, recent apps, filters and one-click install of the apps you do not have yet.',
+  ],
+};
 const base = `https://github.com/AstroSoftwareMoon/AstroOffice/releases/download/v${v}`;
+// Desde la 1.0.4 la suite también está en inglés.
+const atLeast = (a, b) => { const x = a.split(/[.-]/).map(Number); const y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; return true; };
+const english = atLeast(v, '1.0.4');
+const EN = `## 🇬🇧 In English
+
+AstroOffice is a free, open-source office and creative suite for Windows, macOS and Linux: word processor, spreadsheets, presentations, notes, email, calendar, PDF, whiteboard, finance, video, photo, graphic design and audio. **It is now available in English**: the language follows your system, and you can change it in *About → Language*, in the command palette (Ctrl+Shift+P → “Language”) or in the launcher *Settings*.
+
+${CHANGES_EN[v] ? `**What's new in ${v}**\n\n${CHANGES_EN[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}**Download:** get the full installer below (Windows: [AstroOffice-Setup-${v}-win-x64.exe](${base}/AstroOffice-Setup-${v}-win-x64.exe)) and choose the apps you want, or download each app separately from the table. Everything runs on your computer; your files are never uploaded.
+
+`;
 const rows = Object.values(APPS).map((a) =>
   `| **${a.name}** — ${a.kind} | [Instalador .exe](${base}/${a.name}-Setup-${v}-win-x64.exe) · [.zip](${base}/${a.name}-${v}-win-x64.zip) | [Apple Silicon](${base}/${a.name}-${v}-mac-arm64.dmg) · [Intel](${base}/${a.name}-${v}-mac-x64.dmg) | [AppImage](${base}/${a.name}-${v}-linux-x86_64.AppImage) · [.zip](${base}/${a.name}-${v}-linux-x64.zip) |`);
 
 console.log(`![AstroOffice](https://raw.githubusercontent.com/AstroSoftwareMoon/AstroOffice/v${v}/docs/images/banner.png)
 
-${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}**${v === '1.0.0' ? 'La primera versión de AstroOffice' : 'AstroOffice'}**: una suite ofimática y creativa gratuita, de código abierto, en español y con modo claro y oscuro, para Windows, macOS y Linux.
+${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}${english ? EN : ''}**${v === '1.0.0' ? 'La primera versión de AstroOffice' : 'AstroOffice'}**: una suite ofimática y creativa gratuita, de código abierto, ${english ? 'en español e inglés' : 'en español'} y con modo claro y oscuro, para Windows, macOS y Linux.
 
 ## ✨ Qué incluye
 

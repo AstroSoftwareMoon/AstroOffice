@@ -1,0 +1,133 @@
+mié	Wed
+sáb	Sat
+Sin aviso	No reminder
+A la hora	At the time
+5 minutos antes	5 minutes before
+10 minutos antes	10 minutes before
+15 minutos antes	15 minutes before
+30 minutos antes	30 minutes before
+1 hora antes	1 hour before
+2 horas antes	2 hours before
+1 día antes	1 day before
+1 semana antes	1 week before
+No se repite	Doesn't repeat
+Cada día	Every day
+Cada semana	Every week
+Cada mes	Every month
+Cada año	Every year
+Personal	Personal
+Trabajo	Work
+Familia	Family
+Cumpleaños	Birthdays
+Reunión de equipo	Team meeting
+Sala Andrómeda	Andromeda room
+Revisión de diseño	Design review
+Videollamada	Video call
+Traer los prototipos de AstroOffice.	Bring the AstroOffice prototypes.
+Comida con clientes	Lunch with clients
+Restaurante Órbita	Órbita restaurant
+Gimnasio	Gym
+Dentista	Dentist
+Clínica Estrella	Estrella clinic
+Cena familiar	Family dinner
+Casa de los abuelos	Grandparents' house
+Excursión a la montaña	Mountain hike
+🎂 Cumpleaños de Ana	🎂 Ana's birthday
+Entrega del proyecto	Project delivery
+Agenda	Calendar
+Nuevo evento ({0}+N)	New event ({0}+N)
+Importar .ics	Import .ics
+Exportar .ics	Export .ics
+Paleta de comandos (Ctrl+K)	Command palette (Ctrl+K)
+Cambiar tema	Change theme
+Acerca de	About
+Buscar eventos…	Search events…
+Hoy	Today
+Anterior	Previous
+Siguiente	Next
+Recordatorios activos mientras la agenda esté abierta	Reminders are active while the calendar is open
+Día	Day
+Semana	Week
+Mes	Month
+Lista	List
+Nuevo evento	New event
+Mis calendarios	My calendars
+Nuevo calendario	New calendar
+Editar calendario	Edit calendar
+Mostrar solo este	Show only this one
+Exportar a .ics	Export to .ics
+Eliminar calendario	Delete calendar
+Hoy y mañana	Today and tomorrow
+Mañana	Tomorrow
+· todo el día	· all day
+Nada programado. ¡Disfruta! ✨	Nothing scheduled. Enjoy! ✨
+Ver el día	View day
++{0} más	+{0} more
+{0} eventos este mes	{0} events this month
+todo el día	all day
+esta semana	this week
+este día	this day
+Duración actualizada	Duration updated
+Serie de eventos movida	Event series moved
+Evento movido	Event moved
+Resultados para «{0}»	Results for “{0}”
+Próximos 60 días	Next 60 days
+Todo el día	All day
+No hay eventos que coincidan.	No matching events.
+No hay eventos en los próximos 60 días.	No events in the next 60 days.
+(cada {0})	(every {0})
+hasta el {0}	until {0}
+Eliminar	Delete
+Duplicar	Duplicate
+Editar	Edit
+(copia)	(copy)
+{0} (copia)	{0} (copy)
+Evento duplicado	Event duplicated
+Eliminar evento repetido	Delete recurring event
+«{0}» se repite. ¿Qué quieres eliminar?	“{0}” repeats. What do you want to delete?
+Cancelar	Cancel
+Solo este	Only this one
+Toda la serie	The whole series
+Se eliminó esta repetición	This occurrence was deleted
+Eliminar evento	Delete event
+¿Eliminar «{0}»?	Delete “{0}”?
+Evento eliminado	Event deleted
+Añade un título	Add a title
+Repetir hasta (opcional)	Repeat until (optional)
+Hasta (opcional)	Until (optional)
+Añade una ubicación	Add a location
+Notas	Notes
+Color del calendario	Calendar color
+Guardar	Save
+El final no puede ser anterior al inicio	The end can't be before the start
+Editar evento	Edit event
+Empieza	Starts
+Termina	Ends
+Repetir	Repeat
+Aviso	Reminder
+Calendario	Calendar
+Color	Color
+Ubicación	Location
+Evento actualizado	Event updated
+Evento creado	Event created
+Nombre del calendario	Calendar name
+Debe quedar al menos un calendario	There must be at least one calendar
+Se eliminará «{0}» y sus {1} eventos.	“{0}” and its {1} events will be deleted.
+Calendario iCalendar	iCalendar calendar
+El archivo no contiene eventos	The file contains no events
+Importado	Imported
+{0} eventos importados en «{1}»	{0} events imported into “{1}”
+No se pudo importar:	Couldn't import:
+No se pudo importar: {0}	Couldn't import: {0}
+Ir a hoy	Go to today
+Vista: día	View: day
+Vista: semana	View: week
+Vista: mes	View: month
+Vista: lista	View: list
+Exportar todo a .ics	Export everything to .ics
+Buscar	Search
+Imprimir	Print
+Cambiar tema claro/oscuro	Toggle light/dark theme
+Acerca de AstroAgenda	About AstroAgenda
+Arrastra un archivo .ics	Drag an .ics file
+hoy	today

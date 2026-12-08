@@ -1,7 +1,8 @@
+import { t as _t } from '../../shared/i18n.js';
 import './photo.css';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, menuPopover, closePopover, contextMenu,
-  commandPalette, aboutDialog, debounce, fileBase, extOf, decodeText, modKey,
+  commandPalette, aboutDialog, debounce, fileBase, extOf, decodeText, modKey, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -15,7 +16,7 @@ function makeCanvas(w, hh) { const c = document.createElement('canvas'); c.width
 function cloneCanvas(src) { const c = makeCanvas(src.width, src.height); c.getContext('2d').drawImage(src, 0, 0); return c; }
 
 let doc = null;
-let meta = { name: 'Sin título', path: null };
+let meta = { name: _t('Sin título'), path: null };
 let dirty = false;
 let zoom = 1;
 let history = []; let hIndex = -1;
@@ -37,8 +38,8 @@ const opts = {
   select: { mode: 'rect' },
 };
 
-function newDoc(w, hh, background = '#ffffff', name = 'Sin título') {
-  const base = { id: uid(), name: 'Fondo', canvas: makeCanvas(w, hh), visible: true, opacity: 1, blend: 'source-over', locked: false };
+function newDoc(w, hh, background = '#ffffff', name = _t('Sin título')) {
+  const base = { id: uid(), name: _t('Fondo'), canvas: makeCanvas(w, hh), visible: true, opacity: 1, blend: 'source-over', locked: false };
   if (background) { const g = base.canvas.getContext('2d'); g.fillStyle = background; g.fillRect(0, 0, w, hh); }
   doc = { w, hh, layers: [base], active: base.id };
   meta = { name, path: null };
@@ -385,7 +386,7 @@ overlay.addEventListener('pointerdown', (e) => {
     onMove = (ev) => { q = pt(ev); drawOverlay((g) => { g.save(); if (sel) clipSel(g); g.globalAlpha = 0.85; paint(g, p0, q, ev.shiftKey); g.restore(); }); q.shift = ev.shiftKey; };
     onUp = () => {
       if (Math.hypot(q.x - p0.x, q.y - p0.y) < 2) { drawOverlay(); return; }
-      if (t === 'shape') { addLayer('Forma', false); }
+      if (t === 'shape') { addLayer(_t('Forma'), false); }
       const l = editable(); const g = l.canvas.getContext('2d');
       g.save(); if (sel) clipSel(g); paint(g, p0, q, q.shift); g.restore();
       drawOverlay(); render(); commit(t === 'gradient' ? 'Degradado' : 'Forma');
@@ -468,7 +469,7 @@ async function addTextAt(p) {
   const ok = await modal({ title: 'Añadir texto', icon: 'type', body: h('div', { class: 'field' }, h('label', {}, `Fuente: ${opts.text.font.replace(/'| Variable/g, '')} · ${opts.text.size} px · color principal`), ta),
     actions: [{ label: 'Cancelar', value: false }, { label: 'Añadir', primary: true, value: true }] });
   if (!ok || !ta.value.trim()) return;
-  addLayer('Texto: ' + ta.value.trim().slice(0, 18), false);
+  addLayer(_t('Texto') + ': ' + ta.value.trim().slice(0, 18), false);
   const l = editable(); const g = l.canvas.getContext('2d');
   const o = opts.text;
   g.font = `${o.bold ? 800 : 400} ${o.size}px ${o.font}, sans-serif`; g.fillStyle = fg; g.textBaseline = 'top';
@@ -519,7 +520,7 @@ function magicWand(x0, y0) {
   const tint = makeCanvas(W, Hh); const tg = tint.getContext('2d'); tg.fillStyle = 'rgba(80,120,255,0.18)'; tg.fill(path);
   sel = { path, outline, tint, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, inverted: false };
   drawOverlay(); updateSelInfo();
-  toast(`Seleccionados ${count.toLocaleString('es')} píxeles`, 'info', 'wand-sparkles');
+  toast(`Seleccionados ${count.toLocaleString(locale())} píxeles`, 'info', 'wand-sparkles');
 }
 
 /* ============================================================ Transformar y efectos de capa */
@@ -567,7 +568,7 @@ function layerViaCopy() {
   const src = layer();
   const c = makeCanvas(doc.w, doc.hh); const g = c.getContext('2d');
   g.save(); if (sel) clipSel(g); g.drawImage(src.canvas, 0, 0); g.restore();
-  insertLayer({ id: uid(), name: src.name + ' (copia)', canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false });
+  insertLayer({ id: uid(), name: src.name + _t(' (copia)'), canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false });
   commit('Capa vía copiar');
 }
 function cropTo(r) {
@@ -584,11 +585,11 @@ function applyCrop() { if (cropRect) cropTo(cropRect); else toast('Dibuja primer
 /* ============================================================ Capas */
 function insertLayer(l, above = true) { doc.layers.splice(activeIdx() + (above ? 1 : 0), 0, l); doc.active = l.id; renderLayers(); render(); }
 function addLayer(name, doCommit = true) {
-  let n = doc.layers.length; while (doc.layers.some((l) => l.name === 'Capa ' + n)) n++;
-  insertLayer({ id: uid(), name: name || 'Capa ' + n, canvas: makeCanvas(doc.w, doc.hh), visible: true, opacity: 1, blend: 'source-over', locked: false });
+  let n = doc.layers.length; while (doc.layers.some((l) => l.name === _t('Capa {0}', n))) n++;
+  insertLayer({ id: uid(), name: name || _t('Capa {0}', n), canvas: makeCanvas(doc.w, doc.hh), visible: true, opacity: 1, blend: 'source-over', locked: false });
   if (doCommit) commit('Nueva capa');
 }
-function duplicateLayer() { const l = layer(); insertLayer({ ...l, id: uid(), name: l.name + ' copia', canvas: cloneCanvas(l.canvas) }); commit('Duplicar capa'); }
+function duplicateLayer() { const l = layer(); insertLayer({ ...l, id: uid(), name: l.name + _t(' (copia)'), canvas: cloneCanvas(l.canvas) }); commit('Duplicar capa'); }
 function deleteLayer() {
   if (doc.layers.length === 1) { toast('El documento necesita al menos una capa', 'error'); return; }
   const i = activeIdx(); doc.layers.splice(i, 1); doc.active = doc.layers[Math.max(0, i - 1)].id; renderLayers(); render(); commit('Eliminar capa');
@@ -603,7 +604,7 @@ function mergeDown() {
 }
 function flatten() {
   const c = makeCanvas(doc.w, doc.hh); composite(c.getContext('2d'), { withStroke: false });
-  const l = { id: uid(), name: 'Fondo', canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false };
+  const l = { id: uid(), name: _t('Fondo'), canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false };
   doc.layers = [l]; doc.active = l.id; renderLayers(); render(); commit('Acoplar imagen');
 }
 async function renameLayer(l) {
@@ -618,7 +619,7 @@ function renderLayers() {
   layersEl.replaceChildren(...[...doc.layers].reverse().map((l) => {
     const th = makeCanvas(88, 68); thumbCache.set(l, th);
     const el = h('div', { class: 'layer' + (l.id === doc.active ? ' on' : '') + (l.visible ? '' : ' hidden'), onclick: () => { doc.active = l.id; renderLayers(); } },
-      h('div', { class: 'lthumb' }, th), h('span', { class: 'lname', ondblclick: () => renameLayer(l) }, l.name),
+      h('div', { class: 'lthumb' }, th), h('span', { class: 'lname', 'data-i18n-skip': '', ondblclick: () => renameLayer(l) }, l.name),
       h('button', { class: 'icon-btn', title: l.locked ? 'Desbloquear' : 'Bloquear', onclick: (e) => { e.stopPropagation(); l.locked = !l.locked; renderLayers(); } }, icon(l.locked ? 'lock' : 'lock-open', 14)),
       h('button', { class: 'icon-btn', title: l.visible ? 'Ocultar' : 'Mostrar', onclick: (e) => { e.stopPropagation(); l.visible = !l.visible; renderLayers(); render(); commit(l.visible ? 'Mostrar capa' : 'Ocultar capa'); } }, icon(l.visible ? 'eye' : 'eye-off', 14)));
     el.addEventListener('contextmenu', (e) => { doc.active = l.id; renderLayers(); contextMenu(e, [
@@ -868,7 +869,7 @@ async function pasteImage(blobArg) {
     if (!blob) { toast('No hay ninguna imagen en el portapapeles', 'info'); return; }
     const bmp = await createImageBitmap(blob);
     const c = makeCanvas(doc.w, doc.hh); c.getContext('2d').drawImage(bmp, Math.round((doc.w - bmp.width) / 2), Math.round((doc.hh - bmp.height) / 2));
-    insertLayer({ id: uid(), name: 'Imagen pegada', canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false }); commit('Pegar');
+    insertLayer({ id: uid(), name: _t('Imagen pegada'), canvas: c, visible: true, opacity: 1, blend: 'source-over', locked: false }); commit('Pegar');
   } catch { toast('No se pudo pegar la imagen', 'error'); }
 }
 document.addEventListener('paste', (e) => {

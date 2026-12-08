@@ -97,7 +97,7 @@ const SETUP = {
   const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
   for (const [id, setup] of Object.entries(SETUP)) {
     if (only && !only.includes(id)) continue;
-    const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', id, 'main.js'), '--no-sandbox'] });
+    const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', id, 'main.js'), '--no-sandbox'], env: { ...process.env, ASTRO_LANG: process.env.ASTRO_LANG || 'es' } });
     const win = await app.firstWindow();
     await win.setViewportSize({ width: 1440, height: 900 });
     await win.waitForTimeout(2200);

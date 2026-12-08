@@ -1,7 +1,8 @@
+import { t as _t } from '../../shared/i18n.js';
 import './clip.css';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, contextMenu, menuPopover,
-  commandPalette, aboutDialog, debounce, fileBase, extOf, decodeText, modKey,
+  commandPalette, aboutDialog, debounce, fileBase, extOf, decodeText, modKey, locale, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -23,7 +24,7 @@ const FILTERS = {
   dream: { name: 'Sueño', f: { blur: 1, brightness: 108, saturate: 120 } }, retro: { name: 'Retro', f: { sepia: 45, contrast: 90, saturate: 140, hue: -10 } },
   noir: { name: 'Noir', f: { grayscale: 100, contrast: 160, brightness: 85 } },
 };
-const TEXT_PRESETS = [
+const TEXT_PRESETS = translateDeep([
   { name: 'Título', style: { font: "'Montserrat Variable'", size: 84, weight: 800, color: '#ffffff', y: 50, shadow: true, anim: 'zoom' }, text: 'Tu gran título' },
   { name: 'Subtítulo', style: { font: "'Inter Variable'", size: 38, weight: 600, color: '#ffffff', y: 86, box: 'rgba(0,0,0,0.55)', anim: 'fade' }, text: 'Un subtítulo legible' },
   { name: 'Tercio inferior', style: { font: "'Montserrat Variable'", size: 40, weight: 700, color: '#ffffff', y: 80, x: 8, align: 'left', bar: '#22d3ee', anim: 'slide' }, text: 'Laura Martínez\nDirectora creativa' },
@@ -33,11 +34,11 @@ const TEXT_PRESETS = [
   { name: 'Cita', style: { font: "'Playfair Display Variable'", size: 54, weight: 600, color: '#ffffff', y: 50, italic: true, box: 'rgba(0,0,0,0.45)', anim: 'fade' }, text: '«Lo esencial es invisible\na los ojos»' },
   { name: 'Contador', style: { font: "'Montserrat Variable'", size: 160, weight: 800, color: '#ffffff', y: 50, shadow: true, anim: 'zoom' }, text: '3' },
   { name: 'Máquina de escribir', style: { font: "'JetBrains Mono Variable'", size: 44, weight: 500, color: '#a7f3d0', y: 50, anim: 'type' }, text: 'Había una vez…' },
-];
+]);
 
 /* ============================================================ Estado */
 let project = newProject();
-let meta = { name: 'Sin título', path: null };
+let meta = { name: _t('Sin título'), path: null };
 let t = 0; let playing = false; let playT0 = 0; let wall0 = 0;
 let pps = 60; // píxeles por segundo
 let selId = null;
@@ -143,7 +144,7 @@ function renderLeft() {
           h('div', { class: 'mthumb', style: thumbs.get(m.id) ? { backgroundImage: `url(${thumbs.get(m.id)})` } : {} }, thumbs.get(m.id) ? null : icon(m.type === 'audio' ? 'music' : m.type === 'image' ? 'image' : 'film', 26)),
           m.type !== 'image' ? h('span', { class: 'mdur' }, fmtTime(m.duration || 0, false)) : null,
           h('button', { class: 'madd', title: 'Añadir a la línea de tiempo', onclick: (e) => { e.stopPropagation(); addMediaClip(m); } }, icon('plus')),
-          h('div', { class: 'mname' }, m.name));
+          h('div', { class: 'mname', 'data-i18n-skip': '' }, m.name));
         card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-astro-media', m.id); });
         card.addEventListener('dblclick', () => addMediaClip(m));
         card.addEventListener('contextmenu', (e) => contextMenu(e, [{ label: 'Añadir a la línea de tiempo', icon: 'plus', onClick: () => addMediaClip(m) }, { label: 'Quitar del proyecto', icon: 'trash-2', danger: true, onClick: () => removeMedia(m) }]));
@@ -383,7 +384,7 @@ function draw() {
   for (const c of act.filter((x) => x.type === 'text')) drawText(c, t);
   if (!project.clips.length) {
     ctx.save(); ctx.fillStyle = '#7b809e'; ctx.font = "600 30px 'Inter Variable', sans-serif"; ctx.textAlign = 'center';
-    ctx.fillText('Importa videos, imágenes o música para empezar', W / 2, H / 2); ctx.restore();
+    ctx.fillText(_t('Importa videos, imágenes o música para empezar'), W / 2, H / 2); ctx.restore();
   }
 }
 function loop() {
@@ -447,7 +448,7 @@ function renderTimeline() {
 function clipEl(c) {
   const m = mediaOf(c);
   const el = h('div', { class: `clip ${c.type}${c.id === selId ? ' sel' : ''}`, dataset: { id: c.id }, style: { left: c.start * pps + 'px', width: Math.max(8, c.dur * pps) + 'px' } },
-    h('div', { class: 'trim l' }), h('span', {}, c.type === 'text' ? '✦ ' + (c.props.text || '').split('\n')[0] : c.name),
+    h('div', { class: 'trim l' }), h('span', { 'data-i18n-skip': '' }, c.type === 'text' ? '✦ ' + (c.props.text || '').split('\n')[0] : c.name),
     c.props.fadeIn || c.props.fadeOut ? h('span', { class: 'fadebadge' }, '◐') : null, h('div', { class: 'trim r' }));
   if (m && thumbs.get(m.id) && c.type !== 'audio') el.style.backgroundImage = `url(${thumbs.get(m.id)})`;
   el.addEventListener('mousedown', (e) => clipDrag(e, c));
@@ -764,7 +765,7 @@ function openPalette() {
 async function newProjectCmd() {
   if (!(await confirmDiscard())) return;
   pause(); els.clear(); audioNodes.clear(); thumbs.clear();
-  project = newProject(); meta = { name: 'Sin título', path: null }; tb.setName(meta.name);
+  project = newProject(); meta = { name: _t('Sin título'), path: null }; tb.setName(meta.name);
   undoStack = []; redoStack = []; selId = null; t = 0; resizeCanvas(); renderAll(); setDirty(false);
 }
 document.addEventListener('keydown', (e) => {

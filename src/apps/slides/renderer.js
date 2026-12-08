@@ -1,10 +1,11 @@
+import { t as _t } from '../../shared/i18n.js';
 import './slides.css';
 import DOMPurify from 'dompurify';
 import PptxGenJS from 'pptxgenjs';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, popover, closePopover, contextMenu,
   menuPopover, colorPopover, commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText,
-  readImageFile, modKey,
+  readImageFile, modKey, locale, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { importPptx } from './pptx-import.js';
@@ -12,7 +13,7 @@ import { W, H, THEMES, themeCSS, themeBackgroundPNG, GRADIENTS, gradCSS, LAYOUTS
 
 /* ============================================================ Estado */
 let pres = { theme: 'minimal', slides: [newSlide('title')] };
-const meta = { name: 'Sin título', path: null };
+const meta = { name: _t('Sin título'), path: null };
 let cur = 0;
 let selId = null;
 let editingId = null;
@@ -54,7 +55,7 @@ function slideBgCSS(s, t = theme()) {
 }
 function renderSlide(s, { editable = false } = {}) {
   const t = theme();
-  const el = h('div', { class: 'slide', style: { background: slideBgCSS(s, t) } });
+  const el = h('div', { class: 'slide', 'data-i18n-skip': '', style: { background: slideBgCSS(s, t) } }); // contenido del usuario
   el.style.setProperty('--slide-accent', t.accent[0]);
   if (t.bar && !s.bg) el.append(h('div', { class: 'slide-bar', style: { background: t.bar } }));
   s.els.forEach((e, i) => el.append(renderEl(e, t, i, editable)));
@@ -82,7 +83,7 @@ function renderEl(e, t, z, editable) {
   };
   if (e.type === 'text') {
     d.append(textBox('el-text'));
-    if (editable && !(e.text || '').replace(/<[^>]*>/g, '').trim()) { d.classList.add('placeholder-empty'); d.firstChild.dataset.ph = e.role === 'title' ? 'Haz doble clic para añadir un título' : 'Haz doble clic para añadir texto'; }
+    if (editable && !(e.text || '').replace(/<[^>]*>/g, '').trim()) { d.classList.add('placeholder-empty'); d.firstChild.dataset.ph = _t(e.role === 'title' ? 'Haz doble clic para añadir un título' : 'Haz doble clic para añadir texto'); }
   } else if (e.type === 'shape') {
     const fill = e.fill === null ? 'none' : resolveColor(e.fill || 'accent0', t);
     const stroke = resolveColor(e.stroke, t) || (e.shape === 'line' ? resolveColor(e.fill || 'accent0', t) : 'none');
@@ -493,7 +494,7 @@ function renderProps() {
 /* ============================================================ Menús de inserción */
 function layoutPicker(anchor) {
   popover(anchor, h('div', {}, h('div', { class: 'pop-title' }, 'Elige un diseño'), h('div', { class: 'layout-menu' }, Object.entries(LAYOUTS).map(([k, l]) =>
-    h('div', { class: 'layout-item', onclick: () => { closePopover(); addSlide(k); } }, h('div', { class: 'lt' }, renderSlide({ els: l.build(), bg: null })), l.name)))));
+    h('div', { class: 'layout-item', onclick: () => { closePopover(); addSlide(k); } }, h('div', { class: 'lt' }, renderSlide({ els: translateDeep(l.build()), bg: null })), l.name)))));
 }
 function shapePicker(anchor) {
   popover(anchor, h('div', {}, h('div', { class: 'pop-title' }, 'Formas'), h('div', { class: 'shape-menu' }, Object.entries(SHAPES).map(([k, s]) => {
@@ -638,7 +639,7 @@ function startPresenter(from = 0) {
     counter.textContent = `Diapositiva ${idx + 1} de ${list.length}`;
   };
   const go = (d) => { idx = Math.max(0, Math.min(list.length - 1, idx + d)); render(); };
-  const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); timer.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); clock.textContent = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }, 500);
+  const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); timer.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); clock.textContent = new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }); }, 500);
   const key = (e) => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); } else if (e.key === 'Escape') exit(); };
   const exit = () => { clearInterval(tick); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', render); el.remove(); goTo(list[idx][1]); };
   document.addEventListener('keydown', key, true);
@@ -735,7 +736,7 @@ async function openFile(f) {
   } catch (e) { toast('No se pudo abrir el archivo: ' + e.message, 'error'); }
 }
 function loadPres(p, name, filePath) {
-  pres = p; meta.name = name || 'Sin título'; meta.path = filePath || null;
+  pres = p; meta.name = name || _t('Sin título'); meta.path = filePath || null;
   tb.setName(meta.name); cur = 0; selId = null; editingId = null; undoStack = []; redoStack = [];
   refreshAll(); setDirty(false);
 }
@@ -767,7 +768,7 @@ function deckCard(title, desc, themeId, kind) {
   const prev = pres.theme; pres.theme = themeId;
   const node = renderSlide(s); node.style.transform = 'scale(0.1406)'; node.style.transformOrigin = '0 0';
   pres.theme = prev;
-  return h('div', { class: 'tpl wide', onclick: async () => { if (!(await confirmDiscard())) return; backstage.close(); loadPres({ theme: themeId, slides: kind === 'blank' ? [newSlide('title')] : sampleDeck(kind) }, kind === 'blank' ? 'Sin título' : title); } },
+  return h('div', { class: 'tpl wide', onclick: async () => { if (!(await confirmDiscard())) return; backstage.close(); loadPres({ theme: themeId, slides: kind === 'blank' ? [newSlide('title')] : sampleDeck(kind) }, kind === 'blank' ? _t('Sin título') : title); } },
     h('div', { class: 'thumb', style: { position: 'relative' } }, node), h('div', { class: 'name' }, title), h('div', { class: 'desc' }, desc));
 }
 function backstageSections() {
@@ -853,14 +854,14 @@ astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('slides-recovery', { pres, name: meta.name, time: Date.now() }); }, 20000);
 // Presentación vacía (los ejemplos solo están en «Nuevo» o en el modo de demostración)
 if (await astro.store.get('demo-content')) loadPres({ theme: 'aurora', slides: sampleDeck('project') }, 'Proyecto Órbita');
-else loadPres({ theme: 'minimal', slides: [newSlide('title')] }, 'Sin título');
+else loadPres({ theme: 'minimal', slides: [newSlide('title')] }, _t('Sin título'));
 fitStage();
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
 else {
   const rec = await astro.store.get('slides-recovery');
   if (rec?.pres) {
-    const ok = await modal({ title: 'Recuperar presentación', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString('es-ES')}. ¿Quieres recuperarla?`),
+    const ok = await modal({ title: 'Recuperar presentación', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}. ¿Quieres recuperarla?`),
       actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
     if (ok) { loadPres(rec.pres, rec.name); setDirty(true); } else astro.store.set('slides-recovery', null);
   } else backstage.open('new');

@@ -1,5 +1,6 @@
+import { locale, translateHTML } from '../../shared/i18n.js';
 // Plantillas de documentos de AstroWriter.
-const today = () => new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const today = () => new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
 export const TEMPLATES = [
   {
@@ -95,3 +96,6 @@ export const DOC_THEMES = {
   tecnico: { name: 'Técnico', body: "'Inter Variable', sans-serif", head: "'JetBrains Mono Variable', monospace", accent: '#0f766e' },
   calido: { name: 'Cálido', body: "'Lora Variable', serif", head: "'Montserrat Variable', sans-serif", accent: '#c2410c' },
 };
+
+// Plantillas en el idioma de la interfaz
+for (const tp of TEMPLATES) { const f = tp.html; tp.html = (...a) => translateHTML(f(...a)); }

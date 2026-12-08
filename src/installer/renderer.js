@@ -1,5 +1,5 @@
 import './installer.css';
-import { h, icon, modal, toast, applyTheme, confirmDialog, menuPopover } from '../shared/ui.js';
+import { h, icon, modal, toast, applyTheme, confirmDialog, menuPopover, languageDialog, getLang, locale, dec as _dec, t as _t } from '../shared/ui.js';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { APPS, SUITE, appIconSVG, suiteIconSVG, iconDataURL } from '../shared/brand.js';
@@ -7,7 +7,7 @@ import { APPS, SUITE, appIconSVG, suiteIconSVG, iconDataURL } from '../shared/br
 const I = window.installer || mockInstaller();
 const ICON = (id) => iconDataURL(id === 'suite' ? suiteIconSVG() : appIconSVG(id));
 const IDS = Object.keys(APPS);
-const fmtSize = (b) => (!b ? '—' : b > 1e9 ? (b / 1e9).toFixed(2).replace('.', ',') + ' GB' : Math.round(b / 1e6) + ' MB');
+const fmtSize = (b) => (!b ? '—' : b > 1e9 ? (b / 1e9).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' GB' : Math.round(b / 1e6) + ' MB');
 const STEPS = ['Bienvenida', 'Componentes', 'Opciones', 'Instalación', 'Listo'];
 
 const S = {
@@ -144,10 +144,10 @@ function welcome() {
       h('div', { class: 'card' }, h('h4', {}, icon('monitor', 15), 'Tu equipo'),
         h('div', { style: { fontWeight: 600 } }, { win: 'Windows', mac: 'macOS', linux: 'Linux' }[S.info.platform] + ' · ' + S.info.arch),
         h('div', { style: { color: 'var(--text-3)', fontSize: '12px', marginTop: '4px' } }, S.info.os),
-        S.info.free ? h('div', { style: { color: 'var(--text-3)', fontSize: '12px', marginTop: '4px' } }, 'Espacio libre: ' + fmtSize(S.info.free)) : null,
+        S.info.free ? h('div', { style: { color: 'var(--text-3)', fontSize: '12px', marginTop: '4px' } }, _t('Espacio libre: {0}', fmtSize(S.info.free))) : null,
         localN ? h('label', { class: 'license', style: { marginTop: '8px' } }, (() => { const c = h('input', { type: 'checkbox', checked: S.useLocal }); c.onchange = () => { S.useLocal = c.checked; }; return c; })(), `Usar paquetes locales (${localN})`) : null)),
     h('div', { class: 'accept-row' }, lic, h('a', { class: 'lic-link', onclick: (e) => { e.preventDefault(); showLicense(); } }, icon('scale', 14), 'Leer la licencia MIT')));
-  footerBtns(h('span', { class: 'summary' }, `Instalador v${S.info.version}`), h('div', { class: 'grow' }),
+  footerBtns(h('span', { class: 'summary' }, `Instalador v${S.info.version}`), langButton(), h('div', { class: 'grow' }),
     h('button', { class: 'btn outline', onclick: () => I.close() }, 'Cancelar'),
     h('button', { class: 'btn primary', title: S.accepted ? '' : 'Al continuar aceptas la licencia MIT', onclick: () => { S.accepted = true; go(1); } }, installedIds.length ? 'Modificar instalación' : S.accepted ? 'Comenzar' : 'Aceptar y comenzar', icon('arrow-right')));
   return box;
@@ -267,7 +267,7 @@ function updateProgress(ev) {
   if (!r) return;
   let pct = 0; let text = '';
   switch (ev.phase) {
-    case 'download': pct = ev.total ? (ev.received / ev.total) * 80 : 5; text = `Descargando ${fmtSize(ev.received)} de ${fmtSize(ev.total)}${ev.speed ? ' · ' + (ev.speed / 1e6).toFixed(1).replace('.', ',') + ' MB/s' : ''}`; r.st.replaceChildren(icon('cloud-download')); break;
+    case 'download': pct = ev.total ? (ev.received / ev.total) * 80 : 5; text = `Descargando ${fmtSize(ev.received)} de ${fmtSize(ev.total)}${ev.speed ? ' · ' + _dec((ev.speed / 1e6).toFixed(1)) + ' MB/s' : ''}`; r.st.replaceChildren(icon('cloud-download')); break;
     case 'verify': pct = 82; text = 'Verificando integridad (SHA-256)…'; r.st.replaceChildren(icon('shield-check')); break;
     case 'extract': pct = 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0); text = `Extrayendo archivos${ev.totalFiles ? ` (${ev.files}/${ev.totalFiles})` : ''}…`; r.st.replaceChildren(icon('loader-circle')); r.st.firstChild.classList.add('spin'); break;
     case 'shortcut': pct = 99; text = 'Creando accesos directos…'; break;
@@ -389,7 +389,7 @@ function renderLauncherNav() {
     h('span', { class: 'num' }, icon(ic, 15)), h('span', { style: { flex: 1 } }, label), badge ? h('span', { class: 'lbadge' }, badge) : null);
   stepsEl.replaceChildren(item('apps', 'layout-grid', 'Mis apps'), item('updates', 'refresh-cw', 'Actualizaciones', n || null), item('news', 'sparkles', 'Novedades'), item('settings', 'settings', 'Ajustes'),
     (() => { const k = Object.keys(S.info.installed).length; const size = Object.values(S.info.installed).reduce((t, c) => t + (c.size || 0) * 2.3, 0);
-      return h('div', { class: 'side-stats' }, h('div', { class: 'ss-top' }, h('b', {}, `${k} de ${IDS.length}`), h('span', {}, 'apps instaladas')),
+      return h('div', { class: 'side-stats' }, h('div', { class: 'ss-top' }, h('b', {}, _t('{0} de {1}', k, IDS.length)), h('span', {}, 'apps instaladas')),
         h('div', { class: 'ss-bar' }, h('i', { style: { width: (k / IDS.length) * 100 + '%' } })), size ? h('small', {}, `≈ ${fmtSize(size)} en disco`) : null); })());
   crumb.textContent = { apps: 'Mis apps', updates: 'Actualizaciones', news: 'Novedades', settings: 'Ajustes' }[S.tab];
 }
@@ -548,13 +548,13 @@ function launcherScreen() {
     return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, 'Actualizaciones'), netChip, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => loadReleases() }, icon('refresh-cw'), 'Buscar ahora')),
       banner,
       ups.length ? h('div', {}, h('div', { class: 'tile-grid' }, ups.map(appCard)), h('button', { class: 'btn primary', style: { marginTop: '14px' }, onclick: () => launcherInstall(ups) }, icon('refresh-cw'), 'Actualizar todo'))
-        : !lu ? h('div', { class: 'finish' }, h('div', { class: 'badge' }, icon('check')), h('h2', {}, 'Todo está al día'), h('p', { class: 'lead', style: { margin: '0 auto' } }, S.netError ? 'No se pudo comprobar ahora mismo: ' + S.netError : 'Tienes la última versión de AstroOffice y de todas tus apps.')) : null);
+        : !lu ? h('div', { class: 'finish' }, h('div', { class: 'badge' }, icon('check')), h('h2', {}, 'Todo está al día'), h('p', { class: 'lead', style: { margin: '0 auto' } }, S.netError ? _t('No se pudo comprobar ahora mismo:') + ' ' + S.netError : 'Tienes la última versión de AstroOffice y de todas tus apps.')) : null);
   }
   if (S.tab === 'news') {
     const notes = S.release?.notes;
     return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, S.release ? `Novedades de la v${S.release.version}` : 'Novedades'), h('div', { class: 'grow' }),
       h('button', { class: 'btn outline', onclick: () => I.openExternal(`https://github.com/AstroSoftwareMoon/AstroOffice/releases`) }, icon('external-link'), 'Ver en GitHub')),
-    notes ? h('div', { class: 'md-notes', html: DOMPurify.sanitize(marked.parse(notes.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, '').split('## 🚀')[0])) }) : h('div', { class: 'empty-box' }, S.netError ? 'No se pudieron cargar las novedades: ' + S.netError : 'Las novedades aparecerán aquí cuando haya conexión con GitHub.'));
+    notes ? h('div', { class: 'md-notes', 'data-i18n-skip': '', html: DOMPurify.sanitize(marked.parse(newsMarkdown(notes))) }) : h('div', { class: 'empty-box' }, S.netError ? _t('No se pudieron cargar las novedades:') + ' ' + S.netError : 'Las novedades aparecerán aquí cuando haya conexión con GitHub.'));
   }
   // Ajustes
   const opt = (key, ic, title, desc) => { const sw = h('span', { class: 'switch' + (S.opts[key] ? ' on' : '') }); return h('div', { class: 'opt', onclick: () => { S.opts[key] = !S.opts[key]; sw.classList.toggle('on', S.opts[key]); try { localStorage.setItem('launcher-opts', JSON.stringify(S.opts)); } catch { /* sin almacenamiento */ } } }, h('span', { class: 'ico' }, icon(ic)), h('div', { class: 'grow' }, h('div', { class: 't' }, title), h('div', { class: 'd' }, desc)), sw); };
@@ -565,6 +565,7 @@ function launcherScreen() {
     opt('startMenu', 'layout-grid', 'Accesos en el menú de aplicaciones', 'Al instalar nuevas apps.'),
     S.info.platform === 'win' ? opt('associate', 'file-check', 'Asociar tipos de archivo', 'Abre tus documentos con doble clic.') : null,
     h('div', { class: 'opt', onclick: toggleTheme }, h('span', { class: 'ico' }, icon('sun-moon')), h('div', { class: 'grow' }, h('div', { class: 't' }, 'Tema claro u oscuro'), h('div', { class: 'd' }, 'Automático → oscuro → claro'))),
+    h('div', { class: 'opt', onclick: changeLanguage }, h('span', { class: 'ico' }, icon('languages')), h('div', { class: 'grow' }, h('div', { class: 't' }, 'Idioma (Language)'), h('div', { class: 'd' }, LANG_NAMES[I.lang?.pref || 'auto']))),
     h('div', { class: 'card', style: { marginTop: '14px', borderColor: 'color-mix(in srgb, var(--danger) 35%, transparent)' } }, h('h4', {}, icon('trash-2', 15), 'Desinstalar'),
       h('p', { class: 'note', style: { marginTop: 0 } }, 'Quita AstroOffice, todas sus apps y los accesos directos. Tus documentos se conservan.'),
       h('button', { class: 'btn', style: { background: 'linear-gradient(135deg,#ef4444,#b91c1c)', color: '#fff' }, onclick: uninstallAll }, icon('trash-2'), 'Desinstalar AstroOffice')),
@@ -602,11 +603,26 @@ async function loadReleases() {
 }
 
 /* Modo demostración en navegador (sin Electron) */
+/* ------------------------------------------------------------ Idioma */
+// Novedades de la versión: en inglés, la sección «In English» de las notas si existe.
+function newsMarkdown(notes) {
+  const md = notes.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, '');
+  if (getLang() === 'en') { const m = /## 🇬🇧 In English\s*\n([\s\S]*?)(?=\n## |\n\*\*AstroOffice\*\*|$)/.exec(md); if (m) return m[1]; }
+  return md.split('## 🚀')[0];
+}
+const LANG_NAMES = { auto: 'Automático (idioma del sistema)', es: 'Español', en: 'English' };
+function changeLanguage() {
+  if ([...L.busy.values()].some((ev) => !['done', 'error'].includes(ev.phase))) { toast('Espera a que terminen las instalaciones en curso', 'info', 'languages'); return; }
+  languageDialog(I);
+}
+const langButton = () => (I.setLang ? h('button', { class: 'lang-btn', title: 'Idioma (Language)', onclick: changeLanguage }, icon('languages', 15), h('span', { 'data-i18n-skip': '' }, getLang() === 'en' ? 'English' : 'Español')) : null);
+
 function mockInstaller() {
   const local = {};
   return {
     platform: 'web', info: async () => ({ version: '1.0.0', platform: 'win', arch: 'x64', os: 'Windows 11 (demostración)', dir: 'C:\\Users\\Tú\\AppData\\Local\\Programs\\AstroOffice', installed: {}, local, free: 256e9 }),
     releases: async () => [{ tag: 'v1.0.0', version: '1.0.0', name: 'AstroOffice 1.0.0', assets: IDS.flatMap((id) => [{ name: `${APPS[id].name}-1.0.0-win-x64.zip`, size: 105e6 + IDS.indexOf(id) * 7e6, url: '#' }, { name: `${APPS[id].name}-Setup-1.0.0-win-x64.exe`, size: 90e6, url: '#' }]) }],
+    lang: { lang: getLang(), pref: 'auto' }, setLang: async (l) => (l === 'auto' ? getLang() : l), relaunch: () => location.reload(),
     checksums: async () => ({}), chooseDir: async () => null, install: async () => [], cancel() {}, uninstall: async () => ({ ok: true }), launch() {}, openDir() {}, onProgress() {}, minimize() {}, close() {}, openExternal() {},
   };
 }

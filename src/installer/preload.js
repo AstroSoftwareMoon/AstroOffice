@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('installer', {
   platform: process.platform,
+  lang: ipcRenderer.sendSync('astro:lang'),
+  setLang: (l) => ipcRenderer.invoke('astro:set-lang', l),
+  relaunch: () => ipcRenderer.send('app:relaunch'),
   info: () => ipcRenderer.invoke('inst:info'),
   releases: () => ipcRenderer.invoke('inst:releases'),
   checksums: (rel) => ipcRenderer.invoke('inst:checksums', rel),

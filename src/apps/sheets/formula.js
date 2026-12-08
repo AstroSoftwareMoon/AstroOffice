@@ -1,3 +1,4 @@
+import { locale, isEN, t } from '../../shared/i18n.js';
 // Motor de fórmulas de AstroSheets: tokenizador, analizador (Pratt) y evaluador.
 // Admite nombres de función en inglés y en español (SUM / SUMA, IF / SI…),
 // separadores «,» y «;», referencias absolutas ($A$1), rangos y otras hojas (Hoja2!A1).
@@ -165,7 +166,7 @@ function str(v) {
   if (isErr(v)) throw v;
   if (v == null) return '';
   if (typeof v === 'boolean') return v ? 'VERDADERO' : 'FALSO';
-  if (v instanceof Date) return v.toLocaleDateString('es-ES');
+  if (v instanceof Date) return v.toLocaleDateString(locale());
   if (typeof v === 'number') return String(+v.toPrecision(15));
   return String(v);
 }
@@ -330,9 +331,9 @@ function lookup(v, g, idx, approx, horizontal) {
   return out;
 }
 function formatText(x, f) {
-  if (/^0([.,]0+)?$/.test(f)) { const d = (f.split(/[.,]/)[1] || '').length; return num(x).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }); }
-  if (/^#[.,]##0([.,]0+)?$/.test(f)) { const d = (f.split(/[.,]/)[2] || '').length; return num(x).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }); }
-  if (/%$/.test(f)) { const d = (f.split(/[.,]/)[1] || '').replace('%', '').length; return (num(x) * 100).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %'; }
+  if (/^0([.,]0+)?$/.test(f)) { const d = (f.split(/[.,]/)[1] || '').length; return num(x).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false }); }
+  if (/^#[.,]##0([.,]0+)?$/.test(f)) { const d = (f.split(/[.,]/)[2] || '').length; return num(x).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }); }
+  if (/%$/.test(f)) { const d = (f.split(/[.,]/)[1] || '').replace('%', '').length; return (num(x) * 100).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %'; }
   if (/[dmy]/i.test(f)) {
     const d = toDate(x); const p = (n) => String(n).padStart(2, '0');
     return f.replace(/yyyy|aaaa/gi, d.getFullYear()).replace(/yy|aa/gi, String(d.getFullYear()).slice(-2)).replace(/mm/gi, p(d.getMonth() + 1)).replace(/dd/gi, p(d.getDate()));
@@ -342,7 +343,12 @@ function formatText(x, f) {
 
 export const FUNCTIONS = new Map();
 export const FUNCTION_LIST = [];
-for (const [en, es, desc, sig, fn] of DEFS) {
+// Nombres de los argumentos en inglés (para la ayuda de funciones en la interfaz en inglés)
+const ARG_EN = { número: 'number', valor: 'value', rango: 'range', criterio: 'criterion', rango_suma: 'sum_range', rango_promedio: 'average_range', prueba: 'test', si_verdadero: 'value_if_true', si_falso: 'value_if_false', si_error: 'value_if_error', lógico: 'logical', decimales: 'digits', múltiplo: 'multiple', potencia: 'power', inferior: 'bottom', superior: 'top', texto: 'text', delimitador: 'delimiter', ignorar_vacías: 'ignore_empty', inicio: 'start', buscar: 'find_text', anterior: 'old_text', nuevo: 'new_text', veces: 'times', formato: 'format', año: 'year', mes: 'month', día: 'day', fecha: 'date', fecha_final: 'end_date', fecha_inicial: 'start_date', meses: 'months', columna: 'column', fila: 'row', aproximado: 'approximate', rango_búsqueda: 'lookup_range', rango_resultado: 'result_range', si_no_encontrado: 'if_not_found', tipo: 'type', índice: 'index', tasa: 'rate', va: 'pv', vf: 'fv', pago: 'pmt', orden: 'order' };
+const sigEN = (sig, es, en) => en + sig.slice(es.length).replace(/[\p{L}_]+/gu, (w) => ARG_EN[w.replace(/\d+$/, '')] ? ARG_EN[w.replace(/\d+$/, '')] + (w.match(/\d+$/)?.[0] || '') : w).replace(/;/g, ',');
+for (const [en, es, desc0, sig0, fn] of DEFS) {
+  const desc = isEN() ? t(desc0) : desc0;
+  const sig = isEN() ? sigEN(sig0, es, en) : sig0;
   const info = { en, es, desc, sig, fn };
   FUNCTIONS.set(en, info);
   FUNCTIONS.set(es, info);

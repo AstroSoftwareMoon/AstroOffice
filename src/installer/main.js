@@ -9,6 +9,8 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { extractZip, flattenSingleRoot } = require('./extract.js');
+const { t } = require('../shared/i18n.js');
+const { resolveLang, registerLangIPC } = require('../main/lang.js');
 
 const REPO = 'AstroSoftwareMoon/AstroOffice';
 const SUITE = 'AstroOffice';
@@ -100,8 +102,8 @@ const UA = { 'User-Agent': 'AstroOffice-Installer' };
 const timeout = (ms) => AbortSignal.timeout(ms);
 async function fetchJSON(url) {
   const r = await net.fetch(url, { headers: { Accept: 'application/vnd.github+json', ...UA }, signal: timeout(15000) });
-  if (r.status === 403 || r.status === 429) throw new Error('GitHub limitó temporalmente las consultas desde tu red');
-  if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
+  if (r.status === 403 || r.status === 429) throw new Error(t('GitHub limitó temporalmente las consultas desde tu red'));
+  if (!r.ok) throw new Error(t('GitHub respondió {0}', r.status));
   return r.json();
 }
 const dl = (tag, name) => `https://github.com/${REPO}/releases/download/${tag}/${encodeURIComponent(name)}`;
@@ -112,7 +114,7 @@ function parseSums(text) {
 }
 // Vía 1: API de GitHub (lista todas las versiones, con tamaños).
 async function releasesAPI() {
-  if (process.env.ASTRO_INSTALLER_NO_API) throw new Error('API desactivada (prueba)');
+  if (process.env.ASTRO_INSTALLER_NO_API) throw new Error(t('API desactivada (prueba)'));
   const list = await fetchJSON(`https://api.github.com/repos/${REPO}/releases?per_page=15`);
   return list.filter((r) => !r.draft).map((r) => ({
     tag: r.tag_name, version: r.tag_name.replace(/^v/, ''), name: r.name || r.tag_name, prerelease: r.prerelease, published: r.published_at, page: r.html_url, notes: (r.body || '').slice(0, 4000),
@@ -129,7 +131,7 @@ async function releasesWeb() {
   else {
     const sr = await net.fetch(latest('SHA256SUMS.txt'), { headers: UA, signal: timeout(20000) });
     if (sr.status === 404) return [];
-    if (!sr.ok) throw new Error(`GitHub respondió ${sr.status}`);
+    if (!sr.ok) throw new Error(t('GitHub respondió {0}', sr.status));
     files = Object.entries(parseSums(await sr.text())).map(([name, sha256]) => ({ name, sha256, size: 0 }));
     // Tamaños de los paquetes de este equipo (para calcular espacio y progreso)
     await Promise.all(files.filter((f) => f.name.endsWith(`-${plat}-${arch}.zip`)).map(async (f) => {
@@ -141,7 +143,7 @@ async function releasesWeb() {
     }));
   }
   const version = files.map((f) => /^AstroOffice-Setup-(.+?)-(win|mac|linux)-/.exec(f.name)?.[1] || /^Astro\w+-(\d[^-]*)-(win|mac|linux)-/.exec(f.name)?.[1]).find(Boolean);
-  if (!version) throw new Error('No se pudo identificar la última versión');
+  if (!version) throw new Error(t('No se pudo identificar la última versión'));
   const tag = 'v' + version;
   return [{ tag, version, name: `AstroOffice ${tag}`, prerelease: false, page: `https://github.com/${REPO}/releases/tag/${tag}`, notes: '',
     assets: files.map((f) => ({ name: f.name, size: f.size, url: dl(tag, f.name) })), sums: Object.fromEntries(files.filter((f) => f.sha256).map((f) => [f.name, f.sha256])), source: 'web' }];
@@ -149,7 +151,7 @@ async function releasesWeb() {
 async function releases() {
   try { return await releasesAPI(); } catch (apiErr) {
     try { return await releasesWeb(); } catch (webErr) {
-      throw new Error(`${apiErr.message}. Respaldo: ${webErr.message}`.replace(/fetch failed|net::ERR_[A-Z_]+/g, (x) => (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/.test(x) ? 'sin conexión a internet' : x)));
+      throw new Error(t('{0}. Respaldo: {1}', apiErr.message, webErr.message).replace(/fetch failed|net::ERR_[A-Z_]+/g, (x) => (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/.test(x) ? t('sin conexión a internet') : x)));
     }
   }
 }
@@ -167,7 +169,7 @@ async function download(url, dest, onProgress, signal) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const r = await net.fetch(url, { signal });
-      if (!r.ok) throw new Error(`Descarga fallida (${r.status})`);
+      if (!r.ok) throw new Error(t('Descarga fallida ({0})', r.status));
       const total = +r.headers.get('content-length') || 0;
       const hash = crypto.createHash('sha256');
       const out = fs.createWriteStream(dest);
@@ -185,7 +187,7 @@ async function download(url, dest, onProgress, signal) {
       return hash.digest('hex');
     } catch (e) {
       lastErr = e;
-      if (signal?.aborted) throw new Error('Instalación cancelada');
+      if (signal?.aborted) throw new Error(t('Instalación cancelada'));
       await new Promise((res) => setTimeout(res, 1200 * attempt));
     }
   }
@@ -310,13 +312,13 @@ async function install({ components, dir, options, version }) {
           const digest = await download(c.url, zip, (got, total, speed) => send({ id, phase: 'download', received: got, total: total || c.size, speed }), abort.signal);
           if (c.sha256) {
             send({ id, phase: 'verify' });
-            if (digest !== c.sha256) throw new Error('La suma de verificación SHA-256 no coincide: el archivo está dañado.');
+            if (digest !== c.sha256) throw new Error(t('La suma de verificación SHA-256 no coincide: el archivo está dañado.'));
           }
         } else if (c.sha256) {
           send({ id, phase: 'verify' });
-          if ((await sha256File(zip)) !== c.sha256) throw new Error('El paquete local no supera la verificación SHA-256.');
+          if ((await sha256File(zip)) !== c.sha256) throw new Error(t('El paquete local no supera la verificación SHA-256.'));
         }
-        if (abort.signal.aborted) throw new Error('Instalación cancelada');
+        if (abort.signal.aborted) throw new Error(t('Instalación cancelada'));
         send({ id, phase: 'extract', done: 0 });
         const target = compDir(dir, id);
         const staging = path.join(tmp, id + '-x');
@@ -326,7 +328,7 @@ async function install({ components, dir, options, version }) {
         fs.rmSync(target, { recursive: true, force: true });
         if (plat === 'mac') {
           const appBundle = fs.readdirSync(staging).find((n) => n.endsWith('.app'));
-          if (!appBundle) throw new Error('El paquete no contiene una aplicación de macOS');
+          if (!appBundle) throw new Error(t('El paquete no contiene una aplicación de macOS'));
           fs.renameSync(path.join(staging, appBundle), target);
         } else {
           fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -411,7 +413,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('close', (e) => {
     if (!abort) return;
-    const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Cancelar instalación', 'Continuar'], defaultId: 1, cancelId: 1, message: 'La instalación está en curso.', detail: '¿Quieres cancelarla y salir?' });
+    const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: [t('Cancelar instalación'), t('Continuar')], defaultId: 1, cancelId: 1, message: t('La instalación está en curso.'), detail: t('¿Quieres cancelarla y salir?') });
     if (r === 1) e.preventDefault(); else abort.abort();
   });
 }
@@ -433,7 +435,7 @@ handle('inst:releases', async () => {
 });
 handle('inst:checksums', async (rel) => checksums(rel));
 handle('inst:choose-dir', async (cur) => {
-  const r = await dialog.showOpenDialog(win, { title: 'Carpeta de instalación', defaultPath: cur, properties: ['openDirectory', 'createDirectory'] });
+  const r = await dialog.showOpenDialog(win, { title: t('Carpeta de instalación'), defaultPath: cur, properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled || !r.filePaths[0]) return null;
   const p = r.filePaths[0];
   return path.basename(p).toLowerCase() === SUITE.toLowerCase() ? p : path.join(p, SUITE);
@@ -479,7 +481,7 @@ handle('inst:self-update', async ({ url, sha256, version }) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astrooffice-up-'));
   const file = path.join(tmp, SETUP_ASSET(version));
   const digest = await download(url, file, (got, total, speed) => send({ phase: 'download', received: got, total, speed }));
-  if (sha256 && digest !== sha256) throw new Error('La actualización descargada está dañada (SHA-256).');
+  if (sha256 && digest !== sha256) throw new Error(t('La actualización descargada está dañada (SHA-256).'));
   send({ phase: 'done' });
   const dir = installDir(); const target = launcherTarget(dir);
   if (plat === 'mac') { await shell.openPath(file); return { manual: true }; }
@@ -505,6 +507,10 @@ ipcMain.on('win:minimize', (e) => fromWin(e) && win.minimize());
 ipcMain.on('win:close', (e) => fromWin(e) && win.close());
 ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\/github\.com\//.test(String(url))) shell.openExternal(url); });
 
-app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
+registerLangIPC((e) => e.sender === win?.webContents);
+// Cambio de idioma: basta con recargar la ventana (el proceso principal ya usa el idioma nuevo).
+// No se reinicia el proceso: el instalador portátil de Windows y el AppImage no se pueden relanzar así.
+ipcMain.on('app:relaunch', (e) => { if (e.sender !== win?.webContents) return; win.webContents.reload(); });
+app.whenReady().then(() => { resolveLang(); Menu.setApplicationMenu(null); createWindow(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

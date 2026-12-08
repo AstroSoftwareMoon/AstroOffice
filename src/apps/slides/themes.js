@@ -1,3 +1,4 @@
+import { translateDeep } from '../../shared/i18n.js';
 // Temas y diseños de AstroSlides.
 export const W = 1280;
 export const H = 720;
@@ -80,12 +81,14 @@ export const LAYOUTS = {
   blank: { name: 'En blanco', icon: 'square', build: () => [] },
 };
 
-export function newSlide(layout = 'content') {
+export function newSlide(layout = 'content') { return translateDeep(newSlideRaw(layout)); }
+function newSlideRaw(layout = 'content') {
   return { id: newId(), layout, bg: null, transition: 'fade', notes: '', els: LAYOUTS[layout].build() };
 }
 
-export function sampleDeck(kind = 'project') {
-  const s = (layout, edits) => { const sl = newSlide(layout); edits(sl.els, sl); return sl; };
+export function sampleDeck(kind = 'project') { return translateDeep(sampleDeckRaw(kind)); }
+function sampleDeckRaw(kind = 'project') {
+  const s = (layout, edits) => { const sl = newSlideRaw(layout); edits(sl.els, sl); return sl; };
   if (kind === 'pitch') {
     return [
       s('title', (e) => { e[0].text = 'Nébula'; e[1].text = 'La forma más sencilla de organizar tu equipo'; }),

@@ -1,0 +1,173 @@
+Sin título	Untitled
+Grabación	Recording
+Grabación {0}	Recording {0}
+Grabación añadida ({0})	Recording added ({0})
+No se pudo procesar la grabación:	Couldn't process the recording:
+No se pudo procesar la grabación: {0}	Couldn't process the recording: {0}
+Permiso de micrófono denegado. Actívalo en los ajustes de privacidad del sistema.	Microphone permission denied. Turn it on in the system privacy settings.
+No se encontró ningún micrófono.	No microphone found.
+No se pudo grabar:	Couldn't record:
+No se pudo grabar: {0}	Couldn't record: {0}
+No hay micrófonos disponibles	No microphones available
+Micrófono {0}	Microphone {0}
+Micrófono:	Microphone:
+Primero graba o abre un audio	Record or open some audio first
+Selecciona primero un fragmento arrastrando sobre la onda	First select a section by dragging over the waveform
+No hay nada copiado	Nothing copied
+Pegado	Pasted
+Selecciona la parte que quieres conservar	Select the part you want to keep
+Recortado a la selección	Trimmed to selection
+Silenciado	Silenced
+Fundido de entrada	Fade in
+Fundido de salida	Fade out
+Normalizado a −1 dB	Normalized to −1 dB
+Invertido	Reversed
+El audio ya es mono	The audio is already mono
+Convertido a mono	Converted to mono
+Copiado	Copied
+Aplicar	Apply
+Escuchar	Listen
+Se aplicará a la selección	Will be applied to the selection
+Se aplicará a todo el audio	Will be applied to the whole audio
+Volumen	Volume
+Ganancia	Gain
+Ecualizador	Equalizer
+Graves	Bass
+Medios	Mids
+Agudos	Treble
+Quitar zumbido grave	Remove low hum
+Cortar por debajo de	Cut below
+Eco	Echo
+Retardo	Delay
+Repeticiones	Repeats
+Intensidad	Intensity
+Reverberación	Reverb
+Tamaño de la sala	Room size
+Velocidad	Speed
+Velocidad (también cambia el tono)	Speed (also changes pitch)
+Reducir ruido de fondo	Reduce background noise
+Umbral	Threshold
+Reducción	Reduction
+Quitar silencios	Remove silence
+Se considera silencio por debajo de	Treat as silence below
+Silencios más largos de	Silences longer than
+Dejar una pausa de	Leave a pause of
+Error:	Error:
+Error: {0}	Error: {0}
+Generar tono	Generate tone
+Insertar silencio	Insert silence
+Frecuencia	Frequency
+Duración	Duration
+Forma de onda	Waveform
+Senoidal	Sine
+Cuadrada	Square
+Diente de sierra	Sawtooth
+Triangular	Triangle
+Insertar	Insert
+Tono	Tone
+Silencio	Silence
+Insertar audio	Insert audio
+Leyendo audio…	Reading audio…
+No se pudo leer:	Couldn't read:
+No se pudo leer: {0}	Couldn't read: {0}
+320 kbps (máxima)	320 kbps (maximum)
+Calidad MP3	MP3 quality
+Sin pérdida	Lossless
+Compatible y ligero	Compatible and lightweight
+Exportar audio	Export audio
+Formato	Format
+Exportar solo la selección	Export only the selection
+Estéreo	Stereo
+Exportar	Export
+Codificando…	Encoding…
+Audio exportado	Audio exported
+No se pudo exportar:	Couldn't export:
+No se pudo exportar: {0}	Couldn't export: {0}
+Guardando…	Saving…
+Guardado	Saved
+Abrir ({0}+O)	Open ({0}+O)
+Guardar ({0}+S)	Save ({0}+S)
+Deshacer ({0}+Z)	Undo ({0}+Z)
+Rehacer ({0}+Y)	Redo ({0}+Y)
+Grabar (R)	Record (R)
+Reproducir / pausa (Espacio)	Play / pause (Space)
+Detener	Stop
+Ir al inicio (Inicio)	Go to start (Home)
+Ir al final (Fin)	Go to end (End)
+Repetir la selección	Loop the selection
+Elegir micrófono	Choose microphone
+Volumen de escucha	Playback volume
+Cortar	Cut
+Cortar ({0}+X)	Cut ({0}+X)
+Copiar	Copy
+Copiar ({0}+C)	Copy ({0}+C)
+Pegar	Paste
+Pegar ({0}+V)	Paste ({0}+V)
+Borrar	Delete
+Borrar selección (Supr)	Delete selection (Del)
+Recortar	Trim
+Conservar solo la selección (Ctrl+T)	Keep only the selection (Ctrl+T)
+Silenciar	Silence
+Efectos	Effects
+Entrada	Fade in
+Salida	Fade out
+Normalizar	Normalize
+Ecualizar	Equalize
+Reverb	Reverb
+Invertir	Reverse
+Reproducir al revés	Play backwards
+Limpiar	Clean up
+Ruido	Noise
+Zumbido	Hum
+Silencios	Silences
+Quitar silencios largos	Remove long silences
+Archivo	File
+Insertar otro audio en el cursor	Insert another audio at the cursor
+Vista general: haz clic para desplazarte	Overview: click to scroll
+Alejar	Zoom out
+Ajustar todo	Fit all
+Zoom a la selección	Zoom to selection
+Acercar	Zoom in
+Graba, edita y mejora tu audio	Record, edit and improve your audio
+Podcasts, notas de voz, música o entrevistas. Recorta, limpia el ruido y exporta a MP3 o WAV.	Podcasts, voice notes, music or interviews. Trim, clean up noise and export to MP3 or WAV.
+Empezar a grabar	Start recording
+Abrir un audio…	Open audio…
+Grabar con el micrófono	Record with the microphone
+Elige el micrófono con la flecha junto al botón de grabar.	Choose the microphone with the arrow next to the record button.
+Cortar y unir	Cut and join
+Selecciona con el ratón, corta, copia y pega fragmentos.	Select with the mouse, then cut, copy and paste sections.
+Mejorar el sonido	Improve the sound
+Normaliza, quita ruido, zumbidos y silencios largos.	Normalize, remove noise, hum and long silences.
+Guarda en MP3 o WAV, todo el audio o solo un fragmento.	Save as MP3 or WAV, the whole audio or just a section.
+Selección {0} – {1} ({2})	Selection {0} – {1} ({2})
+Duración {0}	Duration {0}
+Estéreo ({0} canales)	Stereo ({0} channels)
+{0} MB en WAV	{0} MB as WAV
+Arrastra para seleccionar · Mayús+clic amplía ·	Drag to select · Shift+click extends ·
++rueda: zoom · Espacio: reproducir	+wheel: zoom · Space: play
+Arrastra para seleccionar · Mayús+clic amplía · {0}+rueda: zoom · Espacio: reproducir	Drag to select · Shift+click extends · {0}+wheel: zoom · Space: play
+Detener grabación (R)	Stop recording (R)
+Reproducir selección	Play selection
+Supr	Del
+Recortar a la selección	Trim to selection
+Cambios sin guardar	Unsaved changes
+¿Abrir otro audio y descartar los cambios?	Open another audio and discard the changes?
+Descartar y abrir	Discard and open
+Leyendo	Reading
+Leyendo {0}…	Reading {0}…
+No se pudo abrir el audio:	Couldn't open the audio:
+No se pudo abrir el audio: {0}	Couldn't open the audio: {0}
+formato no compatible	unsupported format
+Abrir audio	Open audio
+Nuevo	New
+¿Descartar los cambios sin guardar?	Discard unsaved changes?
+Descartar	Discard
+Grabar	Record
+Reproducir / pausa	Play / pause
+Espacio	Space
+Exportar a MP3 o WAV	Export to MP3 or WAV
+Convertir a mono	Convert to mono
+Insertar archivo de audio	Insert audio file
+I	L
+D	R
+GRABANDO	RECORDING

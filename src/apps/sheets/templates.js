@@ -1,5 +1,6 @@
+import { t, translateDeep } from '../../shared/i18n.js';
 // Plantillas de libros de AstroSheets.
-export function newSheet(name = 'Hoja 1') {
+export function newSheet(name = t('Hoja 1')) {
   return { name, cells: {}, rows: 100, cols: 26, colW: {}, rowH: {}, charts: [], cf: [], freezeRow: false, freezeCol: false, grid: true };
 }
 const k = (a) => { const m = /^([A-Z]+)(\d+)$/.exec(a); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return `${+m[2] - 1},${c - 1}`; };
@@ -63,7 +64,7 @@ export const SHEET_TEMPLATES = [
       s.colW = { 0: 170, 5: 110 };
       const names = ['Ana García', 'Bruno Díaz', 'Carla Ruiz', 'David López', 'Elena Sanz', 'Fernando Gil', 'Gabriela Mora'];
       const rows = [
-        ['A1', 'Alumno', H({ align: 'left' })], ['B1', 'Examen 1', H()], ['C1', 'Examen 2', H()], ['D1', 'Proyecto', H()], ['E1', 'Media', H()], ['F1', 'Resultado', H()],
+        ['A1', 'Alumno', H({ align: 'left' })], ['B1', 'Examen 1', H()], ['C1', 'Examen 2', H()], ['D1', 'Proyecto', H()], ['E1', 'Nota media', H()], ['F1', 'Resultado', H()],
       ];
       names.forEach((n, i) => {
         const r = i + 2;
@@ -100,3 +101,6 @@ export const SHEET_TEMPLATES = [
     },
   },
 ];
+
+// Plantillas en el idioma de la interfaz
+for (const tp of SHEET_TEMPLATES) { const f = tp.build; tp.build = (...a) => translateDeep(f(...a)); }

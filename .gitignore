@@ -5,3 +5,4 @@ release/
 .DS_Store
 packages-test/
 packages/
+src/shared/i18n-en.json

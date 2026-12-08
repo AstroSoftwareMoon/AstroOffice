@@ -1,0 +1,213 @@
+Mis notas	My notes
+Nueva nota ({0}+N)	New note ({0}+N)
+Todas las notas	All notes
+Buscar en las notas…	Search notes…
+Ordenar	Sort
+Última modificación	Last modified
+Fecha de creación	Date created
+Título (A-Z)	Title (A-Z)
+Nueva nota	New note
+Cambiar nombre	Rename
+Cambiar color	Change color
+Eliminar cuaderno	Delete notebook
+Favoritas	Favorites
+Con tareas pendientes	With pending tasks
+Cuadernos	Notebooks
+Nuevo cuaderno	New notebook
+Etiquetas	Tags
+Nota vacía	Empty note
+hace {0} min	{0} min ago
+hace {0} h	{0} h ago
+hace {0} d	{0} d ago
+Tareas pendientes	Pending tasks
+Cuaderno	Notebook
+{0}/{1} tareas	{0}/{1} tasks
+Sin resultados	No results
+No hay notas aquí	No notes here
+Eliminar definitivamente	Delete permanently
+Eliminar nota	Delete note
+Esta acción no se puede deshacer.	This can't be undone.
+Desfijar	Unpin
+Fijar arriba	Pin to top
+Quitar de favoritas	Remove from favorites
+Añadir a favoritas	Add to favorites
+Exportar a Markdown	Export to Markdown
+Mover a la papelera	Move to trash
+Selecciona o crea una nota	Select or create a note
+Pulsa {0}+N para empezar a escribir.	Press {0}+N to start writing.
+Escribe en Markdown… usa # para títulos, - [ ] para tareas y #etiquetas	Write in Markdown… use # for headings, - [ ] for tasks and #tags
+Fijar	Pin
+Favorita	Favorite
+Más opciones	More options
+Exportar a Markdown (.md)	Export to Markdown (.md)
+Exportar a HTML	Export to HTML
+Copiar como Markdown	Copy as Markdown
+Negrita (Ctrl+B)	Bold (Ctrl+B)
+Cursiva (Ctrl+I)	Italic (Ctrl+I)
+Código	Code
+Lista numerada	Numbered list
+Bloque de código	Code block
+Enlace (Ctrl+K)	Link (Ctrl+K)
+Tabla	Table
+Separador	Divider
+Solo edición	Edit only
+Dividido	Split
+Vista previa	Preview
+Creada	Created
+Creada {0}	Created {0}
+· {0}/{1} tareas	· {0}/{1} tasks
+Dirección (URL)	Address (URL)
+Nota movida a la papelera	Note moved to trash
+Nombre del cuaderno	Notebook name
+Debe quedar al menos un cuaderno	There must be at least one notebook
+Las notas de «{0}» se moverán a la papelera.	The notes in “{0}” will be moved to the trash.
+Vaciar papelera	Empty trash
+Se eliminarán {0} notas para siempre.	{0} notes will be deleted forever.
+Vaciar	Empty
+Nota exportada	Note exported
+No es una copia de seguridad de AstroNotes	Not an AstroNotes backup
+Se añadirán {0} notas y {1} cuadernos.	{0} notes and {1} notebooks will be added.
+Usa archivos .md, .txt o una copia .json	Use .md or .txt files or a .json backup
+Importada «{0}»	Imported “{0}”
+Copia de AstroNotes	AstroNotes backup
+Importar Markdown o copia…	Import Markdown or backup…
+Exportar copia de seguridad	Export backup
+Vista: solo edición	View: edit only
+Vista: dividida	View: split
+Vista: previa	View: preview
+Ir al cuaderno:	Go to notebook:
+Ir al cuaderno: {0}	Go to notebook: {0}
+Abrir:	Open:
+Abrir: {0}	Open: {0}
+Acerca de AstroNotes	About AstroNotes
+Todo se guarda automáticamente ✨	Everything is saved automatically ✨
+Seleccionar texto y anotaciones	Select text and annotations
+Resaltar	Highlight
+Dibujar	Draw
+Tapar (corrector)	Cover (redact)
+Firmar	Sign
+Insertar imagen	Insert image
+Nivel de zoom	Zoom level
+Buscar en el documento…	Search in document…
+Modo lectura nocturna	Night reading mode
+Panel lateral	Side panel
+Girar página a la izquierda	Rotate page left
+Girar página a la derecha	Rotate page right
+Insertar páginas…	Insert pages…
+Eliminar página(s)	Delete page(s)
+Página anterior	Previous page
+Página siguiente	Next page
+Selecciona texto para resaltarlo o copiarlo. Haz clic en una anotación para moverla; Supr la elimina.	Select text to highlight or copy it. Click an annotation to move it; Del removes it.
+Arrastra sobre la zona a resaltar, o selecciona texto con la herramienta Seleccionar.	Drag over the area to highlight, or select text with the Select tool.
+Haz clic donde quieras escribir.	Click where you want to write.
+Dibuja a mano alzada sobre la página.	Draw freehand on the page.
+Arrastra para dibujar. Mayús mantiene proporciones.	Drag to draw. Shift keeps proportions.
+Tapa contenido con un rectángulo sólido. Ojo: no borra el texto subyacente del archivo.	Covers content with a solid rectangle. Note: it doesn't remove the underlying text from the file.
+Elegir firma	Choose signature
+Haz clic en la página para colocar la firma.	Click on the page to place the signature.
+PDF protegido	Protected PDF
+Contraseña incorrecta. Inténtalo de nuevo:	Wrong password. Try again:
+«{0}» está protegido con contraseña:	“{0}” is password protected:
+Hay cambios sin guardar. ¿Abrir otro documento y descartarlos?	There are unsaved changes. Open another document and discard them?
+Este PDF está cifrado: podrás verlo y anotarlo, pero puede que no se pueda guardar modificado.	This PDF is encrypted: you can view and annotate it, but it may not be possible to save it modified.
+PDF e imágenes	PDF and images
+imágenes	images
+{0} página(s) añadidas	{0} page(s) added
+No se pudo insertar:	Couldn't insert:
+No se pudo insertar: {0}	Couldn't insert: {0}
+¿Descartar el documento actual?	Discard the current document?
+Combinado	Merged
+en blanco	blank
+Ajustar al ancho	Fit width
+Página completa	Whole page
+Escribe…	Type…
+Haz clic en la página para colocar la firma	Click on the page to place the signature
+Usar esta firma	Use this signature
+Borrar firma	Delete signature
+Nueva firma	New signature
+Elige una firma	Choose a signature
+Escribe tu nombre	Type your name
+Escribir	Type
+Tu firma se guarda solo en este equipo.	Your signature is saved only on this computer.
+Usar firma	Use signature
+Subrayar	Underline
+Tachar	Strike through
+Texto copiado	Text copied
+Páginas	Pages
+Índice	Contents
+Tiene anotaciones	Has annotations
+Añadir páginas	Add pages
+Girar a la derecha	Rotate right
+Girar a la izquierda	Rotate left
+Insertar página en blanco después	Insert blank page after
+Extraer en un PDF nuevo…	Extract to a new PDF…
+Un PDF necesita al menos una página.	A PDF needs at least one page.
+Eliminar páginas	Delete pages
+¿Eliminar {0} páginas?	Delete {0} pages?
+Página en blanco	Blank page
+Desde otro PDF (combinar)…	From another PDF (merge)…
+Desde imágenes…	From images…
+Este documento no tiene índice.	This document has no table of contents.
+Esa página ya no está en el documento	That page is no longer in the document
+Resaltado	Highlight
+Subrayado/tachado	Underline/strikethrough
+Dibujo	Drawing
+Corrector	Redaction
+Firma	Signature
+Página {0}	Page {0}
+Aún no hay anotaciones. Usa las herramientas de la barra superior.	No annotations yet. Use the tools in the top bar.
+Escribe arriba para buscar en el documento.	Type above to search the document.
+No hay coincidencias.	No matches.
+{0} página{1}	{0} page{1}
+«{0}» está cifrado y no se puede modificar.	“{0}” is encrypted and can't be modified.
+No se pudo guardar:	Couldn't save:
+No se pudo guardar: {0}	Couldn't save: {0}
+Extraer páginas	Extract pages
+Páginas a extraer (p. ej. 1-3, 5, 8-) de {0}:	Pages to extract (e.g. 1-3, 5, 8-) of {0}:
+Extraer…	Extract…
+Rango de páginas no válido	Invalid page range
+{0} (págs. {1}).pdf	{0} (pages {1}).pdf
+Páginas extraídas	Pages extracted
+Crear un archivo cada N páginas	Create a file every N pages
+Un archivo por cada rango (separados por comas)	One file per range (comma-separated)
+Cada N páginas	Every N pages
+Por rangos	By ranges
+Dividir PDF	Split PDF
+Se te pedirá una carpeta donde guardar los archivos.	You'll be asked for a folder to save the files in.
+Dividir…	Split…
+{0} archivos guardados en {1}	{0} files saved in {1}
+{0} - página {1}.png	{0} - page {1}.png
+{0} imágenes guardadas	{0} images saved
+--- Página {0} ---	--- Page {0} ---
+Texto exportado	Text exported
+Preparando la impresión…	Preparing to print…
+Guardado: {0} KB (antes {1} KB)	Saved: {0} KB (was {1} KB)
+Propiedades del documento	Document properties
+Autor	Author
+Palabras clave	Keywords
+{0} páginas · {1} MB{2}	{0} pages · {1} MB{2}
+Guardar como PDF…	Save as PDF…
+Extraer páginas…	Extract pages…
+Dividir en varios PDF…	Split into several PDFs…
+Optimizar tamaño…	Optimize size…
+Página actual como PNG	Current page as PNG
+Todas las páginas como PNG…	All pages as PNG…
+Texto plano (.txt)	Plain text (.txt)
+Imprimir…	Print…
+Propiedades…	Properties…
+Lee, anota, firma y organiza tus PDF. Arrastra un archivo aquí para empezar.	Read, annotate, sign and organize your PDFs. Drag a file here to get started.
+Abrir PDF	Open PDF
+Ver, buscar y anotar	View, search and annotate
+Combinar PDF	Merge PDFs
+Une varios archivos en uno	Join several files into one
+Imágenes a PDF	Images to PDF
+Crea un PDF con tus fotos	Create a PDF from your photos
+Documento en blanco	Blank document
+Empieza desde cero	Start from scratch
+Recientes	Recent
+Abrir PDF…	Open PDF…
+Combinar con otro PDF…	Merge with another PDF…
+Imágenes a PDF…	Images to PDF…
+Dividir PDF…	Split PDF…
+Insertar página en blanco	Insert blank page
+Exportar página como PNG	Export page as PNG

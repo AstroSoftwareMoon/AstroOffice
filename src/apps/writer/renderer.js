@@ -1,3 +1,4 @@
+import { t as _t } from '../../shared/i18n.js';
 import './writer.css';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -5,7 +6,7 @@ import mammoth from 'mammoth/mammoth.browser.js';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, popover, closePopover,
   commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML,
-  readImageFile, menuPopover, appIconURL, modKey,
+  readImageFile, menuPopover, appIconURL, modKey, locale, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { TEMPLATES, DOC_THEMES } from './templates.js';
@@ -19,7 +20,7 @@ const FONTS = ['Inter Variable', 'Montserrat Variable', 'Lora Variable', 'Merriw
 const SIZES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72];
 const defaultPage = () => ({ size: 'A4', orientation: 'portrait', margins: 'normal', color: '#ffffff', theme: 'moderno' });
 
-const doc = { name: 'Sin título', path: null, format: 'awd', page: defaultPage() };
+const doc = { name: _t('Sin título'), path: null, format: 'awd', page: defaultPage() };
 let dirty = false;
 let zoom = 1;
 let savedRange = null;
@@ -401,7 +402,7 @@ function buildTabs() {
       { label: 'Vínculos', items: [{ type: 'lg', icon: 'link', label: 'Enlace', onClick: insertLink }] },
       { label: 'Texto', items: [{ type: 'col', items: [
         { icon: 'minus', label: 'Línea horizontal', onClick: () => exec('insertHorizontalRule') },
-        { icon: 'calendar', label: 'Fecha y hora', onClick: () => exec('insertText', new Date().toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })) },
+        { icon: 'calendar', label: 'Fecha y hora', onClick: () => exec('insertText', new Date().toLocaleString(locale(), { dateStyle: 'long', timeStyle: 'short' })) },
         { icon: 'omega', label: 'Símbolo', onClick: (_e, b) => symbolPicker(b) }] },
       { type: 'col', items: [
         { icon: 'quote', label: 'Cita', onClick: () => applyBlockStyle('quote') },
@@ -483,14 +484,14 @@ canvas.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); s
 /* ============================================================ Esquema y estadísticas */
 const refreshSide = debounce(() => {
   const heads = [...editor.querySelectorAll('h1,h2,h3')].filter((x) => !x.closest('.toc') && x.textContent.trim());
-  outline.replaceChildren(...(heads.length ? heads.map((x) => h('div', { class: 'outline-item l' + x.tagName[1], title: x.textContent, onclick: () => x.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, x.textContent))
+  outline.replaceChildren(...(heads.length ? heads.map((x) => h('div', { class: 'outline-item l' + x.tagName[1], 'data-i18n-skip': '', title: x.textContent, onclick: () => x.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, x.textContent))
     : [h('div', { class: 'empty', style: { padding: '8px 10px', fontSize: '12px' } }, 'Usa estilos de título para ver aquí la estructura del documento.')]));
   const text = editor.innerText || '';
   const words = (text.match(/\S+/g) || []).length;
-  stats.words.textContent = words.toLocaleString('es');
-  stats.chars.textContent = text.replace(/\n/g, '').length.toLocaleString('es');
+  stats.words.textContent = words.toLocaleString(locale());
+  stats.chars.textContent = text.replace(/\n/g, '').length.toLocaleString(locale());
   stats.read.textContent = Math.max(1, Math.round(words / 220)) + ' min';
-  sbWords.textContent = `${words.toLocaleString('es')} palabras`;
+  sbWords.textContent = `${words.toLocaleString(locale())} palabras`;
   updateGuides();
 }, 250);
 function changed() { setDirty(true); refreshSide(); ribbon.update(); }
@@ -509,15 +510,15 @@ function wordCountDialog() {
     ['Tiempo de lectura', Math.max(1, Math.round(words / 220)) + ' min'], ['Tiempo para leer en voz alta', Math.max(1, Math.round(words / 130)) + ' min']];
   modal({ title: 'Contar palabras', icon: 'chart-no-axes-column', body: h('table', { style: { width: '100%', borderCollapse: 'collapse' } },
     rows.map(([k, v]) => h('tr', {}, h('td', { style: { padding: '7px 0', borderBottom: '1px solid var(--border)' } }, k),
-      h('td', { style: { textAlign: 'right', fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid var(--border)' } }, typeof v === 'number' ? v.toLocaleString('es') : v)))) });
+      h('td', { style: { textAlign: 'right', fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid var(--border)' } }, typeof v === 'number' ? v.toLocaleString(locale()) : v)))) });
 }
 function readAloud() {
   if (speechSynthesis.speaking) { speechSynthesis.cancel(); app.classList.remove('speaking'); ribbon.update(); return; }
   const text = getSelection().toString() || editor.innerText;
   if (!text.trim()) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES';
-  const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('es'));
+  u.lang = locale();
+  const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith(getLang()));
   if (v) u.voice = v;
   u.onend = () => { app.classList.remove('speaking'); ribbon.update(); };
   app.classList.add('speaking');
@@ -601,7 +602,7 @@ const OPEN_FILTERS = [{ name: 'Documentos compatibles', extensions: ['awd', 'doc
 function setContent(html, pageCfg, name, filePath, format) {
   editor.innerHTML = clean(html || '<p><br></p>');
   doc.page = { ...defaultPage(), ...(pageCfg || {}) };
-  doc.name = name || 'Sin título';
+  doc.name = name || _t('Sin título');
   doc.path = filePath || null;
   doc.format = format || 'awd';
   tb.setName(doc.name);
@@ -826,7 +827,7 @@ async function exportPDF() {
 async function newFromTemplate(t) {
   if (!(await confirmDiscard())) return;
   backstage.close();
-  setContent(t.html(), { ...defaultPage(), theme: t.theme }, t.id === 'blank' ? 'Sin título' : t.name);
+  setContent(t.html(), { ...defaultPage(), theme: t.theme }, t.id === 'blank' ? _t('Sin título') : _t(t.name));
   editor.focus();
 }
 
@@ -910,14 +911,14 @@ enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
 astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('writer-recovery', { html: cleanHTML(), page: doc.page, name: doc.name, time: Date.now() }); }, 15000);
 
-setContent(TEMPLATES[0].html(), defaultPage(), 'Sin título');
+setContent(TEMPLATES[0].html(), defaultPage(), _t('Sin título'));
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
 else {
   const rec = await astro.store.get('writer-recovery');
   if (rec?.html && rec.html.length > 20) {
     const ok = await modal({ title: 'Recuperar documento', icon: 'life-buoy',
-      body: h('div', {}, h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString('es-ES')}.`), h('p', {}, '¿Quieres recuperarla?')),
+      body: h('div', {}, h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}.`), h('p', {}, '¿Quieres recuperarla?')),
       actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
     if (ok) { setContent(rec.html, rec.page, rec.name); setDirty(true); }
     else astro.store.set('writer-recovery', null);

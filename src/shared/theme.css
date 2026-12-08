@@ -321,3 +321,13 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 @media print {
   body { overflow: visible; background: #fff !important; }
 }
+
+/* Selector de idioma */
+.lang-list { display: flex; flex-direction: column; gap: 8px; min-width: 360px; }
+.lang-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.lang-opt:hover { border-color: var(--border-strong); }
+.lang-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.lang-opt input { accent-color: var(--accent); margin: 0; }
+.lang-txt { display: flex; flex-direction: column; gap: 2px; }
+.lang-txt small { color: var(--text-3); font-size: 12px; }
+.lang-note { margin: 6px 2px 0; color: var(--text-3); font-size: 12.5px; line-height: 1.45; }

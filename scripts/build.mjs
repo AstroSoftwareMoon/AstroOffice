@@ -4,6 +4,7 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildDict } from './i18n-build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'board', 'finance', 'clip', 'photo', 'draw', 'audio', 'installer'];
@@ -44,4 +45,5 @@ async function buildOne(id) {
   console.log(`✔ ${id}`);
 }
 
+{ const d = buildDict(root); if (d.problems.length) console.warn('⚠ diccionario:\n' + d.problems.join('\n')); }
 for (const id of ids) await buildOne(id);

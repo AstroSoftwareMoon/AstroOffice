@@ -1,3 +1,4 @@
+import { translateDeep } from '../../shared/i18n.js';
 // Plantillas de AstroDraw. Cada una devuelve un diseño completo (tamaño, fondo y elementos).
 // Son puntos de partida que el usuario elige: la app siempre arranca con el lienzo en blanco.
 let n = 0;
@@ -112,3 +113,6 @@ export const TEMPLATES = [
     }),
   },
 ];
+
+// Plantillas en el idioma de la interfaz
+for (const tp of TEMPLATES) { const f = tp.make; tp.make = (...a) => translateDeep(f(...a)); }

@@ -1,9 +1,10 @@
+import { t as _t, dec as _dec } from '../../shared/i18n.js';
 import './finance.css';
 import { Chart, registerables } from 'chart.js';
 import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, menuPopover, contextMenu,
-  commandPalette, aboutDialog, debounce, extOf, modKey, PALETTE, popover, closePopover,
+  commandPalette, aboutDialog, debounce, extOf, modKey, PALETTE, popover, closePopover, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -17,7 +18,7 @@ const parseISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new
 const today = () => iso(new Date());
 const ym = (s) => s.slice(0, 7);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const monthName = (key) => cap(new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+const monthName = (key) => cap(new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }));
 const shiftMonth = (key, n) => { const d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 const cssProp = (el, k, v) => { el.style.setProperty(k, v); return el; };
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -79,9 +80,9 @@ function changed() { unsaved = true; persist(); render(); }
 window.addEventListener('beforeunload', () => { if (unsaved) astro.store.set('finance-data', data); });
 const catOf = (id) => data.categories.find((c) => c.id === id) || { name: 'Sin categoría', icon: 'circle-help', color: '#94a3b8' };
 const accOf = (id) => data.accounts.find((a) => a.id === id) || { name: '—', color: '#94a3b8', icon: 'wallet' };
-let fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+let fmt = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR' });
 const money = (n) => fmt.format(n || 0);
-function setCurrency(c) { data.currency = c; fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: c }); }
+function setCurrency(c) { data.currency = c; fmt = new Intl.NumberFormat(locale(), { style: 'currency', currency: c }); }
 
 /* ============================================================ Cálculos */
 const inMonth = (key) => data.tx.filter((t) => ym(t.date) === key);
@@ -212,9 +213,9 @@ function renderDash() {
       options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${money(c.raw)}` } } }, maintainAspectRatio: false } }));
     const keys = [...Array(12).keys()].map((i) => shiftMonth(month, i - 11));
     const tt = keys.map((k) => totals(inMonth(k)));
-    charts.push(new Chart(c2, { type: 'bar', data: { labels: keys.map((k) => cap(new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString('es-ES', { month: 'short' }))),
-      datasets: [{ label: 'Ingresos', data: tt.map((x) => x.inc), backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Gastos', data: tt.map((x) => x.exp), backgroundColor: '#f43f5e', borderRadius: 6 },
-        { type: 'line', label: 'Saldo total', data: keys.map((k) => totalBalance(k + '-31')), borderColor: cssVar('--accent'), backgroundColor: 'transparent', tension: 0.35, yAxisID: 'y2', pointRadius: 2 }] },
+    charts.push(new Chart(c2, { type: 'bar', data: { labels: keys.map((k) => cap(new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString(locale(), { month: 'short' }))),
+      datasets: [{ label: _t('Ingresos'), data: tt.map((x) => x.inc), backgroundColor: '#10b981', borderRadius: 6 }, { label: _t('Gastos'), data: tt.map((x) => x.exp), backgroundColor: '#f43f5e', borderRadius: 6 },
+        { type: 'line', label: _t('Saldo total'), data: keys.map((k) => totalBalance(k + '-31')), borderColor: cssVar('--accent'), backgroundColor: 'transparent', tension: 0.35, yAxisID: 'y2', pointRadius: 2 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: txt, boxWidth: 12 } }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${money(c.raw)}` } } },
       scales: { x: { ticks: { color: txt }, grid: { display: false } }, y: { ticks: { color: txt, callback: (v) => money(v).replace(/,00/, '') }, grid: { color: grid } }, y2: { position: 'right', ticks: { color: txt, callback: (v) => money(v).replace(/,00/, '') }, grid: { display: false } } } } }));
   });
@@ -237,7 +238,7 @@ function txRow(t) {
     { label: 'Duplicar', icon: 'copy', onClick: () => { data.tx.push({ ...t, id: uid(), date: today(), rec: undefined }); changed(); toast('Movimiento duplicado con fecha de hoy', 'ok'); } },
     '-', { label: 'Eliminar', icon: 'trash-2', danger: true, onClick: () => { data.tx = data.tx.filter((x) => x !== t); changed(); } }]) },
     h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)),
-    h('div', { class: 'tx-main' }, h('b', {}, t.note || c.name), h('small', {}, [c.name, t.type === 'transfer' ? `${accOf(t.account).name} → ${accOf(t.toAccount).name}` : accOf(t.account).name, t.rec ? '↻ periódico' : null].filter(Boolean).join(' · '))),
+    h('div', { class: 'tx-main' }, h('b', t.note ? { 'data-i18n-skip': '' } : {}, t.note || c.name), h('small', {}, [c.name, t.type === 'transfer' ? `${accOf(t.account).name} → ${accOf(t.toAccount).name}` : accOf(t.account).name, t.rec ? '↻ periódico' : null].filter(Boolean).join(' · '))),
     h('span', { class: 'tx-amt ' + t.type }, sign + money(t.amount)));
 }
 
@@ -269,7 +270,7 @@ function renderTx() {
     if (t.date !== cur) {
       cur = t.date;
       const dayTot = totals(list.filter((x) => x.date === cur));
-      card.append(h('div', { class: 'day-h' }, cap(parseISO(cur).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', ...(all ? { year: 'numeric' } : {}) })), h('span', {}, money(dayTot.net))));
+      card.append(h('div', { class: 'day-h' }, cap(parseISO(cur).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', ...(all ? { year: 'numeric' } : {}) })), h('span', {}, money(dayTot.net))));
     }
     card.append(txRow(t));
   }
@@ -287,7 +288,7 @@ function renderBudgets() {
   if (withB.length) out.push(h('section', { class: 'card bud-total' }, budgetRow({ name: 'Total presupuestado', icon: 'target', color: cssVar('--accent') || '#10b981', budget: totalB }, totalS)));
   out.push(h('section', { class: 'card' }, h('h3', {}, 'Presupuesto mensual por categoría'), h('p', { class: 'muted' }, 'Escribe cuánto quieres gastar como máximo al mes en cada categoría. Déjalo vacío para no fijar límite.'),
     h('div', { class: 'bud-grid' }, cats.map((c) => {
-      const inp = h('input', { class: 'input', placeholder: 'Sin límite', value: c.budget ? String(c.budget).replace('.', ',') : '' });
+      const inp = h('input', { class: 'input', placeholder: 'Sin límite', value: c.budget ? _dec(c.budget) : '' });
       inp.addEventListener('change', () => { const v = parseAmount(inp.value); c.budget = inp.value.trim() && v > 0 ? v : null; changed(); });
       return h('div', { class: 'bud-cell' }, c.budget ? budgetRow(c, spent.get(c.id) || 0) : h('div', { class: 'bud-top' }, h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)), h('b', {}, c.name), h('span', { class: 'bud-num' }, `Gastado ${money(spent.get(c.id) || 0)}`)),
         h('div', { class: 'bud-in' }, h('span', {}, 'Límite'), inp, h('span', {}, data.currency)));
@@ -305,7 +306,7 @@ function renderAccounts() {
     h('section', { class: 'card' }, h('h3', {}, 'Evolución del saldo · últimos 12 meses'), h('div', { class: 'chart-box' }, c))];
   requestAnimationFrame(() => {
     const keys = [...Array(12).keys()].map((i) => shiftMonth(today().slice(0, 7), i - 11)); const txt = cssVar('--text-2');
-    charts.push(new Chart(c, { type: 'line', data: { labels: keys.map((k) => cap(new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString('es-ES', { month: 'short', year: '2-digit' }))), datasets: data.accounts.map((a) => ({ label: a.name, data: keys.map((k) => balance(a.id, k + '-31')), borderColor: a.color, backgroundColor: a.color + '22', fill: true, tension: 0.35, pointRadius: 2 })) },
+    charts.push(new Chart(c, { type: 'line', data: { labels: keys.map((k) => cap(new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString(locale(), { month: 'short', year: '2-digit' }))), datasets: data.accounts.map((a) => ({ label: a.name, data: keys.map((k) => balance(a.id, k + '-31')), borderColor: a.color, backgroundColor: a.color + '22', fill: true, tension: 0.35, pointRadius: 2 })) },
       options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: txt, boxWidth: 12 } }, tooltip: { callbacks: { label: (x) => ` ${x.dataset.label}: ${money(x.raw)}` } } }, scales: { x: { ticks: { color: txt }, grid: { display: false } }, y: { ticks: { color: txt, callback: (v) => money(v).replace(/,00/, '') }, grid: { color: cssVar('--border') } } } } }));
   });
   return out;
@@ -313,7 +314,7 @@ function renderAccounts() {
 async function editAccount(a) {
   const isNew = !a; a = a ? { ...a } : { id: uid(), name: '', color: COLORS[data.accounts.length % COLORS.length], icon: 'wallet', initial: 0 };
   const name = h('input', { class: 'input', value: a.name, placeholder: 'p. ej. Cuenta nómina' });
-  const init = h('input', { class: 'input', value: String(a.initial || 0).replace('.', ',') });
+  const init = h('input', { class: 'input', value: _dec(a.initial || 0) });
   const r = await modal({ title: isNew ? 'Nueva cuenta' : 'Editar cuenta', icon: 'wallet', body: h('div', { class: 'col' },
     h('div', { class: 'field' }, h('label', {}, 'Nombre'), name), h('div', { class: 'field' }, h('label', {}, `Saldo inicial (${data.currency})`), init),
     h('div', { class: 'field' }, h('label', {}, 'Color'), colorRow(a.color, (c) => { a.color = c; })),
@@ -380,13 +381,13 @@ function renderRecurring() {
       const c = r.type === 'transfer' ? { name: 'Transferencia', icon: 'arrow-left-right', color: '#64748b' } : catOf(r.cat);
       return h('div', { class: 'tx-row', onclick: () => editRecurring(r) },
         h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)),
-        h('div', { class: 'tx-main' }, h('b', {}, r.note || c.name), h('small', {}, `${FREQ[r.freq]} · próximo: ${parseISO(r.next).toLocaleDateString('es-ES')} · ${accOf(r.account).name}`)),
+        h('div', { class: 'tx-main' }, h('b', r.note ? { 'data-i18n-skip': '' } : {}, r.note || c.name), h('small', {}, `${FREQ[r.freq]} · próximo: ${parseISO(r.next).toLocaleDateString(locale())} · ${accOf(r.account).name}`)),
         h('span', { class: 'tx-amt ' + r.type }, (r.type === 'income' ? '+' : r.type === 'expense' ? '−' : '') + money(r.amount)));
     })));
   return out;
 }
 async function editRecurring(r) {
-  const ok = await modal({ title: 'Movimiento periódico', icon: 'repeat', body: h('p', {}, `${r.note || catOf(r.cat).name}: ${money(r.amount)}, ${FREQ[r.freq].toLowerCase()}. Próxima fecha: ${parseISO(r.next).toLocaleDateString('es-ES')}.`),
+  const ok = await modal({ title: 'Movimiento periódico', icon: 'repeat', body: h('p', {}, `${r.note || catOf(r.cat).name}: ${money(r.amount)}, ${FREQ[r.freq].toLowerCase()}. Próxima fecha: ${parseISO(r.next).toLocaleDateString(locale())}.`),
     actions: [{ label: 'Dejar de repetir', danger: true, value: 'del' }, { label: 'Editar…', value: 'edit' }, { label: 'Cerrar', primary: true, value: null }] });
   if (ok === 'del') { data.recurring = data.recurring.filter((x) => x !== r); changed(); toast('Ya no se repetirá', 'ok'); }
   if (ok === 'edit') editTx({ ...r, date: r.next }, true, r);
@@ -397,7 +398,7 @@ async function editTx(t = null, forceRepeat = false, recRef = null) {
   const isNew = !t || recRef;
   const m = t ? { ...t } : { id: uid(), date: today() > month + '-31' || today() < month + '-01' ? month + '-01' : today(), type: 'expense', amount: 0, cat: null, account: data.accounts[0]?.id, note: '' };
   let repeat = recRef ? recRef.freq : forceRepeat ? 'monthly' : 'none';
-  const amount = h('input', { class: 'input amount', placeholder: '0,00', inputmode: 'decimal', value: m.amount ? String(m.amount).replace('.', ',') : '' });
+  const amount = h('input', { class: 'input amount', placeholder: _dec('0.00'), inputmode: 'decimal', value: m.amount ? _dec(m.amount) : '' });
   const date = h('input', { class: 'input', type: 'date', value: m.date });
   const note = h('input', { class: 'input', placeholder: 'Concepto (opcional)', value: m.note || '' });
   const accSel = (val) => { const s = h('select', { class: 'select' }, data.accounts.map((a) => h('option', { value: a.id, selected: a.id === val }, a.name))); return s; };
@@ -446,13 +447,14 @@ async function editTx(t = null, forceRepeat = false, recRef = null) {
 }
 
 /* ============================================================ Importar / exportar */
-function csvEscape(v) { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+// Español: «;» y coma decimal (como el Excel en español). Inglés: «,» y punto decimal.
+function csvEscape(v) { const s = String(v ?? ''); return /[;,"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 function toCSV() {
-  const rows = [['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Cuenta destino', 'Concepto']];
+  const rows = [['Fecha', 'Tipo', 'Importe', 'Categoría', 'Cuenta', 'Cuenta destino', 'Concepto'].map((x) => _t(x))];
   for (const t of [...data.tx].sort((a, b) => a.date.localeCompare(b.date))) {
-    rows.push([t.date, { income: 'Ingreso', expense: 'Gasto', transfer: 'Transferencia' }[t.type], (t.type === 'expense' ? -t.amount : t.amount).toFixed(2).replace('.', ','), t.type === 'transfer' ? '' : catOf(t.cat).name, accOf(t.account).name, t.toAccount ? accOf(t.toAccount).name : '', t.note || '']);
+    rows.push([t.date, _t({ income: 'Ingreso', expense: 'Gasto', transfer: 'Transferencia' }[t.type]), _dec((t.type === 'expense' ? -t.amount : t.amount).toFixed(2)), t.type === 'transfer' ? '' : catOf(t.cat).name, accOf(t.account).name, t.toAccount ? accOf(t.toAccount).name : '', t.note || '']);
   }
-  return '﻿' + rows.map((r) => r.map(csvEscape).join(';')).join('\r\n');
+  return '﻿' + rows.map((r) => r.map(csvEscape).join(isEN() ? ',' : ';')).join('\r\n');
 }
 function parseCSV(text) {
   text = text.replace(/^﻿/, '');
@@ -473,7 +475,12 @@ function parseCSV(text) {
 function parseDate(s) {
   s = s.trim(); let m;
   if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
-  if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${pad(m[2])}-${pad(m[1])}`; }
+  if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/))) {
+    const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    // Día/mes/año; si el segundo número no puede ser un mes (p. ej. 12/31/2026), es mes/día/año.
+    const [d, mo] = +m[2] > 12 && +m[1] <= 12 ? [m[2], m[1]] : [m[1], m[2]];
+    return `${y}-${pad(mo)}-${pad(d)}`;
+  }
   return null;
 }
 async function importCSV(f) {
@@ -485,7 +492,7 @@ async function importCSV(f) {
   const used = new Set();
   const find = (...names) => { for (const n of names) { const i = head.findIndex((x, k) => !used.has(k) && x.includes(n)); if (i >= 0) { used.add(i); return i; } } return -1; };
   const iDate = find('fecha operacion', 'fecha', 'date', 'f. valor', 'f.valor'); const iAmt = find('importe', 'amount', 'cantidad', 'monto', 'valor'); const iNote = find('concepto', 'descripcion', 'description', 'note', 'detalle', 'memo');
-  const iCat = find('categoria', 'category'); const iType = find('tipo', 'type'); const iTo = find('cuenta destino', 'destino'); const iAcc = find('cuenta', 'account');
+  const iCat = find('categoria', 'category'); const iType = find('tipo', 'type'); const iTo = find('cuenta destino', 'destino', 'to account', 'destination'); const iAcc = find('cuenta', 'account');
   if (iDate < 0 || iAmt < 0) return toast('No encuentro las columnas de fecha e importe en el CSV', 'error');
   let n = 0; let skipped = 0;
   for (const r of rows.slice(1)) {
@@ -503,7 +510,7 @@ async function importCSV(f) {
     const catName = iCat >= 0 ? (r[iCat] || '').trim() : '';
     let cat = data.categories.find((c) => c.type === type && c.name.toLowerCase() === catName.toLowerCase());
     if (!cat && catName) { cat = { id: uid(), name: catName, type, icon: 'tag', color: COLORS[data.categories.length % COLORS.length], budget: null }; data.categories.push(cat); }
-    cat ||= data.categories.find((c) => c.type === type && /^otros/i.test(c.name)) || data.categories.find((c) => c.type === type);
+    cat ||= data.categories.find((c) => c.type === type && /^(otros|other)/i.test(c.name)) || data.categories.find((c) => c.type === type);
     const accName = iAcc >= 0 ? (r[iAcc] || '').trim() : '';
     const acc = data.accounts.find((a) => a.name.toLowerCase() === accName.toLowerCase()) || data.accounts[0];
     data.tx.push({ id: uid(), date, type, amount: amt, cat: cat?.id, account: acc.id, note: iNote >= 0 ? (r[iNote] || '').trim() : '' });
@@ -544,14 +551,14 @@ async function restore(f) {
     const d = JSON.parse(typeof f.data === 'string' ? f.data : new TextDecoder().decode(f.data));
     if (!Array.isArray(d.tx) || !Array.isArray(d.accounts) || !Array.isArray(d.categories)) throw new Error('No es una copia de AstroFinance');
     if (data.tx.length && !(await confirmDialog('Restaurar copia', 'Se reemplazarán todos tus datos actuales por los de la copia. ¿Continuar?', 'Restaurar', true))) return;
-    data = { ...defaultData(), ...d, recurring: d.recurring || [] }; delete data.app; setCurrency(data.currency || 'EUR');
+    data = { ...translateDeep(defaultData()), ...d, recurring: d.recurring || [] }; delete data.app; setCurrency(data.currency || 'EUR');
     changed(); toast('Copia restaurada', 'ok');
   } catch (e) { toast('No se pudo abrir: ' + e.message, 'error'); }
 }
 async function settings() {
   const cur = h('select', { class: 'select' }, [['EUR', 'Euro (€)'], ['USD', 'Dólar estadounidense ($)'], ['MXN', 'Peso mexicano'], ['ARS', 'Peso argentino'], ['COP', 'Peso colombiano'], ['CLP', 'Peso chileno'], ['PEN', 'Sol peruano'], ['GBP', 'Libra (£)']].map(([v, l]) => h('option', { value: v, selected: data.currency === v }, l)));
   const r = await modal({ title: 'Ajustes', icon: 'settings', body: h('div', { class: 'col' }, h('div', { class: 'field' }, h('label', {}, 'Moneda'), cur),
-    h('button', { class: 'btn outline danger', onclick: async (e) => { e.currentTarget.closest('.modal').querySelector('.modal-foot .btn.outline').click(); if (await confirmDialog('Borrar todos los datos', 'Se eliminarán todos los movimientos, cuentas y presupuestos. Esta acción no se puede deshacer.', 'Borrar todo', true)) { data = defaultData(); changed(); } } }, icon('trash-2'), 'Borrar todos los datos…')),
+    h('button', { class: 'btn outline danger', onclick: async (e) => { e.currentTarget.closest('.modal').querySelector('.modal-foot .btn.outline').click(); if (await confirmDialog('Borrar todos los datos', 'Se eliminarán todos los movimientos, cuentas y presupuestos. Esta acción no se puede deshacer.', 'Borrar todo', true)) { data = translateDeep(defaultData()); changed(); } } }, icon('trash-2'), 'Borrar todos los datos…')),
   actions: [{ label: 'Cancelar', value: false }, { label: 'Guardar', primary: true, value: true }] });
   if (r) { setCurrency(cur.value); changed(); }
 }
@@ -603,7 +610,7 @@ async function openPath(p) {
 }
 
 /* ============================================================ Arranque */
-data = (await astro.store.get('finance-data')) || ((await astro.store.get('demo-content')) ? demoData() : defaultData());
+data = (await astro.store.get('finance-data')) || ((await astro.store.get('demo-content')) ? translateDeep(demoData()) : translateDeep(defaultData()));
 setCurrency(data.currency || 'EUR');
 const added = runRecurring();
 if (added) { persist(); setTimeout(() => toast(`Se han apuntado ${added} movimiento(s) periódicos`, 'info', 'repeat'), 600); }

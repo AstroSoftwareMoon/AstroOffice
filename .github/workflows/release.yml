@@ -19,6 +19,30 @@ permissions:
   contents: write
 
 jobs:
+  # Al publicar una versión desde GitHub, la página aparece antes de que estén los archivos
+  # (tardan unos 20 minutos en compilarse). Mientras tanto, avisa de ello en la propia página;
+  # el paso «Publicar en GitHub Releases» sustituye después el texto por las notas definitivas.
+  announce:
+    name: Avisar de que se están compilando los archivos
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aviso en la página de la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null)" || { echo "La versión aún no existe: nada que avisar."; exit 0; }
+          case "$body" in *'Compilando los instaladores'*) exit 0 ;; esac
+          {
+            echo '> [!NOTE]'
+            echo '> ⏳ **Compilando los instaladores…** Los archivos aparecerán en esta página en unos 20 minutos. Si un enlace da error 404, espera unos minutos y vuelve a intentarlo.'
+            echo '> '
+            echo '> ⏳ **Building the installers…** The files will appear on this page in about 20 minutes. If a link returns a 404 error, please wait a few minutes and try again.'
+            echo
+            printf '%s\n' "$body"
+          } > body.md
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file body.md
+
   build:
     name: Compilar (${{ matrix.os }})
     strategy:

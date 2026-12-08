@@ -1,0 +1,201 @@
+Columnas	Columns
+Barras horizontales	Horizontal bars
+Líneas	Lines
+Circular	Pie
+Anillo	Doughnut
+Radar	Radar
+Área polar	Polar area
+Buscar ({0}+F)	Find ({0}+F)
+Cuadro de nombres: escribe una celda o rango y pulsa Intro	Name box: type a cell or range and press Enter
+Escribe un valor o una fórmula, p. ej. =SUMA(A1:A10)	Type a value or a formula, e.g. =SUM(A1:A10)
+Insertar función	Insert function
+Arrastra para rellenar	Drag to fill
+Listo	Ready
+Promedio:	Average:
+Recuento:	Count:
+Fórmula:	Formula:
+La selección es demasiado grande	The selection is too large
+Ordenado de Z a A	Sorted Z to A
+Ordenado de A a Z	Sorted A to Z
+Se quitaron {0} filas duplicadas	{0} duplicate rows removed
+No se encontraron duplicados	No duplicates found
+Resaltar valores mayores que…	Highlight values greater than…
+Resaltar valores menores que…	Highlight values less than…
+Valor	Value
+miércoles	Wednesday
+sábado	Saturday
+Referencia no válida	Invalid reference
+Insertar fila arriba	Insert row above
+Insertar fila abajo	Insert row below
+Insertar columna a la izquierda	Insert column left
+Insertar columna a la derecha	Insert column right
+Eliminar filas	Delete rows
+Eliminar columnas	Delete columns
+Borrar formato	Clear formatting
+Insertar gráfico	Insert chart
+Cortado: pega con Ctrl+V	Cut: paste with Ctrl+V
+Usa {0}+V para pegar	Use {0}+V to paste
+Serie 1	Series 1
+Serie	Series
+Serie {0}{1}	Series {0}{1}
+Gráfico	Chart
+Tipo de gráfico	Chart type
+Cambiar título	Change title
+Título del gráfico	Chart title
+Eliminar gráfico	Delete chart
+Escribe algunos datos y selecciónalos para crear un gráfico.	Type some data and select it to create a chart.
+Gráfico de {0}	{0} chart
+Gráfico insertado: arrástralo por la cabecera para moverlo	Chart inserted: drag it by its header to move it
+Nueva hoja	New sheet
+Mover a la izquierda	Move left
+Mover a la derecha	Move right
+Eliminar hoja	Delete sheet
+Hoja	Sheet
+Hoja {0}	Sheet {0}
+Cambiar nombre de la hoja	Rename sheet
+Ya existe una hoja con ese nombre	A sheet with that name already exists
+El libro debe tener al menos una hoja	The workbook must have at least one sheet
+¿Eliminar «{0}»? Puedes deshacerlo con Ctrl+Z.	Delete “{0}”? You can undo it with Ctrl+Z.
+Buscar función (p. ej. «suma», «buscar», «fecha»)…	Search functions (e.g. “sum”, “lookup”, “date”)…
+{0} funciones disponibles. Puedes escribirlas en español o en inglés y separar argumentos con «;» o «,».	{0} functions available. You can type them in English or Spanish and separate arguments with “;” or “,”.
+Texto o número a buscar	Text or number to find
+Reemplazar por (opcional)	Replace with (optional)
+Encontrado en {0}	Found in {0}
+Buscar y reemplazar	Find and replace
+Reemplazar todo	Replace all
+Buscar siguiente	Find next
+Portapapeles	Clipboard
+Subrayado (Ctrl+U)	Underline (Ctrl+U)
+Bordes	Borders
+Todos los bordes	All borders
+Borde exterior	Outside border
+Borde inferior	Bottom border
+Borde superior	Top border
+Sin bordes	No borders
+Color de relleno	Fill color
+Color de fuente	Font color
+Alineación	Alignment
+Ajustar texto	Wrap text
+Insertar fila	Insert row
+Insertar columna	Insert column
+Número	Number
+Formato de número	Number format
+General	General
+Moneda ($)	Currency ($)
+Moneda (€)	Currency (€)
+Porcentaje	Percentage
+Científico	Scientific
+Aumentar decimales	Increase decimals
+Disminuir decimales	Decrease decimals
+Autosuma	AutoSum
+Ordenar A-Z	Sort A-Z
+Ordenar Z-A	Sort Z-A
+Gráficos	Charts
+Funciones	Functions
+Función	Function
+Fecha de hoy	Today's date
+Celdas	Cells
+Fila arriba	Row above
+Columna a la izquierda	Column left
+Datos	Data
+Herramientas	Tools
+Quitar duplicados	Remove duplicates
+Rellenar abajo	Fill down
+Rellenar hacia abajo (Ctrl+D)	Fill down (Ctrl+D)
+Formato condicional	Conditional formatting
+Escala de color	Color scale
+Barras de datos	Data bars
+Mayor que…	Greater than…
+Menor que…	Less than…
+Quitar reglas de la selección	Clear rules from selection
+Abrir CSV / XLSX	Open CSV / XLSX
+Cuadrícula	Gridlines
+Inmovilizar fila	Freeze row
+Inmovilizar columna	Freeze column
+Apariencia	Appearance
+Tema	Theme
+Libro de AstroSheets	AstroSheets workbook
+Libro de Excel	Excel workbook
+CSV (valores separados por comas)	CSV (comma-separated values)
+No es un libro de AstroSheets	Not an AstroSheets workbook
+No se pudo abrir el archivo:	Couldn't open the file:
+No se pudo abrir el archivo: {0}	Couldn't open the file: {0}
+«{0}» tiene cambios sin guardar. ¿Quieres descartarlos?	“{0}” has unsaved changes. Do you want to discard them?
+Descartar cambios	Discard changes
+Formato desconocido	Unknown format
+CSV guarda solo la hoja activa	CSV saves only the active sheet
+Exportado como {0}	Exported as {0}
+Guardado «{0}»	Saved “{0}”
+Error al guardar:	Error saving:
+Error al guardar: {0}	Error saving: {0}
+PDF exportado correctamente	PDF exported successfully
+Error al exportar PDF:	Error exporting PDF:
+Error al exportar PDF: {0}	Error exporting PDF: {0}
+Nuevo libro	New workbook
+Plantillas listas con fórmulas, formato y gráficos.	Ready-made templates with formulas, formatting and charts.
+Elige el formato del archivo.	Choose the file format.
+Libro AstroSheets (.asx)	AstroSheets workbook (.asx)
+Conserva hojas, gráficos y formato condicional.	Keeps sheets, charts and conditional formatting.
+Compatible con Excel, LibreOffice y Google Sheets.	Works with Excel, LibreOffice and Google Sheets.
+Crea una copia en otro formato.	Create a copy in another format.
+Hoja activa con sus gráficos.	Active sheet with its charts.
+Todas las hojas con fórmulas y estilos.	All sheets with formulas and styles.
+Valores de la hoja activa.	Values of the active sheet.
+Exportar a Excel (.xlsx)	Export to Excel (.xlsx)
+Exportar a CSV	Export to CSV
+Insertar gráfico:	Insert chart:
+Insertar gráfico: {0}	Insert chart: {0}
+Ordenar A → Z	Sort A → Z
+Ordenar Z → A	Sort Z → A
+Acerca de AstroSheets	About AstroSheets
+Recuperar libro	Recover workbook
+Encontramos una versión sin guardar de «{0}» del {1}. ¿Quieres recuperarla?	We found an unsaved version of “{0}” from {1}. Do you want to recover it?
+Recuperar	Recover
+Hoja 1	Sheet 1
+Libro en blanco	Blank workbook
+Presupuesto mensual	Monthly budget
+Ingresos, gastos y gráfico	Income, expenses and chart
+Presupuesto	Budget
+Previsto	Planned
+Real	Actual
+Suministros	Utilities
+Saldo disponible	Available balance
+Previsto vs. real	Planned vs. actual
+Factura	Invoice
+Conceptos, IVA y total	Items, VAT and total
+Nº 2026-014	No. 2026-014
+Estudio Nébula S.L. · CIF B12345678	Nébula Studio Ltd. · VAT ID B12345678
+Cliente: Constelación S.A.	Client: Constelación Inc.
+Descripción	Description
+Precio	Price
+Diseño de identidad visual	Visual identity design
+Desarrollo web (horas)	Web development (hours)
+Mantenimiento mensual	Monthly maintenance
+Base imponible	Subtotal
+IVA (21 %)	VAT (21%)
+Calificaciones	Grades
+Notas, medias y aprobados	Grades, averages and passes
+Alumno	Student
+Examen 1	Exam 1
+Examen 2	Exam 2
+Resultado	Result
+Aprobado	Pass
+Suspenso	Fail
+Media de la clase	Class average
+Nota media	Average
+Aprobados	Passed
+Evolución por alumno	Progress by student
+Seguimiento de tareas	Task tracker
+Estado, responsable y progreso	Status, owner and progress
+Tareas	Tasks
+Responsable	Owner
+Estado	Status
+Fecha límite	Due date
+Progreso	Progress
+Investigación de usuarios	User research
+Prototipo navegable	Clickable prototype
+Pruebas de usabilidad	Usability testing
+Lanzamiento beta	Beta launch
+Progreso total	Total progress
+Progreso por tarea	Progress by task
+Serie {0}	Series {0}

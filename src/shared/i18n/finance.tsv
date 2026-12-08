@@ -1,0 +1,165 @@
+Banco	Bank
+Efectivo	Cash
+Supermercado	Groceries
+Restaurantes	Restaurants
+Casa	Home
+Facturas	Bills
+Transporte	Transport
+Ocio	Leisure
+Compras	Shopping
+Salud	Health
+Educación	Education
+Viajes	Travel
+Otros gastos	Other expenses
+Nómina	Salary
+Extras	Extras
+Regalos	Gifts
+Otros ingresos	Other income
+Retirada de cajero	ATM withdrawal
+Alquiler	Rent
+Luz	Electricity
+Internet y móvil	Internet and phone
+Frutería	Greengrocer
+Cena con amigos	Dinner with friends
+Cafetería	Café
+Gasolina	Gas
+Concierto	Concert
+Videojuego	Video game
+Trabajo freelance	Freelance work
+Zapatillas	Sneakers
+Suscripción música	Music subscription
+Sin categoría	Uncategorized
+Mis finanzas	My finances
+Nuevo movimiento ({0}+N)	New transaction ({0}+N)
+Resumen	Overview
+Movimientos	Transactions
+Presupuestos	Budgets
+Cuentas	Accounts
+Categorías	Categories
+Periódicos	Recurring
+Nuevo movimiento	New transaction
+Saldo total	Total balance
+Mes anterior	Previous month
+Mes siguiente	Next month
+Ingresos	Income
+Gastos	Expenses
+{0}{1} % vs. mes anterior	{0}{1}% vs. last month
+Ahorro	Savings
+{0} % de los ingresos	{0}% of income
+{0} cuenta{1}	{0} account{1}
+Empieza a registrar tus movimientos	Start recording your transactions
+Añade tus ingresos y gastos para ver gráficos, presupuestos y la evolución de tu dinero.	Add your income and expenses to see charts, budgets and how your money evolves.
+Importar CSV del banco	Import bank CSV
+Gastos por categoría	Expenses by category
+Sin gastos este mes.	No expenses this month.
+Ingresos y gastos · últimos 12 meses	Income and expenses · last 12 months
+Ver todos	See all
+Aún no tienes presupuestos. Defínelos en «Presupuestos».	You don't have any budgets yet. Set them up in “Budgets”.
+Últimos movimientos	Latest transactions
+{0} de {1}	{0} of {1}
+Te has pasado {0}	Over by {0}
+Quedan {0}	{0} left
+Transferencia	Transfer
+Movimiento duplicado con fecha de hoy	Transaction duplicated with today's date
+↻ periódico	↻ recurring
+Buscar concepto…	Search description…
+Todos los meses	All months
+Todos los tipos	All types
+Transferencias	Transfers
+Todas las categorías	All categories
+Todas las cuentas	All accounts
+Quitar filtros	Clear filters
+Neto	Net
+Neto {0}	Net {0}
+No hay movimientos	No transactions
+Prueba con otro mes o quita los filtros.	Try another month or clear the filters.
+Pulsa «Nuevo movimiento» para añadir el primero.	Press “New transaction” to add the first one.
+Total presupuestado	Total budgeted
+Presupuesto mensual por categoría	Monthly budget by category
+Escribe cuánto quieres gastar como máximo al mes en cada categoría. Déjalo vacío para no fijar límite.	Enter the most you want to spend each month in each category. Leave it empty for no limit.
+Sin límite	No limit
+Gastado {0}	Spent {0}
+Límite	Limit
+Nueva cuenta	New account
+{0} movimientos	{0} transactions
+Evolución del saldo · últimos 12 meses	Balance over time · last 12 months
+p. ej. Cuenta nómina	e.g. Checking account
+Editar cuenta	Edit account
+Nombre	Name
+Saldo inicial ({0})	Opening balance ({0})
+Debe quedar al menos una cuenta	There must be at least one account
+Eliminar cuenta	Delete account
+Esta cuenta tiene movimientos. Se eliminarán también. ¿Continuar?	This account has transactions. They will be deleted too. Continue?
+Cuenta	Account
+Añadir	Add
+Nueva categoría	New category
+Editar categoría	Edit category
+Eliminar categoría	Delete category
+Hay {0} movimientos en esta categoría; quedarán como «Sin categoría».	There are {0} transactions in this category; they'll become “Uncategorized”.
+Categoría	Category
+Movimientos periódicos	Recurring transactions
+Nuevo periódico	New recurring
+Sin movimientos periódicos	No recurring transactions
+Alquiler, nómina, suscripciones… Se apuntan solos cuando llega la fecha.	Rent, salary, subscriptions… They're recorded automatically when the date arrives.
+Movimiento periódico	Recurring transaction
+{0}: {1}, {2}. Próxima fecha: {3}.	{0}: {1}, {2}. Next date: {3}.
+Dejar de repetir	Stop repeating
+Editar…	Edit…
+Cerrar	Close
+Ya no se repetirá	It won't repeat anymore
+Concepto (opcional)	Description (optional)
+Hacia la cuenta	To account
+Gasto	Expense
+Ingreso	Income
+Editar periódico	Edit recurring
+Editar movimiento	Edit transaction
+Fecha	Date
+Desde la cuenta	From account
+Concepto	Description
+Escribe un importe válido	Enter a valid amount
+Movimiento eliminado	Transaction deleted
+Elige dos cuentas distintas	Choose two different accounts
+{0} movimiento(s) periódicos añadidos	{0} recurring transaction(s) added
+Movimiento actualizado	Transaction updated
+Movimiento añadido	Transaction added
+Tipo	Type
+Importe	Amount
+Cuenta destino	Destination account
+El CSV está vacío	The CSV is empty
+No encuentro las columnas de fecha e importe en el CSV	Can't find the date and amount columns in the CSV
+{0} movimientos importados{1}	{0} transactions imported{1}
+Resumen mensual	Monthly summary
+Exportado a Excel	Exported to Excel
+CSV exportado	CSV exported
+Copia de AstroFinance	AstroFinance backup
+Copia de seguridad guardada	Backup saved
+No es una copia de AstroFinance	Not an AstroFinance backup
+Restaurar copia	Restore backup
+Se reemplazarán todos tus datos actuales por los de la copia. ¿Continuar?	All your current data will be replaced by the backup. Continue?
+Restaurar	Restore
+Copia restaurada	Backup restored
+Euro (€)	Euro (€)
+Dólar estadounidense ($)	US dollar ($)
+Peso mexicano	Mexican peso
+Peso argentino	Argentine peso
+Peso colombiano	Colombian peso
+Peso chileno	Chilean peso
+Sol peruano	Peruvian sol
+Libra (£)	Pound (£)
+Ajustes	Settings
+Moneda	Currency
+Borrar todos los datos	Delete all data
+Se eliminarán todos los movimientos, cuentas y presupuestos. Esta acción no se puede deshacer.	All transactions, accounts and budgets will be deleted. This can't be undone.
+Borrar todo	Delete everything
+Borrar todos los datos…	Delete all data…
+CSV del banco u hoja de cálculo…	Bank CSV or spreadsheet…
+Restaurar copia (.afin)…	Restore backup (.afin)…
+Copia de seguridad (.afin)	Backup (.afin)
+Ajustes…	Settings…
+Nuevo gasto periódico	New recurring expense
+Ir a	Go to
+Ir a {0}	Go to {0}
+Importar CSV…	Import CSV…
+Exportar a Excel	Export to Excel
+Copia de seguridad	Backup
+Se han apuntado {0} movimiento(s) periódicos	{0} recurring transaction(s) recorded

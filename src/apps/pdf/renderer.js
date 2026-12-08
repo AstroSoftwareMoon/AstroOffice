@@ -1,9 +1,10 @@
+import { t as _t } from '../../shared/i18n.js';
 import './pdf.css';
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs';
 import { PDFDocument, StandardFonts, rgb, degrees, BlendMode } from 'pdf-lib';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, popover, closePopover, popoverAt, menuPopover, contextMenu,
-  commandPalette, aboutDialog, debounce, extOf, fileBase, appIconURL, modKey, enableFileDrop, readImageFile, PALETTE,
+  commandPalette, aboutDialog, debounce, extOf, fileBase, appIconURL, modKey, enableFileDrop, readImageFile, PALETTE, locale, tr, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 
@@ -32,7 +33,7 @@ const FONTS = { helv: ['Helvetica', 'Arial, Helvetica, sans-serif', StandardFont
 /* ============================================================ Estado */
 let sources = [];            // [{ name, bytes, js }]
 let pages = [];              // [{ id, src, index, w, h, view, baseRot, rot, annots: [] }]
-let meta = { name: 'Sin título', path: null, title: '', author: '', subject: '', keywords: '' };
+let meta = { name: _t('Sin título'), path: null, title: '', author: '', subject: '', keywords: '' };
 let zoom = 1;
 let fitMode = 'width';
 let tool = 'select';
@@ -76,7 +77,7 @@ function redo() { if (hIndex >= history.length - 1) return; hIndex++; pages = st
 /* ============================================================ Interfaz */
 await initTheme('pdf');
 const tb = Titlebar({
-  appId: 'pdf', docName: 'Sin título', onRename: (n) => { meta.name = n; },
+  appId: 'pdf', docName: _t('Sin título'), onRename: (n) => { meta.name = n; },
   quick: [
     { icon: 'folder-open', title: `Abrir (${modKey()}+O)`, onClick: () => openDialog() },
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -138,7 +139,7 @@ const sideTabs = h('div', { class: 'stabs' });
 const sideBody = h('div', { class: 'sbody' });
 let sideTab = 'pages';
 const side = h('aside', { class: 'side' }, sideTabs, sideBody);
-const pagesBox = h('div', { class: 'pages' });
+const pagesBox = h('div', { class: 'pages', 'data-i18n-skip': '' }); // contenido del PDF: no se traduce
 const viewer = h('div', { class: 'viewer', tabindex: '-1' }, pagesBox);
 const welcome = h('div', { class: 'welcome' });
 const statusbar = h('div', { class: 'statusbar' });
@@ -322,7 +323,7 @@ async function newFromFiles(kind) {
 async function blankDoc() {
   for (const s0 of sources) s0.js?.destroy();
   sources = []; pages = await addSource(await blankPdf(), 'en blanco');
-  meta = { name: 'Sin título', path: null, title: '', author: '', subject: '', keywords: '' };
+  meta = { name: _t('Sin título'), path: null, title: '', author: '', subject: '', keywords: '' };
   tb.setName(meta.name); history = []; hIndex = -1; commit(); setDirty(false); computeFit(); rebuild();
 }
 
@@ -915,7 +916,7 @@ function renderAnnotList() {
   pages.forEach((p, i) => { for (const a of p.annots) { n++;
     box.append(h('div', { class: 'a-item', onclick: () => { goPage(i); setTool('select'); selectAnnot(shells[i], a); } },
       h('span', { class: 'a-ico', style: { color: a.color || 'var(--accent)' } }, icon(AICON[a.type] || 'circle')),
-      h('div', {}, h('b', {}, a.type === 'text' ? a.text.slice(0, 40) : ANAME[a.type]), h('small', {}, `Página ${i + 1}`))));
+      h('div', {}, h('b', a.type === 'text' ? { 'data-i18n-skip': '' } : {}, a.type === 'text' ? a.text.slice(0, 40) : ANAME[a.type]), h('small', {}, `Página ${i + 1}`))));
   } });
   if (!n) box.append(h('div', { class: 'empty' }, icon('message-square-text'), 'Aún no hay anotaciones. Usa las herramientas de la barra superior.'));
   sideBody.replaceChildren(box);
@@ -986,7 +987,7 @@ function renderSearchList() {
     hits.slice(0, 500).forEach((x, i) => {
       const sn = x.snippet; const ql = searchIn.value.trim().length;
       box.append(h('div', { class: 's-item' + (i === hitIdx ? ' on' : ''), onclick: () => { hitIdx = i - 1; nextHit(1); } },
-        h('small', {}, `Página ${x.page + 1}`), h('div', {}, sn.slice(0, x.at), h('mark', {}, sn.slice(x.at, x.at + ql)), sn.slice(x.at + ql))));
+        h('small', {}, `Página ${x.page + 1}`), h('div', { 'data-i18n-skip': '' }, sn.slice(0, x.at), h('mark', {}, sn.slice(x.at, x.at + ql)), sn.slice(x.at + ql))));
     });
   }
   sideBody.replaceChildren(box);
@@ -1177,7 +1178,7 @@ async function exportImages(all) {
 }
 async function exportText() {
   let out = '';
-  for (const [i, p] of pages.entries()) out += `--- Página ${i + 1} ---\n` + (await pageText(p)).join(' ').replace(/\s+\n/g, '\n') + '\n\n';
+  for (const [i, p] of pages.entries()) out += `--- ${_t('Página {0}', i + 1)} ---\n` + (await pageText(p)).join(' ').replace(/\s+\n/g, '\n') + '\n\n';
   const r = await astro.file.save({ defaultName: meta.name + '.txt', filters: [{ name: 'Texto', extensions: ['txt'] }], data: out, recent: false });
   if (r) toast('Texto exportado', 'ok', 'file-text');
 }

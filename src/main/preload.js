@@ -9,6 +9,9 @@ const on = (channel, cb) => {
 
 contextBridge.exposeInMainWorld('astro', {
   platform: process.platform,
+  lang: ipcRenderer.sendSync('astro:lang'),
+  setLang: (l) => ipcRenderer.invoke('astro:set-lang', l),
+  relaunch: () => ipcRenderer.send('app:relaunch'),
   info: () => ipcRenderer.invoke('app:info'),
   win: {
     minimize: () => ipcRenderer.send('win:minimize'),

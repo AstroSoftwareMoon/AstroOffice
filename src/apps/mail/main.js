@@ -6,6 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { ImapFlow } = require('imapflow');
+const { t } = require('../../shared/i18n.js');
 const nodemailer = require('nodemailer');
 const MailComposer = require('nodemailer/lib/mail-composer');
 const { simpleParser } = require('mailparser');
@@ -231,7 +232,7 @@ createAstroApp({
       return r.filePath;
     }));
     handle('mail:pick-attachments', async () => {
-      const r = await dialog.showOpenDialog(getWin(), { title: 'Adjuntar archivos', properties: ['openFile', 'multiSelections'] });
+      const r = await dialog.showOpenDialog(getWin(), { title: t('Adjuntar archivos'), properties: ['openFile', 'multiSelections'] });
       if (r.canceled) return [];
       return r.filePaths.filter((p) => fs.statSync(p).size <= MAX_ATTACH).map((p) => ({ filename: path.basename(p), content: fs.readFileSync(p), size: fs.statSync(p).size }));
     });

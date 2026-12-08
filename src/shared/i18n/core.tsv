@@ -1,0 +1,263 @@
+Tema: automático (sistema)	Theme: automatic (system)
+Tema: claro	Theme: light
+Tema: oscuro	Theme: dark
+Cambiar nombre del documento	Rename document
+Maximizar	Maximize
+Contraer/expandir la cinta	Collapse/expand the ribbon
+Colores	Colors
+Sin color	No color
+Idioma (Language)	Language (Idioma)
+Escribe un comando… (p. ej. «exportar», «tabla», «tema»)	Type a command… (e.g. “export”, “table”, “theme”)
+Acerca de {0}	About {0}
+{0} · versión {1}	{0} · version {1}
+Parte de la suite {0} — {1}.	Part of the {0} suite — {1}.
+Descargar otras apps	Download other apps
+Automático	Automatic
+Usa el idioma de tu sistema	Uses your system language
+El idioma se aplica a todas las apps de AstroOffice. La app se reiniciará para cambiarlo.	The language applies to all AstroOffice apps. The app will restart to change it.
+Aplicar y reiniciar	Apply and restart
+Se usará el idioma del sistema	The system language will be used
+Idioma guardado	Language saved
+Volver	Back
+Retoma tu trabajo donde lo dejaste.	Pick up where you left off.
+Todavía no hay archivos recientes.	No recent files yet.
+Limpiar lista	Clear list
+Suelta el archivo para abrirlo	Drop the file to open it
+La exportación DOCX está disponible en la app de escritorio.	DOCX export is available in the desktop app.
+Tu universo de productividad	Your productivity universe
+Procesador de textos	Word processor
+Documentos con estilo: páginas reales, plantillas, tablas, imágenes, esquema y exportación a DOCX, PDF y Markdown.	Stylish documents: real pages, templates, tables, images, outline and export to DOCX, PDF and Markdown.
+Hojas de cálculo	Spreadsheets
+Más de 80 funciones (en español e inglés), gráficos, varias hojas, relleno inteligente e importación/exportación XLSX y CSV.	Over 80 functions (in English and Spanish), charts, multiple sheets, smart fill and XLSX/CSV import and export.
+Presentaciones	Presentations
+Diapositivas con temas, formas, imágenes, transiciones, modo presentador y exportación a PowerPoint (PPTX) y PDF.	Slides with themes, shapes, images, transitions, presenter mode and export to PowerPoint (PPTX) and PDF.
+Notas y Markdown	Notes and Markdown
+Cuadernos, etiquetas, búsqueda instantánea, tareas y vista previa Markdown en vivo. Tus ideas, siempre a mano.	Notebooks, tags, instant search, tasks and live Markdown preview. Your ideas, always at hand.
+Correo electrónico	Email
+Tu correo de Gmail, Yahoo, iCloud y otros (IMAP/SMTP) en una bandeja moderna: carpetas, búsqueda, adjuntos, firmas y bloqueo de rastreadores.	Your Gmail, Yahoo, iCloud and other (IMAP/SMTP) email in a modern inbox: folders, search, attachments, signatures and tracker blocking.
+Agenda y calendario	Planner and calendar
+Calendario con vistas de mes, semana, día y lista, eventos repetidos, recordatorios, calendarios de colores e importación/exportación .ics.	Calendar with month, week, day and list views, recurring events, reminders, color-coded calendars and .ics import/export.
+Lector y editor de PDF	PDF reader and editor
+Lee, busca y anota PDF (resaltar, texto, dibujo, firma) y organiza páginas: unir, dividir, girar, ordenar y borrar.	Read, search and annotate PDFs (highlight, text, drawing, signature) and organize pages: merge, split, rotate, reorder and delete.
+Pizarra y diagramas	Whiteboard and diagrams
+Pizarra infinita para ideas y diagramas: notas adhesivas, formas, conectores, dibujo libre, textos e imágenes. Exporta a PNG y SVG.	Infinite whiteboard for ideas and diagrams: sticky notes, shapes, connectors, freehand drawing, text and images. Exports to PNG and SVG.
+Editor de video	Video editor
+Línea de tiempo multipista, recortes, textos animados, filtros, transiciones y música. Exporta a MP4/WebM sin salir de tu equipo.	Multitrack timeline, trimming, animated titles, filters, transitions and music. Exports to MP4/WebM without leaving your computer.
+Editor de fotos y dibujo	Photo editor and painting
+Tu «Photoshop»: capas con modos de fusión, selecciones, pinceles con presión, degradados, texto, ajustes y filtros. Exporta a PNG, JPG o WebP.	Your own “Photoshop”: layers with blend modes, selections, pressure-sensitive brushes, gradients, text, adjustments and filters. Exports to PNG, JPG or WebP.
+Finanzas personales	Personal finance
+Controla ingresos y gastos con categorías, cuentas, presupuestos mensuales, movimientos periódicos, gráficos e importación/exportación CSV.	Track income and expenses with categories, accounts, monthly budgets, recurring transactions, charts and CSV import/export.
+Diseño gráfico	Graphic design
+Diseña posts, historias, miniaturas, carteles y tarjetas con plantillas, textos con estilo, formas, iconos y fotos. Exporta a PNG, JPG y PDF.	Design posts, stories, thumbnails, posters and cards with templates, styled text, shapes, icons and photos. Exports to PNG, JPG and PDF.
+Grabador y editor de audio	Audio recorder and editor
+Graba del micrófono y edita audio: cortar, unir, fundidos, normalizar, quitar silencios, efectos y exportación a WAV y MP3.	Record from the microphone and edit audio: cut, join, fades, normalize, remove silence, effects and export to WAV and MP3.
+No encontrado	Not found
+El archivo es demasiado grande.	The file is too large.
+Añadir al diccionario	Add to dictionary
+Salir sin guardar	Quit without saving
+Hay cambios sin guardar.	There are unsaved changes.
+¿Quieres cerrar de todos modos? Los cambios se perderán.	Do you want to close anyway? Your changes will be lost.
+Ruta no autorizada	Path not allowed
+Tipo de archivo no compatible	Unsupported file type
+Elige la carpeta de destino	Choose the destination folder
+Ventana	Window
+Edición	Edit
+Vista	View
+Seleccionar todo	Select all
+Guardar como	Save as
+documento	document
+Exportar a PDF	Export to PDF
+Importar	Import
+Adjuntar archivos	Attach files
+Entrada no permitida en el paquete:	Entry not allowed in the package:
+Enlace simbólico no permitido:	Symbolic link not allowed:
+Instalador de AstroOffice	AstroOffice Installer
+GitHub limitó temporalmente las consultas desde tu red	GitHub has temporarily rate-limited requests from your network
+GitHub respondió {0}	GitHub responded {0}
+No se pudo identificar la última versión	Couldn't identify the latest version
+sin conexión a internet	no internet connection
+Descarga fallida ({0})	Download failed ({0})
+Instalación cancelada	Installation cancelled
+Documento de {0}	{0} document
+AstroOffice: tus apps y actualizaciones	AstroOffice: your apps and updates
+La suma de verificación SHA-256 no coincide: el archivo está dañado.	The SHA-256 checksum doesn't match: the file is damaged.
+El paquete local no supera la verificación SHA-256.	The local package fails the SHA-256 check.
+El paquete no contiene una aplicación de macOS	The package doesn't contain a macOS application
+La aplicación está abierta. Ciérrala y vuelve a intentarlo.	The application is open. Close it and try again.
+Cierra {0} e inténtalo de nuevo.	Close {0} and try again.
+Cancelar instalación	Cancel installation
+Continuar	Continue
+La instalación está en curso.	Installation in progress.
+¿Quieres cancelarla y salir?	Do you want to cancel it and quit?
+origen no permitido	origin not allowed
+Carpeta de instalación	Installation folder
+La app no está instalada.	The app isn't installed.
+No se encuentra {0} en su carpeta. Repárala para volver a instalarla.	{0} can't be found in its folder. Repair it to reinstall it.
+El sistema no permite ejecutar la app (permisos).	The system doesn't allow the app to run (permissions).
+La actualización descargada está dañada (SHA-256).	The downloaded update is damaged (SHA-256).
+Bienvenida	Welcome
+Componentes	Components
+Opciones	Options
+Instalación	Installation
+Ver todas las versiones en GitHub ↗	See all versions on GitHub ↗
+Tema claro/oscuro	Light/dark theme
+Desinstalar	Uninstall
+Paso {0} de {1} · {2}	Step {0} of {1} · {2}
+· última	· latest
+{0} · última	{0} · latest
+Sin versiones publicadas	No published versions
+Buscando la última versión…	Looking for the latest version…
+Sin conexión · {0} paquetes locales	Offline · {0} local packages
+No se pudo conectar con GitHub	Couldn't connect to GitHub
+Reintentar	Retry
+Descarga desde GitHub Releases	Download from GitHub Releases
+Aún no hay versiones publicadas	No versions published yet
+Licencia aceptada	License accepted
+He leído y acepto la licencia	I have read and accept the license
+Bienvenido a AstroOffice	Welcome to AstroOffice
+Instala solo lo que necesitas: procesador de textos, hojas de cálculo, presentaciones, notas, correo, agenda, PDF, pizarra, finanzas, editor de video, editor de imágenes, diseño gráfico y audio. Podrás añadir o quitar apps cuando quieras.	Install only what you need: word processor, spreadsheets, presentations, notes, email, calendar, PDF, whiteboard, finance, video editor, image editor, graphic design and audio. You can add or remove apps whenever you like.
+{0} ya está instalado	{0} is already installed
+{0} apps en {1}	{0} apps in {1}
+Versión	Version
+Tu equipo	Your computer
+Espacio libre:	Free space:
+Usar paquetes locales ({0})	Use local packages ({0})
+Leer la licencia MIT	Read the MIT license
+Instalador v{0}	Installer v{0}
+Al continuar aceptas la licencia MIT	By continuing you accept the MIT license
+Modificar instalación	Modify installation
+Comenzar	Start
+Aceptar y comenzar	Accept and start
+Licencia MIT	MIT License
+Acepto	I accept
+{0} apps · {1} de descarga · ~{2} en disco	{0} apps · {1} download · ~{2} on disk
+Elige al menos una aplicación	Choose at least one application
+No disponible	Not available
+Actualizar a v{0}	Update to v{0}
+Instalado	Installed
+Paquete local	Local package
+Descargar el instalador independiente de esta app	Download this app's standalone installer
+Descargar por separado	Download separately
+Elige tus aplicaciones	Choose your applications
+Activa las apps que quieres instalar. Cada una también se puede descargar por separado desde la página de Releases.	Turn on the apps you want to install. Each one can also be downloaded separately from the Releases page.
+Oficina	Office
+Creativo	Creative
+Opciones de instalación	Installation options
+No se necesitan permisos de administrador: AstroOffice se instala solo para tu usuario.	No administrator rights needed: AstroOffice is installed just for your user.
+Carpeta de destino	Destination folder
+Cambiar…	Change…
+Acceso directo en el escritorio	Desktop shortcut
+Un icono por cada app instalada.	One icon for each installed app.
+Accesos en el menú Inicio	Start menu shortcuts
+Añadir a Aplicaciones	Add to Applications
+Añadir al menú de aplicaciones	Add to the applications menu
+Encuéntralas desde el buscador del sistema.	Find them from the system search.
+Asociar tipos de archivo	Associate file types
+Abre .awd, .asx, .asl, .acp y .aph con doble clic.	Open .awd, .asx, .asl, .acp and .aph files with a double click.
+Abrir al terminar	Open when finished
+Lanza la primera app instalada.	Launches the first installed app.
+Se instalará	Will be installed
+{0} apps · {1} de descarga	{0} apps · {1} download
+Instalar	Install
+Instalando AstroOffice…	Installing AstroOffice…
+Descargando y preparando tus aplicaciones.	Downloading and preparing your applications.
+En cola	Queued
+No cierres esta ventana durante la instalación.	Don't close this window during installation.
+Descargando {0} de {1}{2}	Downloading {0} of {1}{2}
+Verificando integridad (SHA-256)…	Verifying integrity (SHA-256)…
+Extrayendo archivos{0}…	Extracting files{0}…
+Extrayendo archivos…	Extracting files…
+Creando accesos directos…	Creating shortcuts…
+Elige una carpeta de instalación	Choose an installation folder
+No hay espacio suficiente en el disco	There isn't enough disk space
+Instalación completada con avisos	Installation completed with warnings
+¡Todo listo! 🚀	All set! 🚀
+No se pudo completar la instalación	The installation couldn't be completed
+aplicación instalada	application installed
+aplicaciones instaladas	applications installed
+{0} {1} en {2}.	{0} {1} in {2}.
+Revisa el detalle de los errores y vuelve a intentarlo.	Check the error details and try again.
+Abrir carpeta	Open folder
+Abrir AstroOffice	Open AstroOffice
+Finalizar	Finish
+Se ha instalado el launcher «AstroOffice»: desde él abres tus apps, instalas otras, las actualizas o las desinstalas.	The “AstroOffice” launcher has been installed: use it to open your apps, install others, update or uninstall them.
+Desinstalación completada	Uninstall complete
+AstroOffice se ha eliminado de tu equipo. ¡Hasta pronto! 👋	AstroOffice has been removed from your computer. See you soon! 👋
+Las aplicaciones seleccionadas se han eliminado.	The selected applications have been removed.
+Tus documentos no se borran.	Your documents are not deleted.
+Desinstalar AstroOffice	Uninstall AstroOffice
+Elige qué aplicaciones quieres quitar. Si las quitas todas, también se eliminarán los accesos directos y el registro del sistema.	Choose which applications to remove. If you remove them all, the shortcuts and system registration will be removed too.
+No hay aplicaciones instaladas.	No applications installed.
+Mis apps	My apps
+Actualizaciones	Updates
+Novedades	What's new
+apps instaladas	apps installed
+≈ {0} en disco	≈ {0} on disk
+Descargando {0} de {1}	Downloading {0} of {1}
+Verificando…	Verifying…
+Instalando…	Installing…
+Terminando…	Finishing…
+{0} está lista	{0} is ready
+{0} apps listas	{0} apps ready
+Desinstalar {0}	Uninstall {0}
+Se eliminará {0} de este equipo. Tus documentos no se borran.	{0} will be removed from this computer. Your documents are not deleted.
+Se eliminarán todas las apps, el launcher y sus accesos directos. Tus documentos no se borran.	All apps, the launcher and their shortcuts will be removed. Your documents are not deleted.
+Desinstalar todo	Uninstall everything
+Se abrió la nueva versión: arrástrala a la carpeta de AstroOffice para actualizar.	The new version has been opened: drag it into the AstroOffice folder to update.
+Actualizando AstroOffice… se volverá a abrir en unos segundos.	Updating AstroOffice… it will reopen in a few seconds.
+No se pudo actualizar:	Couldn't update:
+No se pudo actualizar: {0}	Couldn't update: {0}
+Abriendo {0}…	Opening {0}…
+No se pudo abrir la app.	Couldn't open the app.
+No se pudo abrir {0}	Couldn't open {0}
+{0} ¿Quieres repararla? Se volverá a descargar e instalar; tus documentos no se tocan.	{0} Do you want to repair it? It will be downloaded and installed again; your documents aren't touched.
+Reparar	Repair
+Mostrar en la carpeta	Show in folder
+Reparar (reinstalar v{0})	Repair (reinstall v{0})
+Reparar: buscando la descarga…	Repair: looking for the download…
+Reparar: sin conexión con GitHub	Repair: no connection to GitHub
+Abrir {0}	Open {0}
+Nueva versión v{0}	New version v{0}
+Buscando…	Searching…
+Buenas noches	Good evening
+Buenos días	Good morning
+Buenas tardes	Good afternoon
+Buscar apps… (Ctrl+F)	Search apps… (Ctrl+F)
+Instala tus primeras apps para empezar.	Install your first apps to get started.
+{0} apps instaladas · {1} con actualización disponible	{0} apps installed · {1} with an update available
+{0} app{1} instalada{2} · todo al día	{0} app{1} installed · all up to date
+Todas	All
+Instaladas	Installed
+Creatividad	Creativity
+Actualizar {0}	Update {0}
+Tu AstroOffice está listo	Your AstroOffice is ready
+Elige abajo las apps que quieras instalar. Puedes añadir o quitar apps cuando quieras.	Choose the apps you want to install below. You can add or remove apps whenever you like.
+Descubre más apps	Discover more apps
+Apps disponibles	Available apps
+Instalar {0} · {1}	Install {0} · {1}
+Ninguna app coincide con «{0}».	No app matches “{0}”.
+Incluye mejoras del launcher y de las apps.	Includes improvements to the launcher and the apps.
+Actualizar ahora	Update now
+Buscando actualizaciones…	Checking for updates…
+Sin conexión con GitHub	No connection to GitHub
+Buscar ahora	Check now
+Actualizar todo	Update all
+Todo está al día	Everything is up to date
+No se pudo comprobar ahora mismo:	Couldn't check right now:
+Tienes la última versión de AstroOffice y de todas tus apps.	You have the latest version of AstroOffice and all your apps.
+Novedades de la v{0}	What's new in v{0}
+Ver en GitHub	View on GitHub
+No se pudieron cargar las novedades:	Couldn't load what's new:
+Las novedades aparecerán aquí cuando haya conexión con GitHub.	What's new will appear here when there's a connection to GitHub.
+Al instalar nuevas apps.	When installing new apps.
+Accesos en el menú de aplicaciones	Applications menu shortcuts
+Abre tus documentos con doble clic.	Open your documents with a double click.
+Tema claro u oscuro	Light or dark theme
+Automático → oscuro → claro	Automatic → dark → light
+Quita AstroOffice, todas sus apps y los accesos directos. Tus documentos se conservan.	Removes AstroOffice, all its apps and shortcuts. Your documents are kept.
+Windows 11 (demostración)	Windows 11 (demo)
+Automático (idioma del sistema)	Automatic (system language)
+Espera a que terminen las instalaciones en curso	Wait for the installations in progress to finish
+{0}. Respaldo: {1}	{0}. Fallback: {1}
+API desactivada (prueba)	API disabled (test)
+Espacio libre: {0}	Free space: {0}
