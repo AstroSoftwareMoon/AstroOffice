@@ -1,0 +1,221 @@
+Diminuto y muy rápido. Para equipos muy modestos o pruebas.	Tiny and very fast. For very modest computers or quick tests.
+Ligero y ágil. Va bien en casi cualquier ordenador.	Light and nimble. Runs well on almost any computer.
+Pequeño pero sorprendentemente capaz, buen español.	Small but surprisingly capable, with good multilingual skills.
+Equilibrado para portátiles: resume, redacta y responde.	Balanced for laptops: summarizes, writes and answers.
+Bueno razonando para su tamaño. Mejor en inglés.	Good at reasoning for its size. Best in English.
+Piensa antes de responder. Muy completo para equipos con 8 GB.	Thinks before answering. Very complete for 8 GB computers.
+Respuestas cuidadas y buen nivel en muchos idiomas.	Careful answers and strong in many languages.
+Especializado en programación: escribe, explica y corrige código.	Specialized in programming: writes, explains and fixes code.
+Razonamiento paso a paso para matemáticas y lógica.	Step-by-step reasoning for math and logic.
+Un clásico fiable para el día a día.	A reliable classic for everyday use.
+Muy buen todoterreno: conversa, razona y programa.	Great all-rounder: chats, reasons and codes.
+Calidad alta para escribir y resumir. Necesita un buen equipo.	High quality for writing and summarizing. Needs a good computer.
+Europeo, natural en español y con contexto largo.	European, natural in many languages, with a long context.
+Un salto de calidad notable si tienes 16 GB o una buena gráfica.	A big step up in quality if you have 16 GB or a good graphics card.
+Modelo abierto de OpenAI con razonamiento. Rápido para su tamaño.	OpenAI's open model with reasoning. Fast for its size.
+Muy buena redacción y conocimiento general.	Very good writing and general knowledge.
+De los mejores modelos abiertos para conversar. Pide 32 GB.	One of the best open models for conversation. Needs 32 GB.
+Grande pero rápido: solo activa una parte del modelo en cada palabra.	Large but fast: it only activates part of the model for each word.
+Muy capaz en tareas largas y de programación.	Very capable at long tasks and programming.
+Calidad de primer nivel. Solo para estaciones con 64 GB o más.	Top-tier quality. Only for workstations with 64 GB or more.
+Anthropic (Claude)	Anthropic (Claude)
+Google Gemini	Google Gemini
+Servidor compatible con OpenAI	OpenAI-compatible server
+La descarga quedó incompleta. Vuelve a intentarlo para continuarla.	The download is incomplete. Try again to resume it.
+No hay una versión del motor para este sistema. Puedes usar Ollama o LM Studio, o una API.	There is no engine build for this system. You can use Ollama, LM Studio or an API.
+Motor de IA	AI engine
+El paquete del motor no contiene llama-server.	The engine package doesn't contain llama-server.
+El motor se cerró al cargar el modelo.	The engine closed while loading the model.
+El modelo tardó demasiado en cargar.	The model took too long to load.
+Ese modelo ya no está instalado.	That model is no longer installed.
+No hay memoria suficiente para este modelo. Prueba uno más pequeño o cierra otras apps.	Not enough memory for this model. Try a smaller one or close other apps.
+El motor no puede leer este modelo. Actualiza el motor en Ajustes o prueba otro archivo.	The engine can't read this model. Update the engine in Settings or try another file.
+No se pudo ejecutar el motor. Reinstálalo desde Ajustes.	The engine couldn't run. Reinstall it from Settings.
+Repositorio de Hugging Face no válido (formato usuario/modelo).	Invalid Hugging Face repository (format: user/model).
+Ese repositorio no tiene archivos GGUF.	That repository has no GGUF files.
+No se encontró un archivo GGUF adecuado.	No suitable GGUF file was found.
+Ese archivo está dividido en partes y aún no se admite. Elige otro.	That file is split into parts, which isn't supported yet. Choose another one.
+Motor: {0}	Engine: {0}
+Elige un modelo GGUF	Choose a GGUF model
+Ese archivo no es un modelo GGUF.	That file isn't a GGUF model.
+Nombre de modelo no válido.	Invalid model name.
+Añade tu clave de Anthropic en Ajustes.	Add your Anthropic key in Settings.
+Falta la dirección del servidor.	The server address is missing.
+Proveedor desconocido.	Unknown provider.
+Escribe la dirección del servidor (por ejemplo http://localhost:8000/v1).	Enter the server address (for example http://localhost:8000/v1).
+{0} ha rechazado la clave. Revísala en Ajustes.	{0} rejected the key. Check it in Settings.
+{0} indica que has llegado al límite de uso. Espera un poco o revisa tu plan.	{0} says you've reached your usage limit. Wait a bit or check your plan.
+{0} no encuentra ese modelo.	{0} can't find that model.
+{0}: no queda saldo en la cuenta.	{0}: there's no credit left in the account.
+No se pudo conectar con {0}. Revisa tu conexión.	Couldn't connect to {0}. Check your connection.
+{0} está saturado ahora mismo. Inténtalo en unos segundos.	{0} is overloaded right now. Try again in a few seconds.
+Claude ha preferido no responder a esta petición.	Claude chose not to answer this request.
+Configura este proveedor en Ajustes.	Set up this provider in Settings.
+Añade tu clave en Ajustes.	Add your key in Settings.
+El motor local se ha detenido. Vuelve a enviar el mensaje.	The local engine stopped. Send the message again.
+{0} no responde. ¿Está abierto?	{0} isn't responding. Is it open?
+En tu PC	On your PC
+En tu PC · privado	On your PC · private
+Ollama · privado	Ollama · private
+LM Studio · privado	LM Studio · private
+Últimos 7 días	Last 7 days
+Últimos 30 días	Last 30 days
+Nueva conversación	New chat
+Buscar conversaciones	Search chats
+Tus conversaciones aparecerán aquí	Your chats will appear here
+Modelos	Models
+Ajustes y APIs	Settings & APIs
+Exportar como Markdown	Export as Markdown
+Eliminar conversación	Delete chat
+Se eliminará «{0}». No se puede deshacer.	"{0}" will be deleted. This can't be undone.
+Tú	You
+Conversación exportada	Chat exported
+Elegir modelo	Choose model
+Elige un modelo	Choose a model
+Privado · no sale de tu equipo	Private · stays on your computer
+Nube · {0}	Cloud · {0}
+Instrucciones para esta conversación	Instructions for this chat
+Cargando modelo…	Loading model…
+Explícame un concepto	Explain a concept
+Explícame qué es la inflación con un ejemplo sencillo.	Explain what inflation is with a simple example.
+Redacta un correo	Write an email
+Redacta un correo amable para pedir un día libre la semana que viene.	Write a friendly email asking for a day off next week.
+Resume un texto	Summarize a text
+Resume en 5 puntos el texto que voy a pegar a continuación:	Summarize the text I'm about to paste in 5 bullet points:
+Ayúdame a programar	Help me code
+Escribe una función en JavaScript que valide un correo electrónico.	Write a JavaScript function that validates an email address.
+¿En qué te ayudo?	How can I help?
+Chatea con modelos que funcionan en tu ordenador, sin internet y sin que nada salga de tu equipo. También puedes usar APIs como Claude o ChatGPT.	Chat with models that run on your computer, offline and without anything leaving your device. You can also use APIs like Claude or ChatGPT.
+Aún no tienes ningún modelo	You don't have any models yet
+Ver todos los modelos	See all models
+Usar una API	Use an API
+Editar y volver a enviar	Edit and resend
+Pensando…	Thinking…
+Razonamiento	Reasoning
+Cargando el modelo en memoria…	Loading the model into memory…
+Respuesta detenida	Response stopped
+La respuesta se cortó por su longitud.	The response was cut off due to its length.
+Volver a generar	Regenerate
+Código copiado	Code copied
+Por ejemplo: Responde siempre en español y de forma breve.	For example: Always answer briefly and in English.
+El modelo las tendrá en cuenta en todas sus respuestas de esta conversación.	The model will follow them in every answer in this chat.
+Instrucciones guardadas	Instructions saved
+Buscar modelo	Search models
+Descargar un modelo para usarlo sin internet	Download a model to use offline
+Cargando modelos…	Loading models…
+Cargado en memoria	Loaded in memory
+Más modelos	More models
+Añadir API	Add API
+Escribe un mensaje…	Type a message…
+Primero elige o descarga un modelo	First choose or download a model
+Adjuntar archivo de texto	Attach text file
+Enviar (Intro)	Send (Enter)
+Intro para enviar · Mayús+Intro para nueva línea · Las respuestas de la IA pueden contener errores	Enter to send · Shift+Enter for a new line · AI answers may contain mistakes
+Solo se pueden adjuntar archivos de texto ({0})	Only text files can be attached ({0})
+El archivo es demasiado grande (máx. 2 MB)	The file is too large (max. 2 MB)
+Espera a que termine la respuesta o detenla	Wait for the answer to finish or stop it
+Elige primero un modelo	Choose a model first
+Recomendado para tu PC	Recommended for your PC
+Va bien en tu PC	Runs well on your PC
+Puede ir lento	May be slow
+Demasiado grande	Too large
+Conectando…	Connecting…
+Modelo muy grande	Very large model
+{0} ocupa {1} y probablemente no quepa en la memoria de tu equipo. ¿Descargarlo de todos modos?	{0} takes {1} and probably won't fit in your computer's memory. Download it anyway?
+{0} instalado. ¡Ya puedes chatear!	{0} installed. You can start chatting!
+Programación	Programming
+Ligero	Light
+Usar	Use
+Descargar con Ollama	Download with Ollama
+Con Ollama	With Ollama
+Procesador	Processor
+{0} núcleos	{0} cores
+Gráfica	Graphics
+No detectada	Not detected
+Memoria unificada	Unified memory
+Motor local	Local engine
+Se instala solo	Installs automatically
+Con aceleración gráfica	GPU accelerated
+Solo procesador	CPU only
+con el primer modelo	with the first model
+Tu Mac usa la memoria unificada para la IA.	Your Mac uses unified memory for AI.
+Tu gráfica acelerará los modelos.	Your graphics card will speed up the models.
+Los modelos se ejecutarán en el procesador.	Models will run on the processor.
+Ligeros	Light
+Descarga modelos de IA abiertos para usarlos sin internet. Todo se queda en tu equipo.	Download open AI models to use offline. Everything stays on your computer.
+Modelo añadido	Model added
+Añadir .gguf de tu PC	Add .gguf from your PC
+Abrir carpeta de modelos	Open models folder
+Funcionan con soltura los modelos de hasta {0}.	Models up to {0} run comfortably.
+Descargando	Downloading
+Instalados	Installed
+Archivo de tu PC	File on your PC
+En memoria	In memory
+Quitar de la lista	Remove from list
+Recomendados para tu PC	Recommended for your PC
+Catálogo	Catalog
+Ocultar los que no caben	Hide models that don't fit
+Quitar modelo	Remove model
+Eliminar modelo	Delete model
+{0} se quitará de la lista. El archivo seguirá en tu PC.	{0} will be removed from the list. The file will stay on your PC.
+Se borrará {0} y liberarás {1}.	{0} will be deleted, freeing {1}.
+Buscar modelos GGUF (por ejemplo: qwen, llama, mistral)	Search GGUF models (for example: qwen, llama, mistral)
+Instalar cualquier modelo de Hugging Face	Install any model from Hugging Face
+Busca entre miles de modelos abiertos o escribe el repositorio (usuario/modelo).	Search thousands of open models or type the repository (user/model).
+Elige la versión. Las «Q4_K_M» suelen ser el mejor equilibrio entre calidad y tamaño.	Choose the version. "Q4_K_M" files are usually the best balance between quality and size.
+Nombre en Ollama (por ejemplo: llama3.2)	Ollama name (for example: llama3.2)
+Ollama y LM Studio	Ollama and LM Studio
+Conectado · {0} modelos	Connected · {0} models
+No detectado	Not detected
+Descargar Ollama	Download Ollama
+No detectado. Activa su servidor local para usarlo aquí.	Not detected. Turn on its local server to use it here.
+Descargar LM Studio	Download LM Studio
+Búsqueda terminada	Search finished
+Volver a buscar	Search again
+Automática	Automatic
+Conecta servicios en la nube con tu propia clave o ajusta cómo funcionan los modelos locales.	Connect cloud services with your own key or adjust how local models run.
+APIs en la nube	Cloud APIs
+Las claves se guardan cifradas en tu equipo y solo se envían al proveedor correspondiente. Lo que escribas en un chat con una API sí sale de tu equipo.	Keys are stored encrypted on your computer and only sent to their provider. What you write in a chat with an API does leave your computer.
+Sin configurar	Not set up
+Respaldo automático activado: si el modelo está saturado, Anthropic responde con otro equivalente.	Automatic fallback is on: if the model is overloaded, Anthropic answers with an equivalent one.
+Conseguir clave	Get a key
+Instrucciones por defecto para las conversaciones nuevas	Default instructions for new chats
+Creatividad (temperatura)	Creativity (temperature)
+Más baja: respuestas precisas. Más alta: respuestas variadas.	Lower: precise answers. Higher: more varied answers.
+Aceleración	Acceleration
+Si un modelo falla al cargar, prueba «Solo procesador».	If a model fails to load, try "CPU only".
+Usar la gráfica	Use the graphics card
+Memoria de la conversación (contexto)	Chat memory (context)
+Cuánto texto recuerda el modelo. Más contexto usa más memoria.	How much text the model remembers. More context uses more memory.
+Motor llama.cpp	llama.cpp engine
+No instalado	Not installed
+Actualizar motor	Update engine
+Instalar motor	Install engine
+Liberar memoria	Free memory
+Privacidad	Privacy
+Las conversaciones se guardan solo en este equipo. Con los modelos locales, Ollama y LM Studio nada sale de tu ordenador.	Chats are only stored on this computer. With local models, Ollama and LM Studio nothing leaves your computer.
+Borrar todas las conversaciones	Delete all chats
+Se borrarán {0} conversaciones. No se puede deshacer.	{0} chats will be deleted. This can't be undone.
+Deja vacío para mantener la clave actual	Leave empty to keep the current key
+Conectar {0}	Connect {0}
+Cualquier servidor compatible con la API de OpenAI: vLLM, LocalAI, Jan, text-generation-webui…	Any server compatible with the OpenAI API: vLLM, LocalAI, Jan, text-generation-webui…
+Dirección del servidor	Server address
+Clave (opcional)	Key (optional)
+Clave de API	API key
+¿Dónde consigo la clave?	Where do I get the key?
+Escribe la clave.	Enter the key.
+Comprobando…	Checking…
+Quitar {0}	Remove {0}
+Se borrará la clave guardada de este proveedor.	The saved key for this provider will be deleted.
+{0} palabras/s	{0} words/s
+{0} tokens	{0} tokens
+Memoria	Memory
+Conversación	Conversation
+dividido	split
+{0} conectado · {1} modelos	{0} connected · {1} models
+Motor instalado: {0}	Engine installed: {0}
+No se pudo instalar el motor: {0}	Couldn't install the engine: {0}
+No se pudo descargar: {0}	Couldn't download: {0}
+No se pudo buscar: {0}	Couldn't search: {0}
+No se pudo abrir {0}: {1}	Couldn't open {0}: {1}
+Más antiguas	Older

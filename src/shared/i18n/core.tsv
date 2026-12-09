@@ -287,3 +287,12 @@ Inicio|cinta	Home
 # Instalador y lanzador: último paso del asistente y botón para actualizar una app
 Listo|pasos	Done
 Actualizar|versión	Update
+Actualizando…	Updating…
+No se pudo instalar: {0}	Could not install: {0}
+Organiza tu día: proyectos, subtareas, fechas, prioridades, etiquetas, tareas que se repiten, recordatorios y vista de tablero.	Plan your day: projects, subtasks, due dates, priorities, tags, repeating tasks, reminders and a board view.
+Tareas y proyectos	Tasks and projects
+Tu libreta de contactos: teléfonos, correos, direcciones, cumpleaños, grupos y favoritos, con importación y exportación vCard (.vcf) y CSV.	Your address book: phones, emails, addresses, birthdays, groups and favorites, with vCard (.vcf) and CSV import and export.
+Guarda contraseñas, tarjetas, redes Wi-Fi y notas privadas cifradas con AES-256 en tu equipo: generador, códigos 2FA, avisos de contraseñas débiles o repetidas y bloqueo automático.	Store passwords, cards, Wi-Fi networks and private notes encrypted with AES-256 on your computer: generator, 2FA codes, alerts for weak or reused passwords and auto-lock.
+Gestor de contraseñas	Password manager
+Chat con inteligencia artificial privado: descarga modelos que funcionan sin internet en tu propio equipo (te recomienda los adecuados para tu PC) o conecta tu clave de OpenAI, Anthropic, Google y otros.	Private AI chat: download models that run offline on your own computer (it recommends the right ones for your PC) or connect your OpenAI, Anthropic, Google and other keys.
+Asistente de IA	AI assistant

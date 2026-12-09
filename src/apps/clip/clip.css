@@ -9,6 +9,8 @@
 .toolbar .grow { flex: 1; }
 .toolbar .btn { height: 34px; }
 .toolbar select { height: 34px; }
+/* Ventanas estrechas: los botones secundarios se quedan solo con el icono (el nombre sale al pasar el ratón) */
+@media (max-width: 1060px) { .toolbar .btn:not(.primary) .lbl { display: none; } .toolbar .btn:not(.primary) { padding: 0 9px; } }
 
 .top { flex: 1; display: grid; grid-template-columns: 280px 1fr 280px; min-height: 0; }
 .panel { background: var(--surface); display: flex; flex-direction: column; min-height: 0; }

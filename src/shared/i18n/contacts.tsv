@@ -1,0 +1,121 @@
+Móvil	Mobile
+Otro	Other
+Sin nombre	No name
+¡Hoy!	Today!
+En {0} días	In {0} days
+Amigos	Friends
+Le encantan las orquídeas y el café sin azúcar.	She loves orchids and coffee without sugar.
+Directora de arte	Art director
+Compañero de escalada. Los jueves a las 19:00.	Climbing buddy. Thursdays at 7 pm.
+Medina Fontanería	Medina Plumbing
+Fontanero	Plumber
+Vino a arreglar la caldera en octubre. Muy puntual.	Came to fix the boiler in October. Very punctual.
+Jefa de producto	Product manager
+Clínica Dental Sonrisa	Smile Dental Clinic
+Revisión cada seis meses.	Check-up every six months.
+Desarrollador	Developer
+Biblioteca Municipal	Public Library
+La abuela. Llamar los domingos.	Grandma. Call on Sundays.
+Gestoría Álvarez	Álvarez Accountants
+Asesor fiscal	Tax advisor
+No hay nada que deshacer	Nothing to undo
+Deshecho	Undone
+Favoritos	Favorites
+Añadidos hace poco	Recently added
+Contactos	Contacts
+Nuevo contacto ({0}+N)	New contact ({0}+N)
+Nuevo contacto	New contact
+{0} añadido a {1}	{0} added to {1}
+Grupos	Groups
+Nuevo grupo	New group
+Editar grupo…	Edit group…
+Exportar grupo (vCard)	Export group (vCard)
+Eliminar grupo	Delete group
+Próximo cumpleaños	Next birthday
+Ningún cumpleaños guardado	No birthdays saved
+Nombre del grupo	Group name
+Editar grupo	Edit group
+Escribe un nombre	Type a name
+Se eliminará el grupo «{0}». Los contactos no se borran.	The group “{0}” will be deleted. The contacts are kept.
+Buscar nombre, teléfono, correo…	Search name, phone, email…
+Ordenado por nombre	Sorted by first name
+Ordenado por apellido	Sorted by last name
+Ordenar por nombre	Sort by first name
+Ordenar por apellido	Sort by last name
+Aún no tienes favoritos	No favorites yet
+Nadie tiene cumpleaños guardado	Nobody has a birthday saved
+No hay contactos	No contacts
+Prueba con otra palabra o con parte del número.	Try another word or part of the number.
+Pulsa la estrella de un contacto para tenerlo a mano.	Tap a contact’s star to keep it handy.
+Crea un contacto o importa una vCard o un CSV.	Create a contact or import a vCard or CSV file.
+Quitar de favoritos	Remove from favorites
+Añadir a favoritos	Add to favorites
+Copiar datos	Copy details
+Exportar vCard (.vcf)	Export vCard (.vcf)
+{0} eliminado · Ctrl+Z para deshacer	{0} deleted · Ctrl+Z to undo
+Datos copiados	Details copied
+Elige un contacto	Choose a contact
+Tu agenda está vacía	Your address book is empty
+Su ficha aparecerá aquí, con botones para llamar, escribir o abrir su web.	Their card will appear here, with buttons to call, email or open their website.
+Añade a tu gente o importa la agenda del móvil en formato vCard (.vcf).	Add your people or import your phone’s contacts as a vCard (.vcf).
+Importar…	Import…
+Ver en el mapa	View on map
+Web	Website
+Llamar	Call
+Más	More
+Este contacto no tiene más datos.	This contact has no other details.
+Añadir datos	Add details
+Modificado el {0}	Modified on {0}
+No es una imagen válida	Not a valid image
+Cambiar foto	Change photo
+Añadir foto	Add photo
+Añadir teléfono	Add phone
+Añadir correo	Add email
+Añadir dirección	Add address
+Año (opcional)	Year (optional)
+Apellidos	Last name
+Empresa	Company
+Cargo	Job title
+Teléfono	Phone
+Editar contacto	Edit contact
+Completa el día y el mes del cumpleaños	Fill in the birthday’s day and month
+Escribe al menos un nombre, un teléfono o un correo	Enter at least a name, a phone or an email
+{0} añadido	{0} added
+Cambios guardados	Changes saved
+Teléfono 1	Phone 1
+Teléfono 2	Phone 2
+Correo 1	Email 1
+Correo 2	Email 2
+El archivo no es una copia de AstroContacts	The file is not an AstroContacts backup
+Se sustituirán todos tus contactos y grupos por los de la copia.	All your contacts and groups will be replaced by the ones in the backup.
+No se encontraron contactos en el archivo	No contacts were found in the file
+Hay contactos repetidos: usa «Combinar duplicados»	There are repeated contacts: use “Merge duplicates”
+No hay contactos para exportar	There are no contacts to export
+Contacto exportado	Contact exported
+Contactos exportados	Contacts exported
+{0} contactos exportados	{0} contacts exported
+Copia de contactos {0}	Contacts backup {0}
+Copia de AstroContacts	AstroContacts backup
+No hay contactos duplicados	No duplicate contacts
+Se han encontrado {0} grupos de contactos que parecen la misma persona. Al combinarlos se juntan sus teléfonos, correos y demás datos.	Found {0} sets of contacts that look like the same person. Merging them joins their phones, emails and other details.
+Combinar duplicados	Merge duplicates
+Combinar duplicados…	Merge duplicates…
+Combinar	Merge
+vCard (.vcf) del móvil o de Gmail…	vCard (.vcf) from your phone or Gmail…
+CSV (Excel, Outlook, Gmail)…	CSV (Excel, Outlook, Gmail)…
+Restaurar copia (.acontacts)…	Restore backup (.acontacts)…
+vCard (.vcf) con todos	vCard (.vcf) with everyone
+vCard (.vcf) de esta vista	vCard (.vcf) of this view
+CSV (Excel, AstroSheets)	CSV (Excel, AstroSheets)
+Copia de seguridad (.acontacts)	Backup (.acontacts)
+Importar contactos…	Import contacts…
+Exportar a vCard	Export to vCard
+1 contacto	1 contact
+{0} contactos	{0} contacts
+cumple {0}	turns {0}
+1 contacto importado	1 contact imported
+{0} contactos importados	{0} contacts imported
+1 contacto combinado	1 contact merged
+{0} contactos combinados	{0} contacts merged
+Contactos y cumpleaños	Contacts and birthdays
+Cumpleaños|fecha	Birthday

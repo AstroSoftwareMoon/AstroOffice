@@ -1273,6 +1273,7 @@ document.addEventListener('keydown', (e) => {
   if (mod && k === 's') { e.preventDefault(); save(e.shiftKey); return; }
   if (mod && k === 'k') { e.preventDefault(); openPalette(); return; }
   if (mod && k === 'f') { e.preventDefault(); searchIn.focus(); searchIn.select(); return; }
+  if (mod && k === 'p' && e.shiftKey) { e.preventDefault(); openPalette(); return; } // Ctrl+Mayús+P: paleta, como en las demás apps
   if (mod && k === 'p') { e.preventDefault(); printDoc(); return; }
   if (typing) return;
   if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }

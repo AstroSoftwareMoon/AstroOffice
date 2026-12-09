@@ -51,6 +51,8 @@ mark { background: color-mix(in srgb, var(--warn) 45%, transparent); color: inhe
 .mode-preview textarea { display: none; }
 .mode-preview .preview { border-left: 0; max-width: 860px; margin: 0 auto; }
 .ed-foot { height: 34px; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 12px; }
+.ed-foot > * { flex: none; white-space: nowrap; }
+.ed-foot > span:not(.grow):not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ed-foot .grow { flex: 1; }
 .ed-foot select { height: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); font-size: 12px; }
 .empty-state { flex: 1; display: grid; place-items: center; text-align: center; color: var(--text-3); }

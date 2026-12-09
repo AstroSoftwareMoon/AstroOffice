@@ -4,6 +4,15 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.7': [
+    '🤖 Nueva app: **AstroAI** — chat con inteligencia artificial **privado**. Descarga modelos abiertos (Qwen, Llama, Gemma, Mistral, DeepSeek, gpt-oss…) que funcionan **sin internet en tu propio equipo**: mira tu memoria, procesador y gráfica y te **recomienda los que mejor van en tu PC**. Puedes instalar **cualquier modelo GGUF de Hugging Face**, usar un archivo .gguf que ya tengas, o los modelos de **Ollama** y **LM Studio** si los tienes. También admite **APIs** con tu propia clave: Anthropic (Claude), OpenAI, Google Gemini, Mistral, Groq, OpenRouter, DeepSeek, xAI o cualquier servidor compatible con OpenAI. Las claves se guardan cifradas y las conversaciones solo en tu equipo. Respuestas en directo con Markdown, tablas y código, razonamiento plegable, adjuntar archivos de texto e instrucciones por conversación. Con Claude se activa el respaldo automático de Anthropic: si el modelo está saturado, responde otro equivalente en lugar de dar error.',
+    '🔐 Nueva app: **AstroVault** — gestor de contraseñas **cifrado** (AES-256-GCM con una contraseña maestra; nada sale de tu equipo). Guarda inicios de sesión, tarjetas, redes Wi-Fi y notas seguras; **generador** de contraseñas y frases, **códigos 2FA** (TOTP), revisión de **contraseñas débiles, repetidas o antiguas**, historial de contraseñas, portapapeles que se borra solo, **bloqueo automático** e importación desde Chrome, Firefox, Bitwarden, 1Password y LastPass.',
+    '✅ Nueva app: **AstroTasks** — tareas y proyectos: subtareas, fechas, prioridades, etiquetas, tareas que se repiten, recordatorios, vistas Hoy y Próximas, **tablero** estilo Kanban y entrada rápida que entiende «mañana», «el lunes» o «!1».',
+    '📇 Nueva app: **AstroContacts** — libreta de contactos con teléfonos, correos, direcciones, cumpleaños (y aviso del próximo), grupos y favoritos, búsqueda por cualquier dato, detector de **duplicados** e importación/exportación **vCard (.vcf)** y **CSV** (Google, Outlook…).',
+    '🚀 Launcher: «Actualizar todo» ya no vuelve a mostrar el botón de actualizar mientras se descargan las apps, y si entras en Novedades u otra sección durante una actualización ya no se queda bloqueado.',
+    '🧹 Launcher: al desinstalar una app en Linux también se quita su icono del escritorio y del menú de aplicaciones.',
+    '💶 AstroFinance y otras apps: arreglados textos que se salían de su sitio o se cortaban (leyenda de gráficos, tarjetas de categorías, barras de herramientas).',
+  ],
   '1.0.6': [
     '🖥️ **Launcher sin parpadeos**: al actualizar o instalar apps, la ventana se redibujaba entera con cada dato de progreso (decenas de veces por segundo) y no paraba de parpadear. Ahora solo avanza la barra de progreso, la vista no vuelve arriba del todo y las apps que esperan su turno dicen «En cola».',
     '🌍 **Inglés más natural**: algunas palabras cambian de sentido según la app y se tomaba siempre el de AstroAudio. Ahora cada app usa el suyo: la herramienta Recortar de AstroPhoto es *Crop* (decía *Trim*), Tono es *Hue* (decía *Tone*), Invertir es *Invert* (decía *Reverse*), en AstroClip la pestaña Medios es *Media* (decía *Mids*) y Silenciar es *Mute*, y Subir es *Move up* en AstroDraw y AstroPhoto. AstroAudio sigue con *Trim*, *Silence*, *Fade in/out* y *Reverse*.',
@@ -56,6 +65,15 @@ const CHANGES = {
 };
 // Resumen en inglés de las novedades (desde la 1.0.4).
 const CHANGES_EN = {
+  '1.0.7': [
+    '🤖 New app: **AstroAI** — a **private** AI chat. Download open models (Qwen, Llama, Gemma, Mistral, DeepSeek, gpt-oss…) that run **offline on your own computer**: it checks your memory, processor and graphics card and **recommends the ones that run best on your PC**. You can install **any GGUF model from Hugging Face**, use a .gguf file you already have, or the models from **Ollama** and **LM Studio** if you use them. It also supports **APIs** with your own key: Anthropic (Claude), OpenAI, Google Gemini, Mistral, Groq, OpenRouter, DeepSeek, xAI or any OpenAI-compatible server. Keys are stored encrypted and chats stay on your computer. Live answers with Markdown, tables and code, collapsible reasoning, text file attachments and per-chat instructions. With Claude, Anthropic\'s automatic fallback is on: if the model is overloaded, an equivalent one answers instead of failing.',
+    '🔐 New app: **AstroVault** — an **encrypted** password manager (AES-256-GCM with a master password; nothing leaves your computer). Store logins, cards, Wi-Fi networks and secure notes; password and passphrase **generator**, **2FA codes** (TOTP), checks for **weak, reused or old passwords**, password history, a clipboard that clears itself, **auto-lock**, and import from Chrome, Firefox, Bitwarden, 1Password and LastPass.',
+    '✅ New app: **AstroTasks** — tasks and projects: subtasks, due dates, priorities, tags, repeating tasks, reminders, Today and Upcoming views, a Kanban-style **board** and quick entry that understands "tomorrow", "next monday" or "!1".',
+    '📇 New app: **AstroContacts** — an address book with phones, emails, addresses, birthdays (with a reminder of the next one), groups and favorites, search by any field, a **duplicate** finder and **vCard (.vcf)** and **CSV** import/export (Google, Outlook…).',
+    '🚀 Launcher: "Update all" no longer shows the update button again while apps are downloading, and opening What\'s new or another section during an update no longer freezes it.',
+    '🧹 Launcher: uninstalling an app on Linux now also removes its desktop and app menu icons.',
+    '💶 AstroFinance and other apps: fixed texts that overflowed or were cut off (chart legend, category cards, toolbars).',
+  ],
   '1.0.6': [
     '🖥️ **No more launcher flickering**: while updating or installing apps, the window was redrawn with every progress update (dozens of times per second) and kept flickering. Now only the progress bar moves, the view keeps its scroll position and apps waiting their turn say “Queued”.',
     '🌍 **More natural English**: some Spanish words mean different things in different apps, and the AstroAudio meaning was used everywhere. Now each app uses its own: AstroPhoto\'s crop tool is *Crop* (it said *Trim*), *Hue* (not *Tone*) and *Invert* (not *Reverse*); AstroClip\'s tab is *Media* (it said *Mids*) and *Mute*; *Move up* in AstroDraw and AstroPhoto. AstroAudio keeps *Trim*, *Silence*, *Fade in/out* and *Reverse*.',
@@ -86,7 +104,7 @@ const atLeast = (a, b) => { const x = a.split(/[.-]/).map(Number); const y = b.s
 const english = atLeast(v, '1.0.4');
 const EN = `## 🇬🇧 In English
 
-AstroOffice is a free, open-source office and creative suite for Windows, macOS and Linux: word processor, spreadsheets, presentations, notes, email, calendar, PDF, whiteboard, finance, video, photo, graphic design and audio. **It is now available in English**: the language follows your system, and you can change it in *About → Language*, in the command palette (Ctrl+Shift+P → “Language”) or in the launcher *Settings*.
+AstroOffice is a free, open-source office and creative suite for Windows, macOS and Linux: word processor, spreadsheets, presentations, notes, email, contacts, calendar, tasks, passwords, private AI chat, PDF, whiteboard, finance, video, photo, graphic design and audio. **It is now available in English**: the language follows your system, and you can change it in *About → Language*, in the command palette (Ctrl+Shift+P → “Language”) or in the launcher *Settings*.
 
 ${CHANGES_EN[v] ? `**What's new in ${v}**\n\n${CHANGES_EN[v].map((c) => '- ' + c).join('\n')}\n\n` : ''}**Download:** get the full installer below (Windows: [AstroOffice-Setup-${v}-win-x64.exe](${base}/AstroOffice-Setup-${v}-win-x64.exe)) and choose the apps you want, or download each app separately from the table. Everything runs on your computer; your files are never uploaded.
 
@@ -105,6 +123,10 @@ ${CHANGES[v] ? `## 🆕 Novedades de la ${v}\n\n${CHANGES[v].map((c) => '- ' + c
 - 🎞️ **AstroSlides**: presentaciones con 8 temas, transiciones, modo presentador y exportación a PowerPoint (.pptx) y PDF.
 - 🗒️ **AstroNotes**: notas en Markdown con cuadernos, etiquetas, tareas y búsqueda instantánea.
 - 📅 **AstroAgenda**: calendario con vistas de día, semana, mes y lista, eventos repetidos, recordatorios e importación/exportación .ics.
+- ✅ **AstroTasks**: tareas y proyectos con subtareas, prioridades, etiquetas, tareas repetidas, recordatorios y tablero.
+- 📇 **AstroContacts**: contactos con grupos, favoritos, cumpleaños, detector de duplicados e importación/exportación vCard y CSV.
+- 🔐 **AstroVault**: gestor de contraseñas cifrado con AES-256, generador, códigos 2FA y avisos de contraseñas débiles o repetidas.
+- 🤖 **AstroAI**: chat de IA privado con modelos que funcionan sin internet en tu equipo (te recomienda los adecuados para tu PC) o con tu clave de Claude, ChatGPT, Gemini y otros.
 - ✉️ **AstroMail**: correo de Gmail, Yahoo, iCloud y cualquier servidor IMAP/SMTP, con bloqueo de rastreadores y contraseñas cifradas.
 - 📕 **AstroPDF**: lector y editor de PDF para resaltar, anotar, firmar, combinar, dividir y reordenar páginas.
 - 🧩 **AstroBoard**: pizarra infinita con notas adhesivas, formas, conectores, dibujo libre y plantillas.

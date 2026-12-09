@@ -54,6 +54,15 @@ export const APPS = {
     colors: ['#2DD4BF', '#3B82F6'],
     ext: 'eml',
   },
+  contacts: {
+    id: 'contacts',
+    name: 'AstroContacts',
+    short: 'Contacts',
+    kind: 'Contactos',
+    description: 'Tu libreta de contactos: teléfonos, correos, direcciones, cumpleaños, grupos y favoritos, con importación y exportación vCard (.vcf) y CSV.',
+    colors: ['#FDBA74', '#C2410C'],
+    ext: 'vcf',
+  },
   agenda: {
     id: 'agenda',
     name: 'AstroAgenda',
@@ -62,6 +71,33 @@ export const APPS = {
     description: 'Calendario con vistas de mes, semana, día y lista, eventos repetidos, recordatorios, calendarios de colores e importación/exportación .ics.',
     colors: ['#FB7185', '#E11D48'],
     ext: 'ics',
+  },
+  tasks: {
+    id: 'tasks',
+    name: 'AstroTasks',
+    short: 'Tasks',
+    kind: 'Tareas y proyectos',
+    description: 'Organiza tu día: proyectos, subtareas, fechas, prioridades, etiquetas, tareas que se repiten, recordatorios y vista de tablero.',
+    colors: ['#38BDF8', '#1D4ED8'],
+    ext: 'atask',
+  },
+  vault: {
+    id: 'vault',
+    name: 'AstroVault',
+    short: 'Vault',
+    kind: 'Gestor de contraseñas',
+    description: 'Guarda contraseñas, tarjetas, redes Wi-Fi y notas privadas cifradas con AES-256 en tu equipo: generador, códigos 2FA, avisos de contraseñas débiles o repetidas y bloqueo automático.',
+    colors: ['#34D399', '#047857'],
+    ext: 'avault',
+  },
+  ai: {
+    id: 'ai',
+    name: 'AstroAI',
+    short: 'AI',
+    kind: 'Asistente de IA',
+    description: 'Chat con inteligencia artificial privado: descarga modelos que funcionan sin internet en tu propio equipo (te recomienda los adecuados para tu PC) o conecta tu clave de OpenAI, Anthropic, Google y otros.',
+    colors: ['#C084FC', '#6D28D9'],
+    ext: null,
   },
   pdf: {
     id: 'pdf',
@@ -239,6 +275,28 @@ const GLYPHS = {
     <circle cx="334" cy="290" r="14" fill="${c[1]}"/>
     <path d="M136 334l44-40 34 26 52-54" stroke="${c[1]}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="372" cy="138" r="40" fill="#FDE047"/><text x="372" y="154" font-family="Arial, sans-serif" font-size="46" font-weight="800" fill="#a16207" text-anchor="middle">€</text>`,
+  tasks: (c) => `
+    <rect x="104" y="96" width="304" height="320" rx="36" fill="#fff"/>
+    ${[0, 1, 2].map((i) => `<circle cx="168" cy="${176 + i * 82}" r="26" fill="${i < 2 ? c[1] : 'none'}" stroke="${c[1]}" stroke-width="${i < 2 ? 0 : 10}"/>
+    ${i < 2 ? `<path d="M156 ${176 + i * 82}l9 10 18-20" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    <rect x="214" y="${164 + i * 82}" width="${[150, 120, 160][i]}" height="24" rx="12" fill="${i < 2 ? c[0] : c[1]}" opacity="${i < 2 ? '.45' : '.85'}"/>`).join('')}`,
+  vault: (c) => `
+    <rect x="112" y="132" width="288" height="260" rx="40" fill="#fff"/>
+    <path d="M182 132v-28a74 74 0 0 1 148 0v28" stroke="#fff" stroke-width="30" fill="none"/>
+    <circle cx="256" cy="244" r="34" fill="${c[1]}"/>
+    <rect x="242" y="256" width="28" height="70" rx="12" fill="${c[1]}"/>
+    <circle cx="170" cy="350" r="10" fill="${c[0]}"/><circle cx="206" cy="350" r="10" fill="${c[0]}"/><circle cx="306" cy="350" r="10" fill="${c[0]}"/><circle cx="342" cy="350" r="10" fill="${c[0]}"/>`,
+  ai: (c) => `
+    <path d="M110 150a50 50 0 0 1 50-50h192a50 50 0 0 1 50 50v136a50 50 0 0 1-50 50H232l-74 62v-62h2a50 50 0 0 1-50-50z" fill="#fff"/>
+    <path d="M256 150l18 46 46 18-46 18-18 46-18-46-46-18 46-18z" fill="${c[1]}"/>
+    <path d="M338 128l7 18 18 7-18 7-7 18-7-18-18-7 18-7z" fill="${c[0]}"/>
+    <circle cx="178" cy="282" r="12" fill="${c[0]}"/>`,
+  contacts: (c) => `
+    <rect x="112" y="92" width="288" height="328" rx="36" fill="#fff"/>
+    <rect x="88" y="150" width="34" height="46" rx="12" fill="${c[1]}"/><rect x="88" y="232" width="34" height="46" rx="12" fill="${c[1]}"/><rect x="88" y="314" width="34" height="46" rx="12" fill="${c[1]}"/>
+    <circle cx="256" cy="206" r="58" fill="${c[0]}"/>
+    <path d="M168 352c8-52 46-82 88-82s80 30 88 82z" fill="${c[1]}"/>
+    <rect x="300" y="124" width="66" height="20" rx="10" fill="${c[0]}" opacity=".6"/>`,
   draw: (c) => `
     <rect x="104" y="112" width="304" height="288" rx="30" fill="#fff"/>
     <circle cx="190" cy="196" r="44" fill="${c[0]}"/>

@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>Suite ofimática y creativa, moderna, gratuita y de código abierto.</b><br>
-  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Agenda · PDF · Pizarra · Video · Fotos · Diseño gráfico · Audio · Finanzas<br>
+  Procesador de textos · Hojas de cálculo · Presentaciones · Notas · Correo · Contactos · Agenda · Tareas · Contraseñas · Chat de IA · PDF · Pizarra · Video · Fotos · Diseño gráfico · Audio · Finanzas<br>
   Para <b>Windows</b>, <b>macOS</b> y <b>Linux</b> · Modo <b>claro y oscuro</b> · En <b>español</b> e <b>inglés</b>
 </p>
 
@@ -100,6 +100,26 @@ Conecta **Gmail, Yahoo, iCloud, Zoho, GMX, Fastmail** o cualquier servidor **IMA
 
 Vistas de **día, semana, mes y lista**, mini calendario, varios **calendarios de colores** que puedes mostrar u ocultar, eventos de **día completo** y con hora, **repeticiones** (diarias, semanales, mensuales y anuales, con fecha de fin y opción de eliminar solo una), **recordatorios** con aviso del sistema, crear eventos **arrastrando** en la cuadrícula y moverlos o alargarlos con el ratón, búsqueda, línea de la hora actual, atajos (T, D, W, M, L) e **importación/exportación .ics** compatible con Google Calendar, Outlook y Apple Calendar.
 
+### ✅ AstroTasks — tareas y proyectos
+<img src="docs/images/tasks.png" alt="AstroTasks" width="100%">
+
+Vistas **Hoy**, **Próximas**, **Importantes** y por **proyecto** (con color), **subtareas** con progreso, fechas y horas de vencimiento, **prioridades**, **#etiquetas**, notas, tareas que **se repiten** (cada día, laborables, semanal, mensual…), **recordatorios** con aviso del sistema y vista de **tablero** tipo Kanban para arrastrar tareas entre columnas. La **entrada rápida** entiende lenguaje natural: «Llamar al dentista mañana a las 10 !1 #salud». Deshacer, búsqueda, atajos de teclado e importación/exportación de listas.
+
+### 📇 AstroContacts — contactos
+<img src="docs/images/contacts.png" alt="AstroContacts" width="100%">
+
+Libreta de contactos con **foto**, varios teléfonos, correos y direcciones (con enlace al mapa), empresa y cargo, web, **cumpleaños** con edad y aviso del próximo, notas, **favoritos** y **grupos** de colores (arrastra un contacto a un grupo). Búsqueda por nombre, empresa, correo o parte del número, índice alfabético, botones para **llamar, escribir o abrir la web**, detector y fusión de **duplicados**, deshacer e **importación/exportación vCard (.vcf)** y **CSV** compatible con Google Contacts, Outlook, iPhone y Android.
+
+### 🔐 AstroVault — gestor de contraseñas
+<img src="docs/images/vault.png" alt="AstroVault" width="100%">
+
+Tus contraseñas, **tarjetas**, redes **Wi-Fi** y **notas seguras**, cifradas con **AES-256-GCM** y una **contraseña maestra** (derivada con PBKDF2 de 600 000 iteraciones). Nada sale de tu equipo y nadie puede recuperarla por ti, ni siquiera nosotros. **Generador** de contraseñas y de frases fáciles de recordar, **códigos 2FA** (TOTP) con cuenta atrás, panel de **salud** que avisa de contraseñas **débiles, repetidas o antiguas**, historial de contraseñas, el portapapeles **se borra solo**, **bloqueo automático** por inactividad, copias de seguridad cifradas e **importación** desde Chrome, Firefox, Edge, Bitwarden, 1Password y LastPass.
+
+### 🤖 AstroAI — chat de IA privado
+<img src="docs/images/ai.png" alt="AstroAI" width="100%">
+
+Chatea con inteligencia artificial **sin internet y sin que nada salga de tu equipo**. AstroAI mira tu memoria, procesador y gráfica y te **recomienda los modelos que mejor van en tu PC** (Qwen, Llama, Gemma, Mistral, DeepSeek, gpt-oss…); se descargan con un clic junto con el motor [llama.cpp](https://github.com/ggml-org/llama.cpp), que usa tu gráfica si la tienes. Puedes instalar **cualquier modelo GGUF de Hugging Face**, añadir un archivo `.gguf` que ya tengas o usar los modelos de **Ollama** y **LM Studio**. Si prefieres la nube, conecta tu propia clave de **Anthropic (Claude), OpenAI, Google Gemini, Mistral, Groq, OpenRouter, DeepSeek, xAI** o cualquier servidor compatible con OpenAI: las claves se guardan **cifradas con el llavero del sistema**. Respuestas en directo con Markdown, tablas y código, razonamiento plegable, adjuntar archivos de texto, instrucciones por conversación, historial con búsqueda y exportación a Markdown.
+
 ### 📕 AstroPDF — lector y editor de PDF
 <img src="docs/images/pdf.png" alt="AstroPDF" width="100%">
 
@@ -155,6 +175,10 @@ Todas las apps siguen el tema del sistema y se pueden cambiar con el botón ☀�
   <img src="docs/images/notes-dark.png" width="49%" alt="AstroNotes en modo oscuro">
   <img src="docs/images/mail-dark.png" width="49%" alt="AstroMail en modo oscuro">
   <img src="docs/images/agenda-dark.png" width="49%" alt="AstroAgenda en modo oscuro">
+  <img src="docs/images/tasks-dark.png" width="49%" alt="AstroTasks en modo oscuro">
+  <img src="docs/images/contacts-dark.png" width="49%" alt="AstroContacts en modo oscuro">
+  <img src="docs/images/vault-dark.png" width="49%" alt="AstroVault en modo oscuro">
+  <img src="docs/images/ai-dark.png" width="49%" alt="AstroAI en modo oscuro">
   <img src="docs/images/pdf-dark.png" width="49%" alt="AstroPDF en modo oscuro">
   <img src="docs/images/board.png" width="49%" alt="AstroBoard en modo claro">
   <img src="docs/images/photo.png" width="49%" alt="AstroPhoto en modo claro">
@@ -180,7 +204,8 @@ En macOS usa `⌘` en lugar de `Ctrl`.
 
 ## 🔒 Privacidad y seguridad
 
-- Todo funciona **sin conexión** y tus documentos nunca salen de tu equipo. Las únicas conexiones son las del instalador a GitHub Releases y las de AstroMail a tu propio proveedor de correo.
+- Todo funciona **sin conexión** y tus documentos nunca salen de tu equipo. Las únicas conexiones son las del instalador a GitHub Releases, las de AstroMail a tu propio proveedor de correo y, en AstroAI, la descarga de modelos (Hugging Face y GitHub) y las APIs en la nube que tú conectes. Los modelos locales de AstroAI funcionan solo en `127.0.0.1`.
+- AstroVault cifra todo con AES-256-GCM antes de guardarlo; sin tu contraseña maestra los datos no se pueden leer.
 - Las ventanas usan `contextIsolation`, `sandbox` y una política CSP estricta; el contenido pegado o importado se sanea con DOMPurify.
 - El instalador extrae los paquetes de forma segura (bloquea rutas y enlaces simbólicos maliciosos) y verifica SHA-256.
 
@@ -190,7 +215,7 @@ Requisitos: **Node.js 22** y npm.
 
 ```bash
 npm install
-npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:pdf, start:board, start:clip, start:photo, start:draw, start:audio, start:finance, start:installer
+npm run start:writer     # también: start:sheets, start:slides, start:notes, start:mail, start:contacts, start:agenda, start:tasks, start:vault, start:ai, start:pdf, start:board, start:clip, start:photo, start:draw, start:audio, start:finance, start:installer
 npm test                 # pruebas del motor de fórmulas + pruebas de extremo a extremo (en Linux: xvfb-run -a npm test)
 npm run dist             # compila y empaqueta todas las apps y el instalador para tu sistema operativo
 ```
@@ -201,7 +226,7 @@ Estructura:
 src/
   shared/      sistema de diseño, iconos de marca, componentes (cinta, menús, diálogos…)
   main/        proceso principal común (ventanas, archivos, PDF, seguridad) y preload
-  apps/        writer · sheets · slides · notes · mail · agenda · pdf · board · clip · photo · draw · audio · finance
+  apps/        writer · sheets · slides · notes · mail · contacts · agenda · tasks · vault · ai · pdf · board · clip · photo · draw · audio · finance
   installer/   instalador modular (descargas, verificación, extracción, accesos directos)
 scripts/       build (esbuild), package (electron-builder), iconos, capturas, pruebas, notas de versión
 .github/       flujo de publicación en GitHub Releases (Windows, macOS y Linux)
@@ -235,7 +260,7 @@ GitHub Actions compila en **Windows, macOS (Intel y Apple Silicon) y Linux**, ge
 
 📖 **[Read the full README in English](README.en.md)**
 
-**AstroOffice** is a free, open-source office and creative suite for **Windows, macOS and Linux**, with light and dark mode, and it is **fully available in English**: word processor, spreadsheets, presentations, Markdown notes, email, calendar, PDF editor, infinite whiteboard, personal finance, video editor, photo editor, graphic design and audio editor.
+**AstroOffice** is a free, open-source office and creative suite for **Windows, macOS and Linux**, with light and dark mode, and it is **fully available in English**: word processor, spreadsheets, presentations, Markdown notes, email, contacts, calendar, tasks, password manager, private AI chat, PDF editor, infinite whiteboard, personal finance, video editor, photo editor, graphic design and audio editor.
 
 - **Download** the latest version from **[GitHub Releases](https://github.com/AstroSoftwareMoon/AstroOffice/releases/latest)**. On Windows, get `AstroOffice-Setup-<version>-win-x64.exe`: it lets you pick which apps to install and stays installed as the *AstroOffice* launcher (open, update, repair or uninstall your apps). Every app can also be downloaded on its own.
 - **Language:** the apps follow your system language. To switch, use *About → Language* or the command palette (`Ctrl+Shift+P` → “Language”) in any app, *Settings → Language* in the launcher, or the language button on the installer's first screen.

@@ -1,0 +1,129 @@
+Baja	Low
+Alta	High
+Por hacer	To do
+Días laborables	Weekdays
+Ayer	Yesterday
+Viaje a Lisboa	Trip to Lisbon
+Web nueva	New website
+Preparar la presentación del trimestre	Prepare the quarterly presentation
+reunión	meeting
+Recoger las cifras de ventas	Collect the sales figures
+Gráficos en AstroSheets	Charts in AstroSheets
+Diapositivas en AstroSlides	Slides in AstroSlides
+Ensayar	Rehearse
+La reunión es en la sala grande. Llevar el portátil y el adaptador HDMI.	The meeting is in the big room. Bring the laptop and the HDMI adapter.
+Llamar al fontanero	Call the plumber
+Comprar fruta, pan y café	Buy fruit, bread and coffee
+Manzanas	Apples
+Pan integral	Wholemeal bread
+Café	Coffee
+Responder los correos de clientes	Reply to customer emails
+Revisar el presupuesto de diciembre	Review the December budget
+Comparar con el mes pasado en AstroFinance.	Compare with last month in AstroFinance.
+Reservar el hotel	Book the hotel
+Comprar los billetes de avión	Buy the plane tickets
+Lista de sitios para visitar	List of places to visit
+Torre de Belém	Belém Tower
+Alfama	Alfama
+LX Factory	LX Factory
+Pastéis de Belém	Pastéis de Belém
+Hacer la maleta	Pack the suitcase
+Diseñar la página de inicio	Design the home page
+Escribir los textos de «Quiénes somos»	Write the “About us” copy
+Elegir el alojamiento web	Choose the web hosting
+Probar la web en el móvil	Test the website on mobile
+Ir al gimnasio	Go to the gym
+Pagar el alquiler	Pay the rent
+Idea: aprender a tocar el ukelele	Idea: learn to play the ukulele
+Leer «El principito»	Read “The Little Prince”
+casa	home
+compras	shopping
+correo	email
+finanzas	finances
+textos	copy
+salud	health
+lectura	reading
+Próximos 7 días	Next 7 days
+Importantes	Important
+Completadas	Completed
+Mis tareas	My tasks
+Nueva tarea ({0}+N)	New task ({0}+N)
+Nueva tarea	New task
+Tarea movida a {0}	Task moved to {0}
+Proyectos	Projects
+{0} de {1} hechas	{0} of {1} done
+Nada para hoy	Nothing for today
+¡Todo listo!	All done!
+{0} pendientes en total	{0} open in total
+Editar proyecto…	Edit project…
+Marcar todas como hechas	Mark all as done
+Eliminar proyecto	Delete project
+Nombre del proyecto	Project name
+Editar proyecto	Edit project
+Se eliminará «{0}» y sus {1} tareas.	“{0}” and its {1} tasks will be deleted.
+Se eliminará «{0}».	“{0}” will be deleted.
+Proyecto eliminado · Ctrl+Z para deshacer	Project deleted · Ctrl+Z to undo
+Añadir una tarea… (p. ej. «Llamar a Marta mañana 10:00 !alta #trabajo»)	Add a task… (e.g. “Call Marta tomorrow 10:00 !high #work”)
+Buscar…	Search…
+Por fecha	By date
+Por prioridad	By priority
+Por nombre	By name
+Manual (arrastrar)	Manual (drag)
+Tablero	Board
+Opciones del proyecto	Project options
+Vencidas	Overdue
+Hechas hoy	Done today
+Nada pendiente para hoy	Nothing left for today
+Disfruta del día o adelanta algo de «Próximos 7 días».	Enjoy your day or get ahead on something from “Next 7 days”.
+Aún no has completado tareas	You haven’t completed any tasks yet
+Las tareas que marques como hechas aparecerán aquí.	Tasks you mark as done will appear here.
+Semana despejada	Clear week
+Ponles fecha a tus tareas y aparecerán aquí.	Give your tasks a date and they’ll appear here.
+Sin tareas importantes	No important tasks
+Las tareas con prioridad alta aparecen aquí.	High-priority tasks appear here.
+Ninguna tarea coincide con la búsqueda	No tasks match your search
+Sin tareas	No tasks
+Prueba con otras palabras.	Try other words.
+Escribe arriba para añadir la primera.	Type above to add the first one.
+Marcar como pendiente	Mark as not done
+Marcar como hecha	Mark as done
+Tiene notas	Has notes
+Prioridad {0}	{0} priority
+Para hoy	For today
+Para mañana	For tomorrow
+Prioridad	Priority
+¡Hecha! La siguiente es {0}	Done! The next one is {0}
+¡Hecha!	Done!
+Tarea eliminada · Ctrl+Z para deshacer	Task deleted · Ctrl+Z to undo
+Próx. semana	Next week
+Quitar la fecha	Remove date
+Añadir etiqueta…	Add tag…
+Añadir un paso…	Add a step…
+Quitar paso	Remove step
+Notas, enlaces, detalles…	Notes, links, details…
+Cerrar panel	Close panel
+Pasos · {0} de {1}	Steps · {0} of {1}
+Pasos	Steps
+Hecha el {0}	Done on {0}
+Creada el {0}	Created on {0}
+Eliminar tarea	Delete task
+Hecha	Done
+Tareas exportadas	Tasks exported
+Copia de tareas {0}	Tasks backup {0}
+Copia de AstroTasks	AstroTasks backup
+El archivo no es una copia de AstroTasks	The file is not an AstroTasks backup
+Se sustituirán todas tus tareas y proyectos por los de la copia.	All your tasks and projects will be replaced by the ones in the backup.
+{0} tareas importadas	{0} tasks imported
+No se encontraron tareas en el archivo	No tasks were found in the file
+Lista de tareas (Markdown o texto)…	Task list (Markdown or text)…
+Restaurar copia (.atask)…	Restore backup (.atask)…
+Markdown (lista de tareas)	Markdown (task list)
+Copia de seguridad (.atask)	Backup (.atask)
+Borrar las completadas	Clear completed
+No hay tareas completadas	There are no completed tasks
+Se eliminarán {0} tareas completadas.	{0} completed tasks will be deleted.
+Completadas borradas · Ctrl+Z para deshacer	Completed tasks cleared · Ctrl+Z to undo
+AstroTasks · {0}	AstroTasks · {0}
+Cambiar a vista de tablero	Switch to board view
+Cambiar a vista de lista	Switch to list view
+Importar lista de tareas…	Import task list…

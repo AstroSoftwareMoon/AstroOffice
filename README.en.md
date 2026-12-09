@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>A modern, free and open-source office and creative suite.</b><br>
-  Word processor · Spreadsheets · Presentations · Notes · Email · Calendar · PDF · Whiteboard · Video · Photos · Graphic design · Audio · Finance<br>
+  Word processor · Spreadsheets · Presentations · Notes · Email · Contacts · Calendar · Tasks · Passwords · AI chat · PDF · Whiteboard · Video · Photos · Graphic design · Audio · Finance<br>
   For <b>Windows</b>, <b>macOS</b> and <b>Linux</b> · <b>Light and dark</b> mode · In <b>English</b> and <b>Spanish</b>
 </p>
 
@@ -99,6 +99,26 @@ Connect **Gmail, Yahoo, iCloud, Zoho, GMX, Fastmail** or any **IMAP/SMTP** serve
 
 **Day, week, month and list** views, a mini calendar, several **color-coded calendars** you can show or hide, **all-day** and timed events, **recurring events** (daily, weekly, monthly and yearly, with an end date and the option to delete a single occurrence), **reminders** with system notifications, creating events by **dragging** on the grid and moving or resizing them with the mouse, search, a current-time line, shortcuts (T, D, W, M, L) and **.ics import/export** compatible with Google Calendar, Outlook and Apple Calendar.
 
+### ✅ AstroTasks — tasks and projects
+<img src="docs/images/en/tasks.png" alt="AstroTasks" width="100%">
+
+**Today**, **Upcoming**, **Important** and per-**project** views (with colors), **subtasks** with progress, due dates and times, **priorities**, **#tags**, notes, **repeating** tasks (daily, weekdays, weekly, monthly…), **reminders** with system notifications and a Kanban-style **board** to drag tasks between columns. **Quick entry** understands natural language: "Call the dentist tomorrow at 10 !1 #health". Undo, search, keyboard shortcuts and list import/export.
+
+### 📇 AstroContacts — contacts
+<img src="docs/images/en/contacts.png" alt="AstroContacts" width="100%">
+
+An address book with **photos**, several phones, emails and addresses (with a map link), company and job title, website, **birthdays** with age and a reminder of the next one, notes, **favorites** and color **groups** (drag a contact onto a group). Search by name, company, email or part of a number, an alphabetical index, buttons to **call, email or open the website**, a **duplicate** finder with merge, undo and **vCard (.vcf)** and **CSV** import/export compatible with Google Contacts, Outlook, iPhone and Android.
+
+### 🔐 AstroVault — password manager
+<img src="docs/images/en/vault.png" alt="AstroVault" width="100%">
+
+Your passwords, **cards**, **Wi-Fi** networks and **secure notes**, encrypted with **AES-256-GCM** and a **master password** (derived with 600,000 PBKDF2 iterations). Nothing leaves your computer and nobody can recover it for you, not even us. Password and memorable passphrase **generator**, **2FA codes** (TOTP) with a countdown, a **health** panel that flags **weak, reused or old** passwords, password history, a clipboard that **clears itself**, **auto-lock** when idle, encrypted backups and **import** from Chrome, Firefox, Edge, Bitwarden, 1Password and LastPass.
+
+### 🤖 AstroAI — private AI chat
+<img src="docs/images/en/ai.png" alt="AstroAI" width="100%">
+
+Chat with AI **offline, without anything leaving your computer**. AstroAI checks your memory, processor and graphics card and **recommends the models that run best on your PC** (Qwen, Llama, Gemma, Mistral, DeepSeek, gpt-oss…); they download in one click together with the [llama.cpp](https://github.com/ggml-org/llama.cpp) engine, which uses your graphics card if you have one. You can install **any GGUF model from Hugging Face**, add a `.gguf` file you already have, or use the models from **Ollama** and **LM Studio**. If you prefer the cloud, connect your own key for **Anthropic (Claude), OpenAI, Google Gemini, Mistral, Groq, OpenRouter, DeepSeek, xAI** or any OpenAI-compatible server: keys are stored **encrypted with the system keychain**. Live answers with Markdown, tables and code, collapsible reasoning, text file attachments, per-chat instructions, searchable history and Markdown export.
+
 ### 📕 AstroPDF — PDF reader and editor
 <img src="docs/images/en/pdf.png" alt="AstroPDF" width="100%">
 
@@ -154,6 +174,10 @@ All the apps follow the system theme, and you can switch it with the ☀️/🌙
   <img src="docs/images/en/notes-dark.png" width="49%" alt="AstroNotes in dark mode">
   <img src="docs/images/en/mail-dark.png" width="49%" alt="AstroMail in dark mode">
   <img src="docs/images/en/agenda-dark.png" width="49%" alt="AstroAgenda in dark mode">
+  <img src="docs/images/en/tasks-dark.png" width="49%" alt="AstroTasks in dark mode">
+  <img src="docs/images/en/contacts-dark.png" width="49%" alt="AstroContacts in dark mode">
+  <img src="docs/images/en/vault-dark.png" width="49%" alt="AstroVault in dark mode">
+  <img src="docs/images/en/ai-dark.png" width="49%" alt="AstroAI in dark mode">
   <img src="docs/images/en/pdf-dark.png" width="49%" alt="AstroPDF in dark mode">
   <img src="docs/images/en/board.png" width="49%" alt="AstroBoard in light mode">
   <img src="docs/images/en/photo.png" width="49%" alt="AstroPhoto in light mode">
@@ -179,7 +203,8 @@ On macOS, use `⌘` instead of `Ctrl`.
 
 ## 🔒 Privacy and security
 
-- Everything works **offline**, and your documents never leave your computer. The only connections are the installer's, to GitHub Releases, and AstroMail's, to your own email provider.
+- Everything works **offline**, and your documents never leave your computer. The only connections are the installer's, to GitHub Releases, AstroMail's, to your own email provider, and, in AstroAI, model downloads (Hugging Face and GitHub) and the cloud APIs you connect. AstroAI's local models only listen on `127.0.0.1`.
+- AstroVault encrypts everything with AES-256-GCM before saving it; without your master password the data can't be read.
 - The windows use `contextIsolation`, `sandbox` and a strict CSP policy; pasted or imported content is sanitized with DOMPurify.
 - The installer extracts the packages safely (it blocks malicious paths and symbolic links) and verifies their SHA-256.
 
@@ -189,7 +214,7 @@ Requirements: **Node.js 22** and npm.
 
 ```bash
 npm install
-npm run start:writer     # also: start:sheets, start:slides, start:notes, start:mail, start:agenda, start:pdf, start:board, start:clip, start:photo, start:draw, start:audio, start:finance, start:installer
+npm run start:writer     # also: start:sheets, start:slides, start:notes, start:mail, start:contacts, start:agenda, start:tasks, start:vault, start:ai, start:pdf, start:board, start:clip, start:photo, start:draw, start:audio, start:finance, start:installer
 npm test                 # formula engine tests + end-to-end tests (on Linux: xvfb-run -a npm test)
 npm run dist             # builds and packages all the apps and the installer for your operating system
 ```
@@ -200,7 +225,7 @@ Structure:
 src/
   shared/      design system, brand icons, components (ribbon, menus, dialogs…)
   main/        shared main process (windows, files, PDF, security) and preload
-  apps/        writer · sheets · slides · notes · mail · agenda · pdf · board · clip · photo · draw · audio · finance
+  apps/        writer · sheets · slides · notes · mail · contacts · agenda · tasks · vault · ai · pdf · board · clip · photo · draw · audio · finance
   installer/   modular installer (downloads, verification, extraction, shortcuts)
 scripts/       build (esbuild), package (electron-builder), icons, screenshots, tests, release notes
 .github/       publishing workflow for GitHub Releases (Windows, macOS and Linux)

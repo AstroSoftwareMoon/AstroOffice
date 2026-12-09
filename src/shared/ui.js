@@ -24,6 +24,9 @@ export function h(tag, props = {}, ...children) {
     if (c == null || c === false) continue;
     el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
+  // En <textarea> y <select> el atributo «value» no hace nada: hay que darles el valor como propiedad
+  // (y en el <select>, después de añadir sus opciones). Sin esto, un <textarea> con texto salía vacío.
+  if ((tag === 'textarea' || tag === 'select') && props?.value != null && props.value !== false) el.value = props.value;
   return el;
 }
 

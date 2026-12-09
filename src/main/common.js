@@ -113,7 +113,7 @@ function createAstroApp(cfg) {
         contextIsolation: true,
         sandbox: true,
         nodeIntegration: false,
-        spellcheck: true,
+        spellcheck: cfg.spellcheck !== false,
       },
     });
     if (saved?.maximized) win.maximize();
@@ -179,7 +179,7 @@ function createAstroApp(cfg) {
   ipcMain.on('win:close', (e) => fromWin(e) && win.close());
   ipcMain.on('win:fullscreen', (e, on) => fromWin(e) && win.setFullScreen(!!on));
   ipcMain.on('doc:dirty', (e, d) => { if (fromWin(e)) { dirty = !!d; win.setDocumentEdited?.(dirty); } });
-  ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^https:\/\//i.test(String(url))) shell.openExternal(url); });
+  ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^(https:\/\/|mailto:|tel:)/i.test(String(url))) shell.openExternal(url); });
 
   handle('file:open', async (_e, opts = {}) => {
     const r = await dialog.showOpenDialog(win, { title: t(opts.title || 'Abrir'), properties: ['openFile'], filters: trFilters(opts.filters) });

@@ -204,7 +204,7 @@ function components() {
   }));
   const box = h('div', {},
     h('h2', {}, 'Elige tus aplicaciones'), h('p', { class: 'lead' }, 'Activa las apps que quieres instalar. Cada una también se puede descargar por separado desde la página de Releases.'),
-    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'finance']), preset('Creativo', 'palette', ['clip', 'photo', 'draw', 'audio', 'board', 'slides']),
+    h('div', { class: 'toolbar' }, preset('Todo', 'sparkles', IDS), preset('Oficina', 'briefcase', ['writer', 'sheets', 'slides', 'notes', 'mail', 'contacts', 'agenda', 'tasks', 'vault', 'ai', 'pdf', 'finance']), preset('Creativo', 'palette', ['clip', 'photo', 'draw', 'audio', 'board', 'slides']),
       h('button', { class: 'preset', onclick: () => { S.sel.clear(); refresh(); } }, icon('circle-off', 14), 'Ninguna')),
     grid);
   footerBtns(sum, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => go(0) }, icon('arrow-left'), 'Atrás'), nextBtn);
@@ -405,11 +405,16 @@ function launcherProgress(ev) {
   if (ev.phase === 'error') toast(`${id === 'launcher' ? 'AstroOffice' : APPS[id]?.name}: ${ev.error}`, 'error');
   const prev = L.busy.get(id);
   L.busy.set(id, ev);
-  // Mientras solo avanza el progreso se actualiza la barra en su sitio. Volver a pintar el launcher
-  // entero con cada dato (llegan decenas por segundo) lo hacía parpadear sin parar.
-  if (prev && prev.phase === ev.phase && ev.phase !== 'done' && ev.phase !== 'error' && paintBusy(id)) return;
-  cancelAnimationFrame(L.raf); L.raf = requestAnimationFrame(() => render());
+  // Mientras solo avanza el progreso se actualiza la barra en su sitio (si está a la vista). Volver a pintar
+  // el launcher entero con cada dato lo hacía parpadear, bloqueaba la pestaña Novedades y se perdían clics.
+  if (prev && prev.phase === ev.phase && ev.phase !== 'done' && ev.phase !== 'error') { paintBusy(id); return; }
+  // Cada app que termina se da por actualizada en el momento (antes volvía a salir «Actualizar» hasta acabar todas).
+  if (ev.phase === 'done' && id !== 'launcher') { I.info().then((info) => { S.info = info; repaint(); }).catch(repaint); return; }
+  repaint();
 }
+function repaint() { cancelAnimationFrame(L.raf); L.raf = requestAnimationFrame(() => render()); }
+/** ¿Hay alguna instalación o actualización en marcha (o en cola)? */
+const anyBusy = () => [...L.busy.values()].some((e) => e.phase !== 'done' && e.phase !== 'error');
 function busyState(ev) {
   const pct = ev.phase === 'queued' ? 0 : ev.phase === 'download' ? (ev.total ? (ev.received / ev.total) * 80 : 5) : ev.phase === 'verify' ? 82 : ev.phase === 'extract' ? 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0) : 99;
   const txt = ev.phase === 'queued' ? _t('En cola') : ev.phase === 'download' ? _t('Descargando {0} de {1}', fmtSize(ev.received), fmtSize(ev.total)) : ev.phase === 'verify' ? _t('Verificando…') : ev.phase === 'extract' ? _t('Instalando…') : _t('Terminando…');
@@ -431,39 +436,55 @@ function paintBusy(id) {
   }
   return true;
 }
-async function launcherInstall(ids) {
-  const comps = ids.map((id) => { const src = source(id); return { id, url: src.url, localPath: src.localPath, size: src.size, version: src.version, sha256: src.name ? S.sums[src.name] : undefined }; });
+function launcherInstall(ids) {
+  // Lo que ya se está instalando o espera turno no se vuelve a pedir (p. ej. dos clics en «Actualizar todo»).
+  ids = ids.filter((id) => source(id) && !(L.busy.has(id) && !['done', 'error'].includes(L.busy.get(id).phase)));
+  if (!ids.length) return L.chain;
   for (const id of ids) L.busy.set(id, { id, phase: 'queued' }); // hasta que le toque descargarse
   render();
-  const res = await I.install({ components: comps, dir: S.info.dir, options: { desktop: S.opts.desktop, startMenu: S.opts.startMenu, associate: S.opts.associate }, version: S.release?.version || comps[0]?.version }).catch((e) => ids.map((id) => ({ id, ok: false, error: e.message })));
+  // Las instalaciones se hacen de una en una: el proceso principal no puede llevar dos a la vez.
+  L.chain = (L.chain || Promise.resolve()).then(() => runInstall(ids));
+  return L.chain;
+}
+async function runInstall(ids) {
+  const comps = ids.map((id) => { const src = source(id); return { id, url: src.url, localPath: src.localPath, size: src.size, version: src.version, sha256: src.name ? S.sums[src.name] : undefined }; });
+  const res = await I.install({ components: comps, dir: S.info.dir, options: { desktop: S.opts.desktop, startMenu: S.opts.startMenu, associate: S.opts.associate }, version: S.release?.version || comps[0]?.version })
+    .catch((e) => ids.map((id) => ({ id, ok: false, error: cleanErr(e) })));
   for (const id of ids) L.busy.delete(id);
   S.info = await I.info();
   const ok = res.filter((r) => r.ok).length;
-  if (ok) toast(ok === 1 ? `${APPS[res.find((r) => r.ok).id].name} está lista` : `${ok} apps listas`, 'ok', 'circle-check');
+  const bad = res.filter((r) => !r.ok);
+  if (ok) toast(ok === 1 ? `${APPS[res.find((r) => r.ok).id].name} está lista` : _t('{0} apps listas', ok), 'ok', 'circle-check');
+  // Un fallo general (sin aviso por app) también se cuenta: antes la ventana volvía a «Actualizar» sin decir nada.
+  if (bad.length && !ok && bad.every((r) => r.error === bad[0].error)) toast(_t('No se pudo instalar: {0}', bad[0].error), 'error');
   render();
 }
+const cleanErr = (e) => String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 async function launcherUninstall(id) {
+  if (anyBusy()) { toast('Espera a que terminen las instalaciones en curso', 'info'); return; }
   if (!(await confirmDialog('Desinstalar ' + APPS[id].name, `Se eliminará ${APPS[id].name} de este equipo. Tus documentos no se borran.`, 'Desinstalar', true))) return;
   const r = await I.uninstall({ ids: [id] });
   if (!r.ok) { toast(r.error, 'error'); return; }
   S.info = await I.info(); toast(`${APPS[id].name} desinstalada`, 'ok', 'trash-2'); render();
 }
 async function uninstallAll() {
+  if (anyBusy()) { toast('Espera a que terminen las instalaciones en curso', 'info'); return; }
   if (!(await confirmDialog('Desinstalar AstroOffice', 'Se eliminarán todas las apps, el launcher y sus accesos directos. Tus documentos no se borran.', 'Desinstalar todo', true))) return;
   const r = await I.uninstall({ ids: Object.keys(S.info.installed) });
   if (!r.ok) { toast(r.error, 'error'); return; }
   S.mode = 'uninstall'; S.results = r; S.info = await I.info(); render();
 }
 async function selfUpdate() {
+  if (anyBusy()) { toast('Espera a que terminen las instalaciones en curso', 'info'); return; }
   const u = launcherUpdate(); if (!u) return;
   L.busy.set('launcher', { id: 'launcher', phase: 'download', received: 0, total: u.size }); render();
   try {
     const r = await I.selfUpdate({ url: u.url, sha256: u.sha256, version: u.version });
     if (r?.manual) toast('Se abrió la nueva versión: arrástrala a la carpeta de AstroOffice para actualizar.', 'info', 'download');
     else toast('Actualizando AstroOffice… se volverá a abrir en unos segundos.', 'ok', 'refresh-cw');
-  } catch (e) { L.busy.delete('launcher'); toast('No se pudo actualizar: ' + String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'error'); render(); }
+  } catch (e) { L.busy.delete('launcher'); toast('No se pudo actualizar: ' + cleanErr(e), 'error'); render(); }
 }
-const CATS = { office: ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'finance'], creative: ['clip', 'photo', 'draw', 'audio', 'board'] };
+const CATS = { office: ['writer', 'sheets', 'slides', 'notes', 'mail', 'contacts', 'agenda', 'tasks', 'vault', 'ai', 'pdf', 'finance'], creative: ['clip', 'photo', 'draw', 'audio', 'board'] };
 Object.assign(L, { filter: 'all', q: '', opening: new Set(), searchFocus: false });
 const getRecent = () => { try { return JSON.parse(localStorage.getItem('launcher-recent') || '[]').filter((id) => S.info.installed[id]); } catch { return []; } };
 function pushRecent(id) { try { localStorage.setItem('launcher-recent', JSON.stringify([id, ...getRecent().filter((x) => x !== id)].slice(0, 6))); } catch { /* sin almacenamiento */ } }
@@ -519,6 +540,12 @@ function discoverCard(id) {
     busy ? null : src ? h('button', { class: 'btn outline disc-btn', onclick: () => launcherInstall([id]) }, icon('download'), h('span', {}, 'Instalar'), h('small', {}, fmtSize(src.size)))
       : h('span', { class: 'chip' + (S.loadingReleases ? '' : ' err') }, S.loadingReleases ? 'Buscando…' : 'Sin conexión')), a);
 }
+// «Actualizar todo» / «Actualizar N»: mientras alguna app se está actualizando, queda desactivado.
+function bulkButton(ids, label, style) {
+  const busy = ids.some((id) => L.busy.has(id) && !['done', 'error'].includes(L.busy.get(id).phase));
+  const ic = icon(busy ? 'loader-circle' : 'refresh-cw'); if (busy) ic.classList.add('spin');
+  return h('button', { class: 'btn primary', style, disabled: busy, onclick: () => launcherInstall(ids) }, ic, busy ? 'Actualizando…' : label);
+}
 function tint(el, a) { el.style.setProperty('--c1', a.colors[0]); el.style.setProperty('--c2', a.colors[1]); return el; }
 function greeting() { const hr = new Date().getHours(); return hr < 6 ? 'Buenas noches' : hr < 13 ? 'Buenos días' : hr < 21 ? 'Buenas tardes' : 'Buenas noches'; }
 function appsTab(banner, netChip) {
@@ -550,11 +577,11 @@ function appsTab(banner, netChip) {
     h('div', { class: 'lhead' },
       h('div', { class: 'fchips' }, chip('all', 'Todas', IDS.length), chip('installed', 'Instaladas', inst.length), chip('office', 'Oficina', CATS.office.length), chip('creative', 'Creatividad', CATS.creative.length)),
       h('div', { class: 'grow' }), netChip,
-      ups.length ? h('button', { class: 'btn primary', onclick: () => launcherInstall(ups) }, icon('refresh-cw'), `Actualizar ${ups.length}`) : null),
+      ups.length ? bulkButton(ups, `Actualizar ${ups.length}`) : null),
     shownInst.length ? h('div', { class: 'tile-grid' }, shownInst.map(appCard))
       : !inst.length && !q ? h('div', { class: 'empty-box welcome' }, h('div', { class: 'eb-ico' }, icon('sparkles')), h('div', {}, h('b', {}, 'Tu AstroOffice está listo'), h('div', {}, 'Elige abajo las apps que quieras instalar. Puedes añadir o quitar apps cuando quieras.'))) : null,
     shownRest.length ? h('div', { class: 'lsub' }, h('h3', {}, inst.length ? 'Descubre más apps' : 'Apps disponibles'), h('div', { class: 'grow' }),
-      installable.length > 1 ? h('button', { class: 'btn outline', onclick: () => launcherInstall(installable) }, icon('download'), `Instalar ${installable.length} · ${fmtSize(installable.reduce((n, id) => n + source(id).size, 0))}`) : null) : null,
+      installable.length > 1 && !installable.some((id) => L.busy.has(id)) ? h('button', { class: 'btn outline', onclick: () => launcherInstall(installable) }, icon('download'), `Instalar ${installable.length} · ${fmtSize(installable.reduce((n, id) => n + source(id).size, 0))}`) : null) : null,
     shownRest.length ? h('div', { class: 'disc-grid' }, shownRest.map(discoverCard)) : null,
     q && !shownInst.length && !shownRest.length ? h('div', { class: 'empty-box' }, `Ninguna app coincide con «${L.q}».`) : null);
 }
@@ -573,14 +600,14 @@ function launcherScreen() {
     const ups = updatable();
     return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, 'Actualizaciones'), netChip, h('div', { class: 'grow' }), h('button', { class: 'btn outline', onclick: () => loadReleases() }, icon('refresh-cw'), 'Buscar ahora')),
       banner,
-      ups.length ? h('div', {}, h('div', { class: 'tile-grid' }, ups.map(appCard)), h('button', { class: 'btn primary', style: { marginTop: '14px' }, onclick: () => launcherInstall(ups) }, icon('refresh-cw'), 'Actualizar todo'))
+      ups.length ? h('div', {}, h('div', { class: 'tile-grid' }, ups.map(appCard)), bulkButton(ups, 'Actualizar todo', { marginTop: '14px' }))
         : !lu ? h('div', { class: 'finish' }, h('div', { class: 'badge' }, icon('check')), h('h2', {}, 'Todo está al día'), h('p', { class: 'lead', style: { margin: '0 auto' } }, S.netError ? _t('No se pudo comprobar ahora mismo:') + ' ' + S.netError : 'Tienes la última versión de AstroOffice y de todas tus apps.')) : null);
   }
   if (S.tab === 'news') {
     const notes = S.release?.notes;
     return h('div', {}, h('div', { class: 'lhead' }, h('h2', {}, S.release ? `Novedades de la v${S.release.version}` : 'Novedades'), h('div', { class: 'grow' }),
       h('button', { class: 'btn outline', onclick: () => I.openExternal(`https://github.com/AstroSoftwareMoon/AstroOffice/releases`) }, icon('external-link'), 'Ver en GitHub')),
-    notes ? h('div', { class: 'md-notes', 'data-i18n-skip': '', html: DOMPurify.sanitize(marked.parse(newsMarkdown(notes))) }) : h('div', { class: 'empty-box' }, S.netError ? _t('No se pudieron cargar las novedades:') + ' ' + S.netError : 'Las novedades aparecerán aquí cuando haya conexión con GitHub.'));
+    notes ? h('div', { class: 'md-notes', 'data-i18n-skip': '', html: newsHTML(notes) }) : h('div', { class: 'empty-box' }, S.netError ? _t('No se pudieron cargar las novedades:') + ' ' + S.netError : 'Las novedades aparecerán aquí cuando haya conexión con GitHub.'));
   }
   // Ajustes
   const opt = (key, ic, title, desc) => { const sw = h('span', { class: 'switch' + (S.opts[key] ? ' on' : '') }); return h('div', { class: 'opt', onclick: () => { S.opts[key] = !S.opts[key]; sw.classList.toggle('on', S.opts[key]); try { localStorage.setItem('launcher-opts', JSON.stringify(S.opts)); } catch { /* sin almacenamiento */ } } }, h('span', { class: 'ico' }, icon(ic)), h('div', { class: 'grow' }, h('div', { class: 't' }, title), h('div', { class: 'd' }, desc)), sw); };
@@ -631,6 +658,11 @@ async function loadReleases() {
 /* Modo demostración en navegador (sin Electron) */
 /* ------------------------------------------------------------ Idioma */
 // Novedades de la versión: en inglés, la sección «In English» de las notas si existe.
+let newsCache = null;
+function newsHTML(notes) {
+  if (newsCache?.notes !== notes) newsCache = { notes, html: DOMPurify.sanitize(marked.parse(newsMarkdown(notes))) };
+  return newsCache.html;
+}
 function newsMarkdown(notes) {
   const md = notes.replace(/^!\[[^\]]*\]\([^)]*\)\s*/m, '');
   if (getLang() === 'en') { const m = /## 🇬🇧 In English\s*\n([\s\S]*?)(?=\n## |\n\*\*AstroOffice\*\*|$)/.exec(md); if (m) return m[1]; }

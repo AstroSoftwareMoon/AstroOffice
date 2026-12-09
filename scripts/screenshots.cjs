@@ -107,6 +107,47 @@ const SETUP = {
     }, L('Episodio 12 · Entrevista', 'Episode 12 · Interview'));
     await win.waitForTimeout(900);
   },
+  tasks: async (win) => { await win.evaluate(() => globalThis.__astroTest.setView('today')); await win.waitForTimeout(700); },
+  contacts: async (win) => {
+    await win.evaluate(() => { const T = globalThis.__astroTest; const c = T.data().contacts.find((x) => x.photo || x.birthday) || T.data().contacts[0]; T.select(c.id); });
+    await win.waitForTimeout(700);
+  },
+  vault: async (win) => {
+    const pw = win.locator('.gate-fields input[type=password]');
+    await pw.nth(0).fill('caballo-bateria-grapa-correcta-77'); await pw.nth(1).fill('caballo-bateria-grapa-correcta-77');
+    await win.check('.gate-ack input'); await win.click('.gate-card .btn.primary'); await win.waitForTimeout(2600);
+    await win.evaluate(() => globalThis.__astroTest.loadDemo()); await win.waitForTimeout(400);
+    await win.evaluate(() => { const T = globalThis.__astroTest; T.select(T.data().items.find((x) => x.title === 'Gmail').id); });
+    await win.waitForTimeout(1300);
+  },
+  ai: async (win) => {
+    await win.evaluate((c) => {
+      const T = globalThis.__astroTest; const GB = 2 ** 30;
+      T.S.models.push({ id: 'qwen3-8b', name: 'Qwen 3 · 8B', size: 5 * GB, catalog: 'qwen3-8b', repo: 'bartowski/Qwen_Qwen3-8B-GGUF' });
+      T.prefs.model = { provider: 'local', id: 'qwen3-8b', name: 'Qwen 3 · 8B' };
+      const now = Date.now();
+      const chat = (id, title, ago, msgs) => ({ id, title, created: now - ago, updated: now - ago, model: T.prefs.model, system: '', messages: msgs });
+      T.chats.push(...c.older.map((t, i) => chat('o' + i, t, (i + 1) * 864e5 * (i > 1 ? 4 : 1), [{ role: 'user', content: t }])));
+      T.chats.push(chat('main', c.title, 0, [
+        { role: 'user', content: c.q },
+        { role: 'assistant', provider: 'local', model: 'Qwen 3 · 8B', think: c.think, content: c.a, usage: { output: 212, speed: 23.4 }, ms: 9100 },
+      ]));
+      T.select('main');
+    }, L({
+      title: 'Plan de estudio para el examen',
+      q: 'Tengo el examen de historia en 5 días. ¿Me haces un plan de estudio corto?',
+      think: 'Cinco días, un repaso por bloques y un simulacro al final…',
+      a: '¡Claro! Aquí tienes un plan de **5 días** con sesiones de unos 90 minutos:\n\n| Día | Tema | Tarea |\n|---|---|---|\n| 1 | Revolución Industrial | Resumen y esquema |\n| 2 | Revolución Francesa | Fechas clave y personajes |\n| 3 | Siglo XIX en España | Mapa conceptual |\n| 4 | Repaso general | Tarjetas de memoria |\n| 5 | Simulacro | Examen de prueba cronometrado |\n\n**Consejos:**\n- Estudia en bloques de 25 minutos con 5 de descanso (técnica *Pomodoro*).\n- Explica cada tema en voz alta como si se lo contaras a otra persona.\n- Duerme bien la noche antes: la memoria se consolida mientras duermes.\n\n¿Quieres que te prepare preguntas tipo test para el día 4?',
+      older: ['Ideas para el cumpleaños de Lucía', 'Correo para pedir presupuesto', 'Receta con lo que hay en la nevera', 'Explícame qué es un ETF'],
+    }, {
+      title: 'Study plan for the exam',
+      q: 'My history exam is in 5 days. Can you make me a short study plan?',
+      think: 'Five days, review by blocks and a mock exam at the end…',
+      a: 'Sure! Here is a **5-day** plan with sessions of about 90 minutes:\n\n| Day | Topic | Task |\n|---|---|---|\n| 1 | Industrial Revolution | Summary and outline |\n| 2 | French Revolution | Key dates and people |\n| 3 | 19th-century Europe | Concept map |\n| 4 | General review | Flashcards |\n| 5 | Mock exam | Timed practice test |\n\n**Tips:**\n- Study in 25-minute blocks with 5-minute breaks (the *Pomodoro* technique).\n- Explain each topic out loud as if you were teaching someone else.\n- Sleep well the night before: memory consolidates while you sleep.\n\nWould you like me to prepare multiple-choice questions for day 4?',
+      older: ["Ideas for Lucy's birthday", 'Email asking for a quote', "Recipe with what's in the fridge", 'Explain what an ETF is'],
+    }));
+    await win.waitForTimeout(900);
+  },
   installer: async (win) => { await win.click('#accept-license'); await win.click('.footer .btn.primary'); await win.waitForTimeout(500); },
   launcher: async () => {},
 };
@@ -144,7 +185,8 @@ function fakeReleases(APPS) {
   for (const [id, setup] of Object.entries(SETUP)) {
     if (only && !only.includes(id)) continue;
     const inst = id === 'installer' || id === 'launcher';
-    const home = inst ? tempHome(APPS, id === 'launcher' && ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'photo', 'finance', 'draw']) : null;
+    const fresh = ['tasks', 'contacts', 'vault', 'ai'].includes(id); // perfil limpio: sin bóvedas ni chats de antes
+    const home = inst || fresh ? tempHome(APPS, id === 'launcher' && ['writer', 'sheets', 'slides', 'notes', 'mail', 'contacts', 'agenda', 'tasks', 'pdf', 'photo', 'finance', 'draw', 'ai']) : null;
     const env = { ...process.env, ASTRO_LANG: EN ? 'en' : 'es', ...(home && { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ASTRO_INSTALLER_NO_API: '1' }) };
     const app = await electron.launch({ executablePath: require('electron'), args: [path.join(root, 'dist', inst ? 'installer' : id, 'main.js'), '--no-sandbox', ...(id === 'launcher' ? ['--launcher'] : [])], env });
     const win = await app.firstWindow();
@@ -157,8 +199,8 @@ function fakeReleases(APPS) {
       await win.waitForTimeout(3500);
     }
     // Las apps arrancan vacías; para pruebas y capturas se activa el contenido de demostración.
-    if (['notes', 'agenda', 'mail', 'slides', 'photo', 'finance'].includes(id)) {
-      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); await window.astro.store.set('finance-data', null); });
+    if (['notes', 'agenda', 'mail', 'slides', 'photo', 'finance', 'tasks', 'contacts'].includes(id)) {
+      await win.evaluate(async () => { await window.astro.store.set('demo-content', true); await window.astro.store.set('notes-vault', null); await window.astro.store.set('agenda-data', null); await window.astro.store.set('finance-data', null); await window.astro.store.set('tasks-data', null); await window.astro.store.set('contacts-data', null); });
       await win.waitForTimeout(600);
       await win.reload();
       await win.waitForTimeout(2500);

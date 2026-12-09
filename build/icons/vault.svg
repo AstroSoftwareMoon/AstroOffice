@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-vault" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <radialGradient id="glow-vault" cx=".28" cy=".2" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh-vault" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0b0b2a" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg-vault)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glow-vault)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+  
+  <g fill="#fff">
+    <path d="M410 92l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" opacity=".9"/>
+    <circle cx="380" cy="150" r="5" opacity=".55"/>
+    <circle cx="112" cy="420" r="4" opacity=".4"/>
+  </g>
+  <g filter="url(#sh-vault)">
+    <rect x="112" y="132" width="288" height="260" rx="40" fill="#fff"/>
+    <path d="M182 132v-28a74 74 0 0 1 148 0v28" stroke="#fff" stroke-width="30" fill="none"/>
+    <circle cx="256" cy="244" r="34" fill="#047857"/>
+    <rect x="242" y="256" width="28" height="70" rx="12" fill="#047857"/>
+    <circle cx="170" cy="350" r="10" fill="#34D399"/><circle cx="206" cy="350" r="10" fill="#34D399"/><circle cx="306" cy="350" r="10" fill="#34D399"/><circle cx="342" cy="350" r="10" fill="#34D399"/></g>
+</svg>

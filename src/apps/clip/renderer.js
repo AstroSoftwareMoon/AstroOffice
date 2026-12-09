@@ -80,15 +80,15 @@ const tb = Titlebar({
 const ratioSel = h('select', { class: 'select', title: 'Formato del video' }, Object.keys(RATIOS).map((r) => h('option', { value: r }, { '16:9': '16:9 · YouTube', '9:16': '9:16 · Reels/TikTok', '1:1': '1:1 · Cuadrado', '4:5': '4:5 · Instagram' }[r])));
 ratioSel.addEventListener('change', () => { pushUndo(); project.ratio = ratioSel.value; resizeCanvas(); setDirty(true); });
 const toolbar = h('div', { class: 'toolbar' },
-  h('button', { class: 'btn outline', onclick: () => importMedia() }, icon('file-video'), 'Importar'),
-  h('button', { class: 'btn outline', onclick: () => openProject() }, icon('folder-open'), 'Abrir'),
+  h('button', { class: 'btn outline', title: 'Importar', onclick: () => importMedia() }, icon('file-video'), h('span', { class: 'lbl' }, 'Importar')),
+  h('button', { class: 'btn outline', title: 'Abrir', onclick: () => openProject() }, icon('folder-open'), h('span', { class: 'lbl' }, 'Abrir')),
   h('div', { class: 'sep' }),
-  h('button', { class: 'btn', title: 'Dividir en el cabezal (S)', onclick: () => splitAtPlayhead() }, icon('scissors'), 'Dividir'),
-  h('button', { class: 'btn', title: 'Duplicar (Ctrl+D)', onclick: () => duplicateClip() }, icon('copy-plus'), 'Duplicar'),
-  h('button', { class: 'btn danger', title: 'Eliminar (Supr)', onclick: () => deleteClip() }, icon('trash-2'), 'Eliminar'),
+  h('button', { class: 'btn', title: 'Dividir en el cabezal (S)', onclick: () => splitAtPlayhead() }, icon('scissors'), h('span', { class: 'lbl' }, 'Dividir')),
+  h('button', { class: 'btn', title: 'Duplicar (Ctrl+D)', onclick: () => duplicateClip() }, icon('copy-plus'), h('span', { class: 'lbl' }, 'Duplicar')),
+  h('button', { class: 'btn danger', title: 'Eliminar (Supr)', onclick: () => deleteClip() }, icon('trash-2'), h('span', { class: 'lbl' }, 'Eliminar')),
   h('div', { class: 'grow' }),
   ratioSel,
-  h('button', { class: 'btn outline', onclick: () => exportFrame() }, icon('camera'), 'Fotograma'),
+  h('button', { class: 'btn outline', title: 'Exportar fotograma', onclick: () => exportFrame() }, icon('camera'), h('span', { class: 'lbl' }, 'Fotograma')),
   h('button', { class: 'btn primary', onclick: () => exportDialog() }, icon('clapperboard'), 'Exportar video'));
 
 const fileInput = h('input', { type: 'file', multiple: true, accept: 'video/*,audio/*,image/*', style: { display: 'none' } });

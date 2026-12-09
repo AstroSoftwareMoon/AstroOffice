@@ -26,6 +26,10 @@ const APP_META = {
   clip: { name: 'AstroClip', ext: 'acp' },
   photo: { name: 'AstroPhoto', ext: 'aph' },
   finance: { name: 'AstroFinance', ext: 'afin' },
+  tasks: { name: 'AstroTasks', ext: 'atask' },
+  contacts: { name: 'AstroContacts', ext: null },
+  vault: { name: 'AstroVault', ext: 'avault' },
+  ai: { name: 'AstroAI', ext: null },
   draw: { name: 'AstroDraw', ext: 'adraw' },
   audio: { name: 'AstroAudio', ext: null },
 };
@@ -307,13 +311,16 @@ function progressSender(extra = {}) {
 let abort = null;
 async function install({ components, dir, options, version }) {
   const send = progressSender();
-  abort = new AbortController();
+  const ctl = new AbortController(); // propio de esta instalación (si hubiera otra, no se pisan)
+  abort = ctl;
   dir = path.resolve(dir);
   fs.mkdirSync(dir, { recursive: true });
   writeJSON(statePath(), { dir });
   const m = manifest(dir);
   m.version = version || m.version;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astrooffice-'));
+  // Restos de una actualización anterior que no se pudieron borrar (estaban bloqueados)
+  try { for (const n of fs.readdirSync(dir)) if (/\.old-\d+$/.test(n)) fs.rm(path.join(dir, n), { recursive: true, force: true, maxRetries: 3 }, () => {}); } catch { /* nada que limpiar */ }
   const results = [];
   try {
     for (const c of components) {
@@ -323,7 +330,7 @@ async function install({ components, dir, options, version }) {
         if (!zip) {
           zip = path.join(tmp, path.basename(new URL(c.url).pathname));
           send({ id, phase: 'download', received: 0, total: c.size || 0 });
-          const digest = await download(c.url, zip, (got, total, speed) => send({ id, phase: 'download', received: got, total: total || c.size, speed }), abort.signal);
+          const digest = await download(c.url, zip, (got, total, speed) => send({ id, phase: 'download', received: got, total: total || c.size, speed }), ctl.signal);
           if (c.sha256) {
             send({ id, phase: 'verify' });
             if (digest !== c.sha256) throw new Error(t('La suma de verificación SHA-256 no coincide: el archivo está dañado.'));
@@ -332,24 +339,25 @@ async function install({ components, dir, options, version }) {
           send({ id, phase: 'verify' });
           if ((await sha256File(zip)) !== c.sha256) throw new Error(t('El paquete local no supera la verificación SHA-256.'));
         }
-        if (abort.signal.aborted) throw new Error(t('Instalación cancelada'));
+        if (ctl.signal.aborted) throw new Error(t('Instalación cancelada'));
         send({ id, phase: 'extract', done: 0 });
         const target = compDir(dir, id);
         const staging = path.join(tmp, id + '-x');
         fs.rmSync(staging, { recursive: true, force: true });
         await extractZip(zip, staging, (done, _t, n, total) => send({ id, phase: 'extract', files: n, totalFiles: total, done }));
         flattenSingleRoot(staging);
-        fs.rmSync(target, { recursive: true, force: true });
+        let from = staging;
         if (plat === 'mac') {
           const appBundle = fs.readdirSync(staging).find((n) => n.endsWith('.app'));
           if (!appBundle) throw new Error(t('El paquete no contiene una aplicación de macOS'));
-          fs.renameSync(path.join(staging, appBundle), target);
-        } else {
-          fs.mkdirSync(path.dirname(target), { recursive: true });
-          try { fs.renameSync(staging, target); } catch { fs.cpSync(staging, target, { recursive: true }); }
+          from = path.join(staging, appBundle);
         }
+        await replaceDir(from, target);
         send({ id, phase: 'shortcut' });
-        const shortcuts = await integrate(dir, id, options);
+        const created = await integrate(dir, id, options);
+        // Los accesos que ya había (p. ej. el del escritorio de la primera instalación) se siguen recordando
+        // aunque esta vez no se hayan creado: si no, al desinstalar se quedaban en el escritorio.
+        const shortcuts = [...new Set([...created, ...(m.components[id]?.shortcuts || []).filter((p) => fs.existsSync(p))])];
         m.components[id] = { version: c.version || version, path: target, exe: exePath(dir, id), installedAt: new Date().toISOString(), size: c.size || 0, shortcuts };
         writeJSON(manifestPath(dir), m);
         send({ id, phase: 'done' });
@@ -358,7 +366,7 @@ async function install({ components, dir, options, version }) {
         const msg = e.code === 'EBUSY' || e.code === 'EPERM' ? 'La aplicación está abierta. Ciérrala y vuelve a intentarlo.' : e.message;
         send({ id, phase: 'error', error: msg });
         results.push({ id, ok: false, error: msg });
-        if (abort.signal.aborted) break;
+        if (ctl.signal.aborted) break;
       }
     }
     if (results.some((r) => r.ok) || m.launcher) {
@@ -368,18 +376,52 @@ async function install({ components, dir, options, version }) {
     await registerUninstall(dir, m);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
-    abort = null;
+    if (abort === ctl) abort = null;
   }
   return results;
 }
+// Pone la carpeta nueva de una app en lugar de la vieja sin dejarla a medias: primero aparta la vieja
+// (si la app está abierta, Windows no deja moverla y no se ha borrado nada), luego coloca la nueva y por
+// último borra la vieja. Si algo falla, se deja la vieja como estaba. Reintenta unos segundos porque el
+// antivirus suele bloquear un momento los archivos recién extraídos.
+async function replaceDir(from, target) {
+  const retry = async (fn) => { for (let i = 0; ; i++) { try { return fn(); } catch (e) { if (i >= 8 || !['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY'].includes(e.code)) throw e; await new Promise((r) => setTimeout(r, 400)); } } };
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const old = fs.existsSync(target) ? `${target}.old-${Date.now()}` : null;
+  if (old) await retry(() => fs.renameSync(target, old));
+  try {
+    try { await retry(() => fs.renameSync(from, target)); } catch (e) { if (e.code !== 'EXDEV' && e.code !== 'EPERM') throw e; fs.cpSync(from, target, { recursive: true, verbatimSymlinks: true }); }
+  } catch (e) {
+    fs.rmSync(target, { recursive: true, force: true });
+    if (old) fs.renameSync(old, target);
+    throw e;
+  }
+  if (old) fs.rm(old, { recursive: true, force: true, maxRetries: 5 }, () => {});
+}
 
+// Accesos directos de una app que creó AstroOffice aunque no estén apuntados (versiones anteriores, o una
+// actualización que no los volvió a crear): solo los que apuntan a la app instalada.
+function ownShortcuts(id, c) {
+  const name = APP_META[id].name; const exe = c.exe || exePath(installDir(), id); const out = [];
+  const dirs = [app.getPath('desktop')];
+  if (plat === 'win') dirs.push(startMenuDir());
+  for (const d of dirs) {
+    const p = path.join(d, name + { win: '.lnk', mac: '.app', linux: '.desktop' }[plat]);
+    try {
+      if (plat === 'linux' && fs.readFileSync(p, 'utf8').includes(exe)) out.push(p);
+      else if (plat === 'win' && path.resolve(shell.readShortcutLink(p).target).toLowerCase() === path.resolve(exe).toLowerCase()) out.push(p);
+      else if (plat === 'mac' && fs.lstatSync(p).isSymbolicLink() && path.resolve(fs.readlinkSync(p)) === path.resolve(exe)) out.push(p);
+    } catch { /* no existe o no es nuestro */ }
+  }
+  return out;
+}
 async function uninstall({ ids }) {
   const dir = installDir();
   const m = manifest(dir);
   for (const id of ids) {
     const c = m.components[id];
     if (!c) continue;
-    for (const s of c.shortcuts || []) fs.rmSync(s, { force: true });
+    for (const s of new Set([...(c.shortcuts || []), ...ownShortcuts(id, c)])) fs.rmSync(s, { force: true });
     if (plat === 'linux') fs.rmSync(linuxDesktopFile(id), { force: true });
     if (plat === 'win' && APP_META[id].ext) {
       await run('reg', ['delete', `HKCU\\Software\\Classes\\.${APP_META[id].ext}`, '/f']);
@@ -392,6 +434,11 @@ async function uninstall({ ids }) {
   // Desinstalación completa (también el launcher y sus accesos directos)
   for (const sc of m.launcher?.shortcuts || []) fs.rmSync(sc, { force: true });
   if (plat === 'linux') fs.rmSync(linuxDesktopFile('launcher'), { force: true });
+  try { // icono «AstroOffice» del escritorio que apunte al launcher
+    const p = path.join(app.getPath('desktop'), { win: 'AstroOffice.lnk', mac: 'AstroOffice.app', linux: 'AstroOffice.desktop' }[plat]);
+    const target = launcherTarget(dir);
+    if (plat === 'linux' ? fs.readFileSync(p, 'utf8').includes(target) : plat === 'win' ? path.resolve(shell.readShortcutLink(p).target).toLowerCase() === path.resolve(target).toLowerCase() : path.resolve(fs.readlinkSync(p)) === path.resolve(target)) fs.rmSync(p, { force: true });
+  } catch { /* no existe o no es nuestro */ }
   fs.rmSync(manifestPath(dir), { force: true });
   fs.rmSync(path.join(dir, 'icons'), { recursive: true, force: true });
   if (plat !== 'win') fs.rmSync(launcherTarget(dir), { recursive: true, force: true });
@@ -434,8 +481,25 @@ function createWindow() {
 const fromWin = (e) => e.sender === win?.webContents;
 const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromWin(e)) throw new Error('origen no permitido'); return fn(...a); });
 
+// Linux: iconos de escritorio y del menú que dejaron versiones anteriores al desinstalar (apuntan a una app
+// de la carpeta de AstroOffice que ya no existe).
+function cleanStaleLinuxEntries(dir) {
+  if (plat !== 'linux') return;
+  for (const d of [app.getPath('desktop'), path.dirname(linuxDesktopFile('x'))]) {
+    let names = []; try { names = fs.readdirSync(d); } catch { continue; }
+    for (const n of names) {
+      if (!/^(Astro\w+|astrooffice-[\w-]+)\.desktop$/.test(n)) continue;
+      try {
+        const exe = /^Exec="([^"]+)"/m.exec(fs.readFileSync(path.join(d, n), 'utf8'))?.[1];
+        if (exe && inside(dir, exe) && !fs.existsSync(exe)) fs.rmSync(path.join(d, n), { force: true });
+      } catch { /* ilegible: no se toca */ }
+    }
+  }
+}
+let cleaned = false;
 handle('inst:info', () => {
   const dir = installDir();
+  if (!cleaned) { cleaned = true; try { cleanStaleLinuxEntries(dir); } catch { /* sin importancia */ } }
   const m = manifest(dir);
   for (const [id, c] of Object.entries(m.components)) if (!fs.existsSync(c.path)) delete m.components[id];
   let free = null;
@@ -503,8 +567,12 @@ handle('inst:self-update', async ({ url, sha256, version }) => {
     fs.chmodSync(file, 0o755); fs.copyFileSync(file, target + '.new'); fs.chmodSync(target + '.new', 0o755); fs.renameSync(target + '.new', target);
     spawn('sh', ['-c', `sleep 1; exec "${target}" --launcher`], { detached: true, stdio: 'ignore' }).unref();
   } else {
-    // Windows: el .exe en uso no se puede sustituir hasta cerrar; un proceso auxiliar lo cambia y vuelve a abrirlo.
-    spawn('cmd.exe', ['/c', `ping 127.0.0.1 -n 3 > nul & copy /y "${file}" "${target}" > nul & start "" "${target}" --launcher`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+    // Windows: el .exe en uso no se puede sustituir hasta que se cierre del todo (el .exe portátil tarda unos
+    // segundos en limpiar sus archivos temporales). Un proceso auxiliar lo reintenta durante un minuto y después
+    // vuelve a abrir el launcher. Las rutas van en variables de entorno para no tener problemas con las comillas.
+    const ps = "$ok=$false; for($i=0;$i -lt 120 -and -not $ok;$i++){ try { Copy-Item -LiteralPath $env:AO_NEW -Destination $env:AO_EXE -Force -ErrorAction Stop; $ok=$true } catch { Start-Sleep -Milliseconds 500 } }; Start-Process -FilePath $env:AO_EXE -ArgumentList '--launcher'";
+    spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', ps],
+      { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, AO_NEW: file, AO_EXE: target } }).unref();
   }
   setTimeout(() => app.quit(), 300);
   return { restarting: true };

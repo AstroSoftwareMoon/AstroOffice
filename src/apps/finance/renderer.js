@@ -347,7 +347,7 @@ function renderCats() {
   const group = (type, title) => h('section', { class: 'card' }, h('h3', {}, title, h('button', { class: 'btn outline small', onclick: () => editCat(null, type) }, icon('plus'), 'Añadir')),
     h('div', { class: 'cat-grid' }, data.categories.filter((c) => c.type === type).map((c) => {
       const n = data.tx.filter((t) => t.cat === c.id).length;
-      return h('button', { class: 'cat-card', onclick: () => editCat(c) }, h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)), h('b', {}, c.name), h('small', {}, `${n} mov.`));
+      return h('button', { class: 'cat-card', onclick: () => editCat(c) }, h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)), h('div', { class: 'cc-text' }, h('b', { title: c.name }, c.name), h('small', {}, n === 1 ? _t('1 movimiento') : _t('{0} movimientos', n))));
     })));
   return [h('div', { class: 'mbar' }, h('h2', {}, 'Categorías')), group('expense', 'Gastos'), group('income', 'Ingresos')];
 }

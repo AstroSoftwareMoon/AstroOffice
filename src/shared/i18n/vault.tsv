@@ -1,0 +1,169 @@
+contraseña	password
+Vacía	Empty
+Muy débil	Very weak
+Débil	Weak
+Aceptable	Fair
+Fuerte	Strong
+Muy fuerte	Very strong
+Inicio de sesión	Login
+Inicios de sesión	Logins
+Tarjeta	Card
+Tarjetas	Cards
+Nota segura	Secure note
+Notas seguras	Secure notes
+Redes Wi-Fi	Wi-Fi networks
+Generador de contraseñas	Password generator
+Bloquear (Ctrl+L)	Lock (Ctrl+L)
+{0} bits de entropía (aprox.)	{0} bits of entropy (approx.)
+Mostrar u ocultar	Show or hide
+Contraseña maestra	Master password
+Repítela	Repeat it
+Pista (opcional, no pongas la contraseña)	Hint (optional, don’t write the password)
+Usa al menos 10 caracteres. Una frase de varias palabras es fácil de recordar y muy segura.	Use at least 10 characters. A phrase of several words is easy to remember and very secure.
+Esa contraseña es demasiado fácil de adivinar. Prueba con una frase más larga.	That password is too easy to guess. Try a longer phrase.
+Las dos contraseñas no coinciden.	The two passwords don’t match.
+Marca la casilla para confirmar que lo has entendido.	Tick the box to confirm you understand.
+Creando la bóveda…	Creating the vault…
+Bóveda creada y cifrada	Vault created and encrypted
+Crear mi bóveda	Create my vault
+Crea tu bóveda de contraseñas	Create your password vault
+Todo se cifra en tu equipo con AES-256 y una clave que sale de tu contraseña maestra. Nada se envía a internet.	Everything is encrypted on your computer with AES-256 and a key derived from your master password. Nothing is sent to the internet.
+Entiendo que si olvido la contraseña maestra nadie podrá recuperar mis datos, ni siquiera AstroOffice.	I understand that if I forget the master password nobody can recover my data, not even AstroOffice.
+Tengo una copia (.avault)	I have a backup (.avault)
+Contraseña incorrecta.	Wrong password.
+Contraseña incorrecta	Wrong password
+AstroVault está bloqueada	AstroVault is locked
+Escribe tu contraseña maestra para abrir la bóveda.	Enter your master password to open the vault.
+¿Has olvidado la contraseña?	Forgot your password?
+Contraseña olvidada	Forgotten password
+Tu bóveda está cifrada con la contraseña maestra y no existe ninguna puerta trasera: sin ella no se puede abrir.	Your vault is encrypted with the master password and there is no back door: it can’t be opened without it.
+Si tienes una copia (.avault) de cuando recordabas otra contraseña, puedes restaurarla. Si no, solo queda borrar la bóveda y empezar de cero.	If you have a backup (.avault) from when you remembered another password, you can restore it. Otherwise, the only option is to delete the vault and start over.
+BORRAR	DELETE
+Para borrarla, escribe {0}	To delete it, type {0}
+Restaurar copia…	Restore backup…
+Borrar la bóveda	Delete the vault
+Escribe {0} para confirmar	Type {0} to confirm
+Bóveda borrada	Vault deleted
+Contraseña débil	Weak password
+Contraseña repetida	Reused password
+Sin cambiar desde hace más de un año	Not changed for over a year
+Tipos	Types
+Seguridad	Security
+Cifrado AES-256	AES-256 encryption
+Se bloquea tras {0} min sin uso	Locks after {0} min of inactivity
+Bloqueo automático desactivado	Auto-lock is off
+Salud de contraseñas	Password health
+¡Todo en orden!	All good!
+Aquí aún no hay nada	Nothing here yet
+Ninguna contraseña es débil, repetida ni muy antigua.	No password is weak, reused or very old.
+Prueba con otra palabra.	Try another word.
+Guarda tu primera contraseña o importa las de tu navegador.	Save your first password or import the ones from your browser.
+Importar del navegador…	Import from browser…
+Débiles	Weak
+Repetidas	Reused
+Antiguas	Old
+Copiar usuario	Copy username
+Usuario	Username
+Copiar contraseña	Copy password
+Copiar número	Copy number
+Se eliminará «{0}» de la bóveda. No se puede deshacer.	“{0}” will be deleted from the vault. This can’t be undone.
+Eliminado	Deleted
+{0} copiado · se borrará del portapapeles en {1} s	{0} copied · it will be cleared from the clipboard in {1} s
+{0} copiado	{0} copied
+Elige un elemento	Choose an item
+Tu bóveda está lista	Your vault is ready
+Verás sus datos aquí, con botones para copiarlos sin que se queden en el portapapeles.	You’ll see its details here, with buttons to copy them without leaving them on the clipboard.
+Guarda tus contraseñas, tarjetas, redes Wi-Fi y notas privadas. Todo queda cifrado en tu equipo.	Save your passwords, cards, Wi-Fi networks and private notes. Everything stays encrypted on your computer.
+Añadir contraseña	Add password
+Titular	Cardholder
+Caduca	Expires
+Caducidad	Expiry date
+Nombre de la red	Network name
+Código de verificación (2FA)	Verification code (2FA)
+Clave 2FA no válida	Invalid 2FA key
+Contraseñas anteriores ({0})	Previous passwords ({0})
+Cambiarla por una segura	Replace it with a strong one
+Creado el {0}	Created on {0}
+modificado el {0}	modified on {0}
+Por ejemplo: Gmail, Amazon, el banco…	For example: Gmail, Amazon, the bank…
+Por ejemplo: Visa del banco	For example: Bank Visa
+Por ejemplo: Wi-Fi de casa	For example: Home Wi-Fi
+Generar	Generate
+Usuario o correo	Username or email
+nombre@ejemplo.com	name@example.com
+Clave 2FA (opcional)	2FA key (optional)
+Clave secreta o enlace otpauth://	Secret key or otpauth:// link
+Como aparece en la tarjeta	As it appears on the card
+MM/AA	MM/YY
+Abierta	Open
+Nombre de la red (SSID)	Network name (SSID)
+Escribe aquí tu nota privada…	Write your private note here…
+Ponle un nombre	Give it a name
+La clave 2FA no es válida	The 2FA key is not valid
+Guardado en la bóveda	Saved in the vault
+Nuevo: {0}	New: {0}
+Editar: {0}	Edit: {0}
+{0} bits de entropía	{0} bits of entropy
+Longitud	Length
+Mayúsculas (A-Z)	Uppercase (A-Z)
+Minúsculas (a-z)	Lowercase (a-z)
+Números (0-9)	Numbers (0-9)
+Símbolos (!@#…)	Symbols (!@#…)
+Evitar parecidos (l, 1, O, 0)	Avoid look-alikes (l, 1, O, 0)
+Mayúscula inicial	Capitalize
+Añadir un número	Add a number
+Frase de palabras	Passphrase
+espacio	space
+ninguno	none
+Otra	Another one
+Usar esta	Use this one
+Bloquear tras un tiempo sin usarla	Lock after a period of inactivity
+1 minuto	1 minute
+{0} minutos	{0} minutes
+1 hora	1 hour
+Nunca	Never
+Borrar del portapapeles lo copiado tras	Clear copied items from the clipboard after
+{0} segundos	{0} seconds
+Bloquear al cambiar a otra ventana	Lock when switching to another window
+Cambiar la contraseña maestra	Change the master password
+Importar (CSV del navegador, Bitwarden, 1Password…)	Import (browser CSV, Bitwarden, 1Password…)
+Copia de seguridad cifrada (.avault)	Encrypted backup (.avault)
+Restaurar una copia (.avault)	Restore a backup (.avault)
+Exportar sin cifrar (CSV)…	Export unencrypted (CSV)…
+Cifrado: AES-256-GCM · Clave: PBKDF2-SHA256 con {0} iteraciones · Último guardado: {1}	Encryption: AES-256-GCM · Key: PBKDF2-SHA256 with {0} iterations · Last saved: {1}
+Contraseña actual	Current password
+Nueva contraseña maestra	New master password
+Repite la nueva	Repeat the new one
+Cambiar	Change
+La contraseña actual no es correcta	The current password is not correct
+La nueva contraseña es demasiado débil	The new password is too weak
+Contraseña maestra cambiada	Master password changed
+Copia de AstroVault {0}	AstroVault backup {0}
+Copia cifrada guardada. Para abrirla hará falta tu contraseña maestra.	Encrypted backup saved. You’ll need your master password to open it.
+El archivo no es una copia de AstroVault	The file is not an AstroVault backup
+Contraseña de la copia	Backup password
+Los elementos de la copia se añadirán a tu bóveda.	The items in the backup will be added to your vault.
+La copia pasará a ser tu bóveda. Se abrirá con la contraseña con la que se creó.	The backup will become your vault. It opens with the password it was created with.
+{0} elementos añadidos	{0} items added
+Exportar sin cifrar	Export unencrypted
+El archivo CSV tendrá todas tus contraseñas a la vista. Guárdalo solo un momento y bórralo después de usarlo.	The CSV file will have all your passwords in plain sight. Keep it only briefly and delete it after use.
+Exportado. Recuerda borrar el archivo cuando termines.	Exported. Remember to delete the file when you’re done.
+No se encontraron contraseñas en el archivo	No passwords were found in the file
+Importación completada	Import complete
+Se han guardado {0} elementos en la bóveda ({1} ya estaban).	{0} items were saved in the vault ({1} were already there).
+Borra ahora el archivo CSV	Delete the CSV file now
+«{0}» tiene tus contraseñas sin cifrar. Elimínalo y vacía la papelera.	“{0}” has your passwords unencrypted. Delete it and empty the trash.
+Entendido	Got it
+Bloqueada por inactividad	Locked due to inactivity
+Importar contraseñas…	Import passwords…
+Copia de seguridad cifrada	Encrypted backup
+1 elemento guardado	1 saved item
+{0} elementos guardados	{0} saved items
+Separar con	Separate with
+Teléfono de atención: 900 000 000	Support line: 900 000 000
+Visa del banco	Bank Visa
+Wi-Fi de casa	Home Wi-Fi
+Códigos de recuperación	Recovery codes
+CVV	CVV
+PIN	PIN
+Pista: {0}	Hint: {0}

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDict } from './i18n-build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'agenda', 'pdf', 'board', 'finance', 'clip', 'photo', 'draw', 'audio', 'installer'];
+const ALL = ['writer', 'sheets', 'slides', 'notes', 'mail', 'contacts', 'agenda', 'tasks', 'vault', 'ai', 'pdf', 'board', 'finance', 'clip', 'photo', 'draw', 'audio', 'installer'];
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const targets = args.filter((a) => !a.startsWith('--'));

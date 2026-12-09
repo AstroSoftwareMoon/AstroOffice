@@ -186,6 +186,12 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 
 /* Galería de estilos */
 .style-gallery { display: flex; gap: 6px; padding: 2px; }
+/* El grupo de la galería de estilos encoge (y la galería se desplaza por dentro) para que los grupos de
+   después, como «Edición», no queden fuera de la cinta en ventanas medianas. */
+.r-group:has(.style-gallery) { flex: 0 1 auto; min-width: 210px; }
+.r-group:has(.style-gallery) .r-items { min-width: 0; }
+.r-group .style-gallery { overflow-x: auto; min-width: 0; scrollbar-width: thin; }
+.style-gallery > * { flex: none; }
 .style-chip {
   width: 86px; height: 62px; border: 1px solid var(--border); background: var(--surface); border-radius: 9px; cursor: pointer;
   display: flex; flex-direction: column; justify-content: center; padding: 6px 8px; text-align: left; overflow: hidden; color: var(--text);

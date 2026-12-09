@@ -814,6 +814,7 @@ function resizeDoc(w, hh, scaleContent = false) {
   doc.w = Math.round(w); doc.h = Math.round(hh); fitMode = true; commit(); layout();
 }
 async function resizeDialog() {
+  if (!doc) return;
   let pick = null;
   const w = h('input', { class: 'input', type: 'number', value: doc.w, min: 50, max: 8000 }); const hh = h('input', { class: 'input', type: 'number', value: doc.h, min: 50, max: 8000 });
   const scale = h('input', { type: 'checkbox', checked: true });

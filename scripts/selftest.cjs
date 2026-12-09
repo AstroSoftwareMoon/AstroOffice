@@ -105,6 +105,38 @@ const CHECKS = {
     const mp3 = await T.encodeMP3(T.clip(), 128);
     return `audio ${T.dur().toFixed(2)} s · WAV ${Math.round(wav.length / 1024)} KB (${back.ch[0].length} muestras) · MP3 ${Math.round(mp3.length / 1024)} KB`;
   }),
+  tasks: async (win) => win.evaluate(() => {
+    const T = globalThis.__astroTest;
+    const p = T.parseQuick('Informe en 3 días !1');
+    if (!p.due || p.priority !== 1 || !/Informe/.test(p.title)) throw new Error('Entrada rápida: ' + JSON.stringify(p));
+    return `${T.data().tasks.length} tareas · «${p.title}» vence ${p.due}`;
+  }),
+  contacts: async (win) => win.evaluate(() => {
+    const T = globalThis.__astroTest;
+    const [c] = T.parseVCard('BEGIN:VCARD\r\nVERSION:3.0\r\nN:Pérez;Ana;;;\r\nFN:Ana Pérez\r\nTEL;TYPE=CELL:+34 600 000 000\r\nEMAIL:ana@example.com\r\nBDAY:1990-05-04\r\nEND:VCARD').contacts;
+    const back = T.parseVCard(T.toVCard([c])).contacts[0];
+    if (back.first !== 'Ana' || back.last !== 'Pérez' || back.phones[0].value !== '+34 600 000 000' || back.birthday !== '1990-05-04') throw new Error('vCard: ' + JSON.stringify(back));
+    return 'vCard ida y vuelta correcta';
+  }),
+  vault: async (win) => win.evaluate(async () => {
+    const V = globalThis.__astroTest.V;
+    const { key, kdf } = await V.newKey('una clave maestra larga');
+    const b = await V.seal({ items: [{ password: 'secreta' }] }, key, kdf);
+    if (JSON.stringify(b).includes('secreta')) throw new Error('el archivo guarda texto en claro');
+    const r = await V.open(b, 'una clave maestra larga');
+    let bad = false; try { await V.open(b, 'otra'); } catch { bad = true; }
+    if (r.data.items[0].password !== 'secreta' || !bad) throw new Error('cifrado AES-GCM');
+    return 'AES-256-GCM + PBKDF2: abre con la clave correcta y rechaza otra';
+  }),
+  ai: async (win) => win.evaluate(async () => {
+    const T = globalThis.__astroTest;
+    await T.refresh();
+    const S = T.S;
+    if (S.catalog.length < 10 || !S.sys.ram) throw new Error('catálogo o equipo vacío');
+    const rec = S.catalog.filter((m) => m.fit === 'great').map((m) => m.name);
+    if (!rec.length) throw new Error('sin recomendaciones');
+    return `${S.catalog.length} modelos · ${Math.round(S.sys.ram / 2 ** 30)} GB RAM · recomendados: ${rec.join(', ')}`;
+  }),
   clip: async (win) => win.evaluate(() => 'canvas ' + document.querySelector('canvas').width + 'px'),
   installer: async (win) => { await win.waitForSelector('.hero'); return 'asistente cargado'; },
 };

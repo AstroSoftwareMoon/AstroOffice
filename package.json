@@ -1,6 +1,6 @@
 {
   "name": "astrooffice",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "description": "AstroOffice — suite ofimática y creativa: AstroWriter, AstroSheets, AstroSlides, AstroNotes, AstroClip y AstroPhoto, con instalador modular.",
   "author": "AstroSoftwareMoon",
@@ -27,10 +27,15 @@
     "start:pdf": "node scripts/build.mjs pdf --dev && electron dist/pdf/main.js",
     "start:board": "node scripts/build.mjs board --dev && electron dist/board/main.js",
     "start:finance": "node scripts/build.mjs finance --dev && electron dist/finance/main.js",
+    "start:tasks": "node scripts/build.mjs tasks --dev && electron dist/tasks/main.js",
+    "start:contacts": "node scripts/build.mjs contacts --dev && electron dist/contacts/main.js",
+    "start:vault": "node scripts/build.mjs vault --dev && electron dist/vault/main.js",
+    "start:ai": "node scripts/build.mjs ai --dev && electron dist/ai/main.js",
     "start:draw": "node scripts/build.mjs draw --dev && electron dist/draw/main.js",
     "start:audio": "node scripts/build.mjs audio --dev && electron dist/audio/main.js"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@breezystack/lamejs": "^1.2.7",
     "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
