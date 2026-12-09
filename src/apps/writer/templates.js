@@ -1,4 +1,4 @@
-import { locale, translateHTML } from '../../shared/i18n.js';
+import { locale, tc, translateHTML } from '../../shared/i18n.js';
 // Plantillas de documentos de AstroWriter.
 const today = () => new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -78,7 +78,7 @@ export const TEMPLATES = [
     html: () => `
 <h1 class="title" style="text-align:center">La exploración espacial en el siglo XXI</h1>
 <p style="text-align:center" class="muted">Nombre del estudiante · Asignatura · ${today()}</p>
-<h2>Resumen</h2>
+<h2>${tc('Resumen', 'trabajo')}</h2>
 <p><i>Este trabajo analiza los principales hitos de la exploración espacial reciente, el papel de las agencias públicas y privadas y los retos éticos de la colonización de otros mundos.</i></p>
 <h2>1. Introducción</h2>
 <p>Desde el lanzamiento del Sputnik en 1957, la humanidad ha mirado al cielo con una mezcla de curiosidad y ambición…</p>

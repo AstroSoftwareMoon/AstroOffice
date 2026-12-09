@@ -282,3 +282,8 @@ ahora	now
 {0} celdas modificadas.	{0} cells changed.
 Tus apps de AstroOffice y sus actualizaciones	Your AstroOffice apps and their updates
 Extrayendo archivos ({0}/{1})…	Extracting files ({0}/{1})…
+# Pestaña «Inicio» de la cinta (Writer, Sheets, Slides); sin contexto, «Inicio» = Start
+Inicio|cinta	Home
+# Instalador y lanzador: último paso del asistente y botón para actualizar una app
+Listo|pasos	Done
+Actualizar|versión	Update

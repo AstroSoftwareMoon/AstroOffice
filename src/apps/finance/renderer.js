@@ -226,19 +226,19 @@ function budgetRow(c, spent) {
   const cls = pct >= 1 ? 'over' : pct >= 0.8 ? 'warn' : 'ok';
   return h('div', { class: 'bud ' + cls },
     h('div', { class: 'bud-top' }, h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)), h('b', {}, c.name),
-      h('span', { class: 'bud-num' }, `${money(spent)} de ${money(c.budget)}`)),
+      h('span', { class: 'bud-num' }, _t('{0} de {1}', money(spent), money(c.budget)))),
     h('div', { class: 'bar' }, h('i', { style: { width: Math.min(100, pct * 100) + '%' } })),
     h('small', {}, pct >= 1 ? `Te has pasado ${money(spent - c.budget)}` : `Quedan ${money(c.budget - spent)}`));
 }
 function txRow(t) {
-  const c = t.type === 'transfer' ? { name: 'Transferencia', icon: 'arrow-left-right', color: '#64748b' } : catOf(t.cat);
+  const c = t.type === 'transfer' ? { name: _t('Transferencia'), icon: 'arrow-left-right', color: '#64748b' } : catOf(t.cat);
   const sign = t.type === 'income' ? '+' : t.type === 'expense' ? '−' : '';
   return h('div', { class: 'tx-row', onclick: () => editTx(t), oncontextmenu: (e) => contextMenu(e, [
     { label: 'Editar', icon: 'pencil', onClick: () => editTx(t) },
     { label: 'Duplicar', icon: 'copy', onClick: () => { data.tx.push({ ...t, id: uid(), date: today(), rec: undefined }); changed(); toast('Movimiento duplicado con fecha de hoy', 'ok'); } },
     '-', { label: 'Eliminar', icon: 'trash-2', danger: true, onClick: () => { data.tx = data.tx.filter((x) => x !== t); changed(); } }]) },
     h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)),
-    h('div', { class: 'tx-main' }, h('b', t.note ? { 'data-i18n-skip': '' } : {}, t.note || c.name), h('small', {}, [c.name, t.type === 'transfer' ? `${accOf(t.account).name} → ${accOf(t.toAccount).name}` : accOf(t.account).name, t.rec ? '↻ periódico' : null].filter(Boolean).join(' · '))),
+    h('div', { class: 'tx-main' }, h('b', t.note ? { 'data-i18n-skip': '' } : {}, t.note || c.name), h('small', {}, [c.name, t.type === 'transfer' ? `${accOf(t.account).name} → ${accOf(t.toAccount).name}` : accOf(t.account).name, t.rec ? _t('↻ periódico') : null].filter(Boolean).join(' · '))),
     h('span', { class: 'tx-amt ' + t.type }, sign + money(t.amount)));
 }
 
@@ -376,12 +376,12 @@ function renderRecurring() {
   const out = [h('div', { class: 'mbar' }, h('h2', {}, 'Movimientos periódicos'), h('button', { class: 'btn primary', onclick: () => editTx(null, true) }, icon('plus'), 'Nuevo periódico'))];
   if (!data.recurring.length) { out.push(empty('repeat', 'Sin movimientos periódicos', 'Alquiler, nómina, suscripciones… Se apuntan solos cuando llega la fecha.')); return out; }
   const monthly = data.recurring.reduce((n, r) => n + (r.type === 'income' ? 1 : r.type === 'expense' ? -1 : 0) * r.amount * (r.freq === 'weekly' ? 52 / 12 : r.freq === 'yearly' ? 1 / 12 : 1), 0);
-  out.push(h('p', { class: 'muted' }, `Impacto mensual aproximado: ${money(monthly)}`),
+  out.push(h('p', { class: 'muted' }, _t('Impacto mensual aproximado: {0}', money(monthly))),
     h('section', { class: 'card tx-list' }, data.recurring.map((r) => {
-      const c = r.type === 'transfer' ? { name: 'Transferencia', icon: 'arrow-left-right', color: '#64748b' } : catOf(r.cat);
+      const c = r.type === 'transfer' ? { name: _t('Transferencia'), icon: 'arrow-left-right', color: '#64748b' } : catOf(r.cat);
       return h('div', { class: 'tx-row', onclick: () => editRecurring(r) },
         h('span', { class: 'c-ico', style: { background: c.color } }, icon(c.icon)),
-        h('div', { class: 'tx-main' }, h('b', r.note ? { 'data-i18n-skip': '' } : {}, r.note || c.name), h('small', {}, `${FREQ[r.freq]} · próximo: ${parseISO(r.next).toLocaleDateString(locale())} · ${accOf(r.account).name}`)),
+        h('div', { class: 'tx-main' }, h('b', r.note ? { 'data-i18n-skip': '' } : {}, r.note || c.name), h('small', {}, _t('{0} · próximo: {1} · {2}', _t(FREQ[r.freq]), parseISO(r.next).toLocaleDateString(locale()), accOf(r.account).name))),
         h('span', { class: 'tx-amt ' + r.type }, (r.type === 'income' ? '+' : r.type === 'expense' ? '−' : '') + money(r.amount)));
     })));
   return out;

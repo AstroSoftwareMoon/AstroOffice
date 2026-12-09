@@ -47,6 +47,7 @@ body { background: var(--bg); }
 .footer .summary { color: var(--text-2); font-size: 12.5px; }
 .footer .btn { height: 40px; padding: 0 20px; font-size: 14px; }
 .screen { animation: enter .35s cubic-bezier(.2,.8,.2,1); }
+.screen.still { animation: none; }
 @keyframes enter { from { opacity: 0; transform: translateX(18px); } }
 
 /* Bienvenida */

@@ -33,7 +33,7 @@ Volumen	Volume
 Ganancia	Gain
 Ecualizador	Equalizer
 Graves	Bass
-Medios	Mids
+Medios	Media
 Agudos	Treble
 Quitar zumbido grave	Remove low hum
 Cortar por debajo de	Cut below
@@ -56,6 +56,7 @@ Error:	Error:
 Error: {0}	Error: {0}
 Generar tono	Generate tone
 Insertar silencio	Insert silence
+Silenciar la selección	Silence the selection
 Frecuencia	Frequency
 Duración	Duration
 Forma de onda	Waveform
@@ -64,7 +65,7 @@ Cuadrada	Square
 Diente de sierra	Sawtooth
 Triangular	Triangle
 Insertar	Insert
-Tono	Tone
+Tono	Hue
 Silencio	Silence
 Insertar audio	Insert audio
 Leyendo audio…	Reading audio…
@@ -105,16 +106,16 @@ Pegar	Paste
 Pegar ({0}+V)	Paste ({0}+V)
 Borrar	Delete
 Borrar selección (Supr)	Delete selection (Del)
-Recortar	Trim
+Recortar	Crop
 Conservar solo la selección (Ctrl+T)	Keep only the selection (Ctrl+T)
-Silenciar	Silence
+Silenciar	Mute
 Efectos	Effects
-Entrada	Fade in
-Salida	Fade out
+Entrada	In
+Salida	Out
 Normalizar	Normalize
 Ecualizar	Equalize
 Reverb	Reverb
-Invertir	Reverse
+Invertir	Invert
 Reproducir al revés	Play backwards
 Limpiar	Clean up
 Ruido	Noise
@@ -149,7 +150,7 @@ Arrastra para seleccionar · Mayús+clic amplía · {0}+rueda: zoom · Espacio: 
 Detener grabación (R)	Stop recording (R)
 Reproducir selección	Play selection
 Supr	Del
-Recortar a la selección	Trim to selection
+Recortar a la selección	Crop to selection
 Cambios sin guardar	Unsaved changes
 ¿Abrir otro audio y descartar los cambios?	Open another audio and discard the changes?
 Descartar y abrir	Discard and open
@@ -168,6 +169,16 @@ Espacio	Space
 Exportar a MP3 o WAV	Export to MP3 or WAV
 Convertir a mono	Convert to mono
 Insertar archivo de audio	Insert audio file
-I	L
-D	R
 GRABANDO	RECORDING
+# Palabras con otro sentido en AstroAudio (se piden con tc('texto', 'contexto')).
+# Sin contexto valen el sentido general: «Recortar» = Crop, «Tono» = Hue, «Silenciar» = Mute…
+Medios|ecualizador	Mids
+Tono|audio	Tone
+Recortar|audio	Trim
+Recortar a la selección|audio	Trim to selection
+Silenciar|audio	Silence
+Entrada|fundido	Fade in
+Salida|fundido	Fade out
+Invertir|audio	Reverse
+I|canal	L
+D|canal	R

@@ -1,4 +1,4 @@
-import { t as _t, dec as _dec } from '../../shared/i18n.js';
+import { t as _t, tc as _tc, dec as _dec } from '../../shared/i18n.js';
 import './sheets.css';
 import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import { Chart, registerables } from 'chart.js';
@@ -14,6 +14,9 @@ import {
 import { SHEET_TEMPLATES, newSheet } from './templates.js';
 
 Chart.register(...registerables);
+// En inglés las fórmulas se muestran como en Excel (=SUM(A1:A3,1.5)); el motor entiende las dos formas,
+// así que lo que escriba el usuario se guarda tal cual.
+const showRaw = (v) => (isEN() && typeof v === 'string' && v[0] === '=' ? '=' + toExcelFormula(v) : v);
 
 /* ============================================================ Estado */
 let wb = SHEET_TEMPLATES[0].build();
@@ -270,7 +273,7 @@ function updateSelection() {
   for (let c = sel.c1; c <= sel.c2; c++) heads?.[c + 1]?.classList.add('hl');
   for (let r = sel.r1; r <= sel.r2; r++) table.tBodies[0]?.rows[r]?.cells[0]?.classList.add('hl');
   namebox.value = rangeStr(sel);
-  if (!editing) fbar.value = sheet().cells[key(act.r, act.c)]?.v ?? '';
+  if (!editing) fbar.value = showRaw(sheet().cells[key(act.r, act.c)]?.v ?? '');
   updateSum();
   ribbon.update();
 }
@@ -291,7 +294,7 @@ function updateSum() {
       : [h('span', {}, 'Recuento: ', h('b', {}, count))]));
   } else sumInfo.replaceChildren();
   const cell = sheet().cells[key(act.r, act.c)];
-  cellInfo.textContent = cell?.v?.[0] === '=' ? 'Fórmula: ' + cell.v : 'Listo';
+  cellInfo.textContent = cell?.v?.[0] === '=' ? _t('Fórmula: {0}', showRaw(cell.v)) : 'Listo';
 }
 function ensureVisible(r, c) {
   const td = tds[r]?.[c];
@@ -614,7 +617,7 @@ function fillDirection(dir) {
 function startEdit(initial, mode = 'edit') {
   const { r, c } = act;
   const td = tds[r][c];
-  const raw = sheet().cells[key(r, c)]?.v ?? '';
+  const raw = showRaw(sheet().cells[key(r, c)]?.v ?? '');
   editing = { r, c, mode, original: raw };
   editorEl.value = initial != null ? initial : raw;
   const st = sheet().cells[key(r, c)]?.s || {};
@@ -1223,10 +1226,10 @@ function buildTabs() {
   const al = (ic, title, a) => ({ icon: ic, title, onClick: () => applyStyle({ align: curStyle().align === a ? null : a }), active: () => curStyle().align === a });
   const fmt = (f, label) => ({ label, onClick: () => applyStyle({ fmt: f === 'general' ? null : f, dec: null }) });
   return [
-    { id: 'home', label: 'Inicio', groups: [
+    { id: 'home', label: _tc('Inicio', 'cinta'), groups: [
       { label: 'Portapapeles', items: [{ type: 'lg', icon: 'clipboard-paste', label: 'Pegar', onClick: pasteFromClipboard },
-        { type: 'col', items: [{ icon: 'scissors', title: 'Cortar', onClick: () => doCopy(true) }, { icon: 'copy', title: 'Copiar', onClick: () => doCopy(false) }, { icon: 'eraser', title: 'Borrar', menu: () => [
-          { label: 'Borrar contenido', icon: 'eraser', onClick: () => clearSel('content') }, { label: 'Borrar formato', icon: 'paintbrush', onClick: () => clearSel('format') }, { label: 'Borrar todo', icon: 'trash-2', onClick: () => clearSel('all') }] }] }] },
+        { type: 'col', items: [{ icon: 'scissors', title: 'Cortar', onClick: () => doCopy(true) }, { icon: 'copy', title: 'Copiar', onClick: () => doCopy(false) }, { icon: 'eraser', title: _tc('Borrar', 'celdas'), menu: () => [
+          { label: 'Borrar contenido', icon: 'eraser', onClick: () => clearSel('content') }, { label: 'Borrar formato', icon: 'paintbrush', onClick: () => clearSel('format') }, { label: _tc('Borrar todo', 'celdas'), icon: 'trash-2', onClick: () => clearSel('all') }] }] }] },
       { label: 'Fuente', items: [{ type: 'col', items: [
         { type: 'row', items: [
           { type: 'select', title: 'Fuente', width: 130, options: [['', 'Inter'], ['Georgia, serif', 'Georgia'], ["'Times New Roman', serif", 'Times'], ['Arial, sans-serif', 'Arial'], ["'Courier New', monospace", 'Courier'], ['Verdana, sans-serif', 'Verdana']], value: () => curStyle().ff || '', onChange: (v) => applyStyle({ ff: v || null }) },
@@ -1459,7 +1462,7 @@ function templateThumb(t) {
   const shown = {};
   for (const k of Object.keys(s.cells)) { const [r, c] = k.split(',').map(Number); if (r < 12 && c < 5) shown[k] = display(getVal(0, r, c), s.cells[k].s); }
   wb = savedWb; recalc();
-  const tbl = h('table', { class: 'mini-grid' });
+  const tbl = h('table', { class: 'mini-grid', 'data-i18n-skip': '' }); // la plantilla ya viene traducida
   for (let r = 0; r < 12; r++) {
     const tr = h('tr');
     for (let c = 0; c < 5; c++) {

@@ -172,7 +172,8 @@ function renderMonth() {
     })));
   }
   viewEl.replaceChildren(h('div', { class: 'month' }, h('div', { class: 'dows' }, DOW.map((x) => h('div', {}, x))), ...weeks));
-  sbInfo.textContent = `${occIn(first, new Date(first.getFullYear(), first.getMonth() + 1, 1)).length} eventos este mes`;
+  const nMonth = occIn(first, new Date(first.getFullYear(), first.getMonth() + 1, 1)).length;
+  sbInfo.textContent = nMonth === 1 ? _t('1 evento este mes') : _t('{0} eventos este mes', nMonth);
 }
 function chip(o) {
   const c = colorOf(o.ev);
@@ -217,7 +218,8 @@ function renderTime(n) {
   const grid = h('div', { class: 'tgrid' }, h('div', { class: 'tg-sticky' }, headEl, allday), body);
   viewEl.replaceChildren(grid);
   viewEl.scrollTop = n === 1 && sameDay(cursor, today) ? Math.max(0, (today.getHours() - 2) * HOUR) : 7.5 * HOUR;
-  sbInfo.textContent = `${occ.length} eventos ${n === 7 ? 'esta semana' : 'este día'}`;
+  sbInfo.textContent = n === 7 ? (occ.length === 1 ? _t('1 evento esta semana') : _t('{0} eventos esta semana', occ.length))
+    : occ.length === 1 ? _t('1 evento este día') : _t('{0} eventos este día', occ.length);
 }
 function layoutColumns(items) {
   // Reparte en carriles los eventos que se solapan

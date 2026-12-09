@@ -34,7 +34,6 @@ Casa de los abuelos	Grandparents' house
 Excursión a la montaña	Mountain hike
 🎂 Cumpleaños de Ana	🎂 Ana's birthday
 Entrega del proyecto	Project delivery
-Agenda	Calendar
 Nuevo evento ({0}+N)	New event ({0}+N)
 Importar .ics	Import .ics
 Exportar .ics	Export .ics
@@ -64,6 +63,11 @@ Nada programado. ¡Disfruta! ✨	Nothing scheduled. Enjoy! ✨
 Ver el día	View day
 +{0} más	+{0} more
 {0} eventos este mes	{0} events this month
+1 evento este mes	1 event this month
+{0} eventos esta semana	{0} events this week
+1 evento esta semana	1 event this week
+{0} eventos este día	{0} events on this day
+1 evento este día	1 event on this day
 todo el día	all day
 esta semana	this week
 este día	this day

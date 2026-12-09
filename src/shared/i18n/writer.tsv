@@ -64,10 +64,9 @@ Texto de ejemplo	Sample text
 Configurar página	Page setup
 Márgenes	Margins
 Orientación	Orientation
-Vertical{0}	Portrait{0}
-Vertical	Portrait
-Horizontal	Landscape
-Horizontal{0}	Landscape{0}
+# Orientación de la página; sin contexto, «Vertical» y «Horizontal» son iguales en inglés
+Vertical|orientación	Portrait
+Horizontal|orientación	Landscape
 Color de página	Page color
 Revisar	Review
 Revisión	Review
@@ -198,12 +197,19 @@ La exploración espacial en el siglo XXI	Space exploration in the 21st century
 Nombre del estudiante · Asignatura · {0}	Student name · Subject · {0}
 Este trabajo analiza los principales hitos de la exploración espacial reciente, el papel de las agencias públicas y privadas y los retos éticos de la colonización de otros mundos.	This paper analyzes the main milestones of recent space exploration, the role of public and private agencies and the ethical challenges of colonizing other worlds.
 1. Introducción	1. Introduction
+2. Desarrollo	2. Discussion
+3. Conclusiones	3. Conclusions
 Desde el lanzamiento del Sputnik en 1957, la humanidad ha mirado al cielo con una mezcla de curiosidad y ambición…	Since the launch of Sputnik in 1957, humanity has looked to the sky with a mix of curiosity and ambition…
 «La Tierra es la cuna de la humanidad, pero no se puede vivir en la cuna para siempre.» — K. Tsiolkovski	“Earth is the cradle of humanity, but one cannot live in the cradle forever.” — K. Tsiolkovsky
 Escribe aquí el desarrollo de tu trabajo.	Write the body of your paper here.
 Resume tus conclusiones.	Summarize your conclusions.
 Bibliografía	Bibliography
+laura@ejemplo.com	laura@example.com
 Un punto azul pálido	Pale Blue Dot
 Moderno	Modern
 Clásico	Classic
 Técnico	Technical
+palabras	words
+caracteres	characters
+# «Resumen» de un trabajo académico (en Finance, «Resumen» = Overview)
+Resumen|trabajo	Abstract

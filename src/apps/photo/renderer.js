@@ -1,4 +1,4 @@
-import { t as _t } from '../../shared/i18n.js';
+import { t as _t, tc as _tc } from '../../shared/i18n.js';
 import './photo.css';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, menuPopover, closePopover, contextMenu,
@@ -660,11 +660,11 @@ const ADJUST = {
   huesat: { name: 'Tono y saturación', params: [['Tono', -180, 180, 0], ['Saturación', -100, 100, 0], ['Luminosidad', -100, 100, 0]], fn: cssOp(([hh, s, l]) => `hue-rotate(${hh}deg) saturate(${100 + s}%) brightness(${100 + l}%)`) },
   exposure: { name: 'Exposición y temperatura', params: [['Exposición', -100, 100, 0], ['Temperatura', -100, 100, 0], ['Matiz', -100, 100, 0]], fn: pixelOp((d, [ex, temp, tint]) => { const k = 2 ** (ex / 50); for (let i = 0; i < d.length; i += 4) { d[i] = d[i] * k + temp * 0.6; d[i + 1] = d[i + 1] * k + tint * 0.6; d[i + 2] = d[i + 2] * k - temp * 0.6; } }) },
   levels: { name: 'Niveles', params: [['Negros', 0, 254, 0], ['Blancos', 1, 255, 255], ['Gamma ×100', 10, 300, 100]], fn: pixelOp((d, [lo, hi, gm]) => { const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) / Math.max(1, hi - lo))), 100 / gm); for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; } }) },
-  vibrance: { name: 'Intensidad', params: [['Intensidad', -100, 100, 0]], fn: pixelOp((d, [v]) => { const k = v / 100; for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]); const avg = (d[i] + d[i + 1] + d[i + 2]) / 3; const amt = ((Math.abs(mx - avg) * 2) / 255) * -3 * k; d[i] += (mx - d[i]) * amt; d[i + 1] += (mx - d[i + 1]) * amt; d[i + 2] += (mx - d[i + 2]) * amt; } }) },
+  vibrance: { name: _tc('Intensidad', 'color'), params: [['Intensidad', -100, 100, 0]], fn: pixelOp((d, [v]) => { const k = v / 100; for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]); const avg = (d[i] + d[i + 1] + d[i + 2]) / 3; const amt = ((Math.abs(mx - avg) * 2) / 255) * -3 * k; d[i] += (mx - d[i]) * amt; d[i + 1] += (mx - d[i + 1]) * amt; d[i + 2] += (mx - d[i + 2]) * amt; } }) },
   blur: { name: 'Desenfoque gaussiano', params: [['Radio', 0, 60, 4]], fn: cssOp(([r]) => `blur(${r}px)`) },
   sharpen: { name: 'Enfocar', params: [['Intensidad', 0, 100, 50]], fn: pixelOp((d, [a], w, hh) => { const k = a / 100; convolve(d, w, hh, [0, -k, 0, -k, 1 + 4 * k, -k, 0, -k, 0]); }) },
   pixelate: { name: 'Pixelar', params: [['Tamaño', 2, 80, 12]], fn: (src, [s]) => { const sm = makeCanvas(Math.max(1, Math.round(src.width / s)), Math.max(1, Math.round(src.height / s))); sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height); const c = makeCanvas(src.width, src.height); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sm, 0, 0, c.width, c.height); return c; } },
-  noise: { name: 'Añadir ruido', params: [['Cantidad', 0, 100, 20]], fn: pixelOp((d, [a]) => { for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * a * 2.55; d[i] += n; d[i + 1] += n; d[i + 2] += n; } }) },
+  noise: { name: 'Añadir ruido', params: [[_tc('Cantidad', 'efecto'), 0, 100, 20]], fn: pixelOp((d, [a]) => { for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * a * 2.55; d[i] += n; d[i + 1] += n; d[i + 2] += n; } }) },
   vignette: { name: 'Viñeta', params: [['Intensidad', 0, 100, 50], ['Tamaño', 10, 100, 60]], fn: (src, [a, s]) => { const c = cloneCanvas(src); const g = c.getContext('2d'); const r = Math.hypot(c.width, c.height) / 2; const gr = g.createRadialGradient(c.width / 2, c.height / 2, (r * s) / 100 * 0.5, c.width / 2, c.height / 2, r); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${a / 100})`); g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return c; } },
   threshold: { name: 'Umbral', params: [['Nivel', 0, 255, 128]], fn: pixelOp((d, [t]) => { for (let i = 0; i < d.length; i += 4) { const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] >= t ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; } }) },
   posterize: { name: 'Posterizar', params: [['Niveles', 2, 16, 5]], fn: pixelOp((d, [n]) => { const s = 255 / (n - 1); for (let i = 0; i < d.length; i += 4) { d[i] = Math.round(d[i] / s) * s; d[i + 1] = Math.round(d[i + 1] / s) * s; d[i + 2] = Math.round(d[i + 2] / s) * s; } }) },
@@ -767,7 +767,7 @@ async function openFile(f, asLayer = false) {
         history = []; hIndex = -1; commit('Abrir imagen'); renderAll(); setDirty(false);
         meta.path = null;
       }
-    } else throw new Error('Formato no compatible: .' + ext);
+    } else throw new Error(_t('Formato no compatible: {0}', '.' + ext));
     toast(`Abierto «${f.name}»`, 'ok', 'image');
   } catch (e) { toast('No se pudo abrir: ' + e.message, 'error'); }
 }
@@ -850,9 +850,11 @@ const MENUS = {
     { label: 'Ajustar a la ventana', icon: 'scan', kbd: 'Ctrl+0', onClick: fitZoom }, { label: 'Píxeles reales (100 %)', icon: 'maximize', kbd: 'Ctrl+1', onClick: () => setZoom(1) }, '-',
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', onClick: cycleTheme }],
 };
+// El menú «Ajustes» es de ajustes de imagen (brillo, tono…): en inglés es «Adjustments», no «Settings».
+const menuLabel = (name) => (name === 'Ajustes' ? _tc('Ajustes', 'imagen') : _t(name));
 function renderMenubar() {
   menubar.replaceChildren(...Object.entries(MENUS).map(([name, items]) => {
-    const b = h('button', { class: 'mb', onclick: () => { b.classList.add('open'); const pop = menuPopover(b, items()); const obs = new MutationObserver(() => { if (!pop.isConnected) { b.classList.remove('open'); obs.disconnect(); } }); obs.observe(document.body, { childList: true }); } }, name);
+    const b = h('button', { class: 'mb', onclick: () => { b.classList.add('open'); const pop = menuPopover(b, items()); const obs = new MutationObserver(() => { if (!pop.isConnected) { b.classList.remove('open'); obs.disconnect(); } }); obs.observe(document.body, { childList: true }); } }, menuLabel(name));
     return b;
   }));
 }
@@ -881,7 +883,7 @@ document.addEventListener('paste', (e) => {
 /* ============================================================ Atajos */
 function openPalette() {
   const cmds = [];
-  for (const [menu, items] of Object.entries(MENUS)) for (const it of items()) if (it !== '-') cmds.push({ label: `${menu} › ${it.label}`, icon: it.icon, kbd: it.kbd, run: it.onClick });
+  for (const [menu, items] of Object.entries(MENUS)) for (const it of items()) if (it !== '-') cmds.push({ label: `${menuLabel(menu)} › ${_t(it.label)}`, icon: it.icon, kbd: it.kbd, run: it.onClick });
   for (const t of TOOLS) if (t !== '-') cmds.push({ label: 'Herramienta: ' + t[2], icon: t[1], kbd: t[3], run: () => setTool(t[0]) });
   commandPalette(cmds);
 }

@@ -1,4 +1,4 @@
-import { t as _t } from '../../shared/i18n.js';
+import { t as _t, tc as _tc } from '../../shared/i18n.js';
 import './writer.css';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -361,7 +361,7 @@ function buildTabs() {
     h('span', { style }, label), h('small', {}, { normal: 'Normal', title: 'Título', h1: 'Título 1', h2: 'Título 2', h3: 'Título 3', quote: 'Cita', code: 'Código' }[kind])) });
   const head = "'Montserrat Variable', sans-serif";
   return [
-    { id: 'home', label: 'Inicio', groups: [
+    { id: 'home', label: _tc('Inicio', 'cinta'), groups: [
       { label: 'Portapapeles', items: [
         { type: 'lg', icon: 'clipboard-paste', label: 'Pegar', onClick: async () => { restoreSel(); try { const t2 = await navigator.clipboard.readText(); exec('insertText', t2); } catch { toast(`Usa ${modKey()}+V para pegar`, 'info'); } } },
         { type: 'col', items: [{ icon: 'scissors', title: 'Cortar', onClick: () => exec('cut') }, { icon: 'copy', title: 'Copiar', onClick: () => exec('copy') }, { icon: 'paintbrush', title: 'Borrar formato', onClick: () => exec('removeFormat') }] },
@@ -418,8 +418,8 @@ function buildTabs() {
       { label: 'Configurar página', items: [
         { type: 'lg', icon: 'square-dashed', label: 'Márgenes', onClick: (_e, b) => menuPopover(b, Object.entries(MARGINS).map(([k, m]) => ({ label: m.label + (doc.page.margins === k ? '  ✓' : ''), icon: 'square-dashed', onClick: () => { doc.page.margins = k; applyPage(); setDirty(true); } }))) },
         { type: 'lg', icon: 'rotate-ccw-square', label: 'Orientación', onClick: (_e, b) => menuPopover(b, [
-          { label: 'Vertical' + (doc.page.orientation === 'portrait' ? '  ✓' : ''), icon: 'rectangle-vertical', onClick: () => { doc.page.orientation = 'portrait'; applyPage(); setDirty(true); } },
-          { label: 'Horizontal' + (doc.page.orientation === 'landscape' ? '  ✓' : ''), icon: 'rectangle-horizontal', onClick: () => { doc.page.orientation = 'landscape'; applyPage(); setDirty(true); } }]) },
+          { label: _tc('Vertical', 'orientación') + (doc.page.orientation === 'portrait' ? '  ✓' : ''), icon: 'rectangle-vertical', onClick: () => { doc.page.orientation = 'portrait'; applyPage(); setDirty(true); } },
+          { label: _tc('Horizontal', 'orientación') + (doc.page.orientation === 'landscape' ? '  ✓' : ''), icon: 'rectangle-horizontal', onClick: () => { doc.page.orientation = 'landscape'; applyPage(); setDirty(true); } }]) },
         { type: 'lg', icon: 'file', label: 'Tamaño', onClick: (_e, b) => menuPopover(b, Object.entries(PAGE_SIZES).map(([k, s]) => ({ label: s.label + (doc.page.size === k ? '  ✓' : ''), icon: 'file', onClick: () => { doc.page.size = k; applyPage(); setDirty(true); } }))) }] },
       { label: 'Fondo', items: [{ type: 'color', icon: 'paint-bucket', title: 'Color de página', initial: '#ffffff', onPick: (c) => { doc.page.color = c || '#ffffff'; applyPage(); setDirty(true); }, allowNone: true }] },
     ] },
@@ -845,7 +845,7 @@ function backstageSections() {
       main.append(h('h1', {}, 'Nuevo documento'), h('div', { class: 'sub' }, 'Elige una plantilla para empezar con buen pie.'),
         h('div', { class: 'tpl-grid' }, TEMPLATES.map((t) => {
           const th = DOC_THEMES[t.theme];
-          const mini = h('div', { class: 'doc mini', html: t.html() });
+          const mini = h('div', { class: 'doc mini', 'data-i18n-skip': '', html: t.html() }); // la plantilla ya viene traducida
           mini.style.setProperty('--doc-body', th.body); mini.style.setProperty('--doc-head', th.head); mini.style.setProperty('--doc-accent', th.accent);
           return h('div', { class: 'tpl', onclick: () => newFromTemplate(t) }, h('div', { class: 'thumb' }, mini), h('div', { class: 'name' }, t.name), h('div', { class: 'desc' }, t.desc));
         })));

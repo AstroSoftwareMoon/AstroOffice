@@ -1,5 +1,5 @@
 import './installer.css';
-import { h, icon, modal, toast, applyTheme, confirmDialog, menuPopover, languageDialog, getLang, locale, dec as _dec, t as _t } from '../shared/ui.js';
+import { h, icon, modal, toast, applyTheme, confirmDialog, menuPopover, languageDialog, getLang, locale, dec as _dec, t as _t, tc as _tc } from '../shared/ui.js';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { APPS, SUITE, appIconSVG, suiteIconSVG, iconDataURL } from '../shared/brand.js';
@@ -99,20 +99,27 @@ function totals() {
 function go(step) { S.step = step; render(); }
 function renderSteps() {
   if (S.mode === 'launcher') { renderLauncherNav(); return; }
-  const labels = S.mode === 'uninstall' ? ['Desinstalar', 'Listo'] : STEPS;
+  const labels = (S.mode === 'uninstall' ? ['Desinstalar', 'Listo'] : STEPS).map((l) => (l === 'Listo' ? _tc('Listo', 'pasos') : l));
   const idx = S.mode === 'uninstall' ? (S.results ? 1 : 0) : S.step;
   stepsEl.replaceChildren(...labels.map((l, i) => h('div', { class: 'step' + (i === idx ? ' active' : i < idx ? ' done' : '') },
     h('span', { class: 'num' }, i < idx ? icon('check', 14) : String(i + 1)), l)));
   crumb.textContent = `Paso ${idx + 1} de ${labels.length} · ${labels[idx]}`;
 }
 function footerBtns(...btns) { footer.style.display = ''; footer.replaceChildren(...btns.filter(Boolean)); }
+let lastView = '';
 function render() {
   renderSteps();
   const screens = [welcome, components, options, progress, finish];
+  const view = S.mode === 'launcher' ? 'L' + S.tab : S.mode === 'uninstall' ? 'U' + !!S.results : 'I' + S.step;
+  const same = view === lastView; lastView = view;
+  const top = content.scrollTop;
   const el = S.mode === 'launcher' ? launcherScreen() : S.mode === 'uninstall' ? uninstallScreen() : screens[S.step]();
   el.classList.add('screen');
+  // Al volver a pintar la misma pantalla (una app que cambia de estado, la búsqueda…) no se repite
+  // la animación de entrada ni se vuelve arriba: solo al cambiar de pantalla.
+  if (same) el.classList.add('still');
   content.replaceChildren(el);
-  content.scrollTop = 0;
+  content.scrollTop = same ? top : 0;
 }
 
 /* ------------------------------------------------------------ 1. Bienvenida */
@@ -395,19 +402,38 @@ function renderLauncherNav() {
 }
 function launcherProgress(ev) {
   const id = ev.id;
-  if (ev.phase === 'done' || ev.phase === 'error') { if (ev.phase === 'error') toast(`${id === 'launcher' ? 'AstroOffice' : APPS[id]?.name}: ${ev.error}`, 'error'); }
+  if (ev.phase === 'error') toast(`${id === 'launcher' ? 'AstroOffice' : APPS[id]?.name}: ${ev.error}`, 'error');
+  const prev = L.busy.get(id);
   L.busy.set(id, ev);
+  // Mientras solo avanza el progreso se actualiza la barra en su sitio. Volver a pintar el launcher
+  // entero con cada dato (llegan decenas por segundo) lo hacía parpadear sin parar.
+  if (prev && prev.phase === ev.phase && ev.phase !== 'done' && ev.phase !== 'error' && paintBusy(id)) return;
   cancelAnimationFrame(L.raf); L.raf = requestAnimationFrame(() => render());
+}
+function busyState(ev) {
+  const pct = ev.phase === 'queued' ? 0 : ev.phase === 'download' ? (ev.total ? (ev.received / ev.total) * 80 : 5) : ev.phase === 'verify' ? 82 : ev.phase === 'extract' ? 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0) : 99;
+  const txt = ev.phase === 'queued' ? _t('En cola') : ev.phase === 'download' ? _t('Descargando {0} de {1}', fmtSize(ev.received), fmtSize(ev.total)) : ev.phase === 'verify' ? _t('Verificando…') : ev.phase === 'extract' ? _t('Instalando…') : _t('Terminando…');
+  return { pct, txt };
 }
 function busyBar(id) {
   const ev = L.busy.get(id); if (!ev || ev.phase === 'done' || ev.phase === 'error') return null;
-  const pct = ev.phase === 'download' ? (ev.total ? (ev.received / ev.total) * 80 : 5) : ev.phase === 'verify' ? 82 : ev.phase === 'extract' ? 84 + (ev.totalFiles ? (ev.files / ev.totalFiles) * 14 : 0) : 99;
-  const txt = ev.phase === 'download' ? `Descargando ${fmtSize(ev.received)} de ${fmtSize(ev.total)}` : ev.phase === 'verify' ? 'Verificando…' : ev.phase === 'extract' ? 'Instalando…' : 'Terminando…';
-  return h('div', { style: { marginTop: '8px' } }, h('div', { class: 'bar' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'note', style: { marginTop: '4px' } }, txt));
+  const { pct, txt } = busyState(ev);
+  return h('div', { dataset: { busy: id }, style: { marginTop: '8px' } }, h('div', { class: 'bar' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'note', style: { marginTop: '4px' } }, txt));
+}
+/** Actualiza en su sitio las barras de progreso de una app; false si no hay ninguna en pantalla. */
+function paintBusy(id) {
+  const els = document.querySelectorAll(`[data-busy="${id}"]`);
+  if (!els.length) return false;
+  const { pct, txt } = busyState(L.busy.get(id));
+  for (const el of els) {
+    el.querySelector('.bar i').style.width = pct + '%';
+    const note = el.querySelector('.note'); if (note.textContent !== txt) note.textContent = txt;
+  }
+  return true;
 }
 async function launcherInstall(ids) {
   const comps = ids.map((id) => { const src = source(id); return { id, url: src.url, localPath: src.localPath, size: src.size, version: src.version, sha256: src.name ? S.sums[src.name] : undefined }; });
-  for (const id of ids) L.busy.set(id, { id, phase: 'download', received: 0, total: source(id).size });
+  for (const id of ids) L.busy.set(id, { id, phase: 'queued' }); // hasta que le toque descargarse
   render();
   const res = await I.install({ components: comps, dir: S.info.dir, options: { desktop: S.opts.desktop, startMenu: S.opts.startMenu, associate: S.opts.associate }, version: S.release?.version || comps[0]?.version }).catch((e) => ids.map((id) => ({ id, ok: false, error: e.message })));
   for (const id of ids) L.busy.delete(id);
@@ -475,7 +501,7 @@ function appCard(id) {
       upd ? h('span', { class: 'tile-upd', title: `Nueva versión v${src.version}` }, icon('arrow-up', 12), 'v' + src.version) : null),
     h('div', { class: 'tile-body' }, h('div', { class: 'tile-name' }, a.name), h('div', { class: 'tile-kind' }, a.kind), busyBar(id)),
     busy ? null : h('div', { class: 'tile-act' },
-      upd ? h('button', { class: 'btn outline', title: `Actualizar a v${src.version}`, onclick: () => launcherInstall([id]) }, icon('download'), 'Actualizar')
+      upd ? h('button', { class: 'btn outline', title: `Actualizar a v${src.version}`, onclick: () => launcherInstall([id]) }, icon('download'), _tc('Actualizar', 'versión'))
         : h('button', { class: 'btn primary', disabled: opening, onclick: () => launchApp(id) }, icon(opening ? 'loader-circle' : 'play'), opening ? 'Abriendo…' : 'Abrir'),
       h('button', { class: 'icon-btn', title: 'Más opciones', onclick: (e) => appMenu(id, e.currentTarget) }, icon('ellipsis'))));
   if (opening) card.querySelector('.tile-act svg')?.classList.add('spin');

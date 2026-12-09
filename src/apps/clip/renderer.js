@@ -1,4 +1,4 @@
-import { t as _t } from '../../shared/i18n.js';
+import { t as _t, tc as _tc } from '../../shared/i18n.js';
 import './clip.css';
 import {
   h, icon, Titlebar, initTheme, cycleTheme, toast, modal, confirmDialog, contextMenu, menuPopover,
@@ -297,7 +297,7 @@ function syncMedia() {
   }
 }
 // Transiciones de entrada y salida de un clip (independientes de los fundidos)
-const TRANSITIONS = [['none', 'Ninguna'], ['slide', 'Deslizar'], ['up', 'Subir'], ['zoom', 'Zoom'], ['wipe', 'Barrido'], ['spin', 'Giro'], ['blur', 'Desenfoque']];
+const TRANSITIONS = [['none', 'Ninguna'], ['slide', 'Deslizar'], ['up', _tc('Subir', 'transición')], ['zoom', 'Zoom'], ['wipe', 'Barrido'], ['spin', 'Giro'], ['blur', 'Desenfoque']];
 function transitionAt(c, time, W, H) {
   const p = c.props; const td = p.tdur || 0.6;
   const r = { dx: 0, dy: 0, scale: 1, rot: 0, alpha: 1, wipe: 1, blur: 0 };
@@ -564,7 +564,7 @@ function renderProps() {
     bg.addEventListener('input', () => { project.bg = bg.value; draw(); setDirty(true); });
     right.replaceChildren(h('div', { class: 'panel-title' }, icon('clapperboard', 14), 'Proyecto'),
       h('div', { class: 'props-sec' },
-        h('div', { class: 'hint', style: { marginTop: 0 } }, `${project.media.length} medios · ${project.clips.length} clips · ${fmtTime(duration())}`),
+        h('div', { class: 'hint', style: { marginTop: 0 } }, `${project.media.length === 1 ? _t('1 medio') : _t('{0} medios', project.media.length)} · ${project.clips.length === 1 ? _t('1 clip') : _t('{0} clips', project.clips.length)} · ${fmtTime(duration())}`),
         h('label', { class: 'ccol' }, bg, 'Color de fondo'),
         h('div', { class: 'hint' }, 'Atajos: Espacio reproducir · S dividir · Supr eliminar · ←/→ mover fotograma · Ctrl+rueda zoom en la línea de tiempo.')));
     return;

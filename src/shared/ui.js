@@ -2,9 +2,9 @@
 import { icons, createElement } from 'lucide';
 import { APPS, appIconSVG, suiteIconSVG, iconDataURL, SUITE } from './brand.js';
 import { astro } from './bridge.js';
-import { t, tr, startDOMTranslation, getLang, isEN, locale, dec, translateDeep, translateHTML } from './i18n.js';
+import { t, tc, tr, startDOMTranslation, getLang, isEN, locale, dec, translateDeep, translateHTML } from './i18n.js';
 
-export { t, tr, getLang, isEN, locale, dec, translateDeep, translateHTML };
+export { t, tc, tr, getLang, isEN, locale, dec, translateDeep, translateHTML };
 startDOMTranslation();
 
 /* ------------------------------------------------------------------ DOM */

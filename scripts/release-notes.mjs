@@ -4,6 +4,14 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.6': [
+    '🖥️ **Launcher sin parpadeos**: al actualizar o instalar apps, la ventana se redibujaba entera con cada dato de progreso (decenas de veces por segundo) y no paraba de parpadear. Ahora solo avanza la barra de progreso, la vista no vuelve arriba del todo y las apps que esperan su turno dicen «En cola».',
+    '🌍 **Inglés más natural**: algunas palabras cambian de sentido según la app y se tomaba siempre el de AstroAudio. Ahora cada app usa el suyo: la herramienta Recortar de AstroPhoto es *Crop* (decía *Trim*), Tono es *Hue* (decía *Tone*), Invertir es *Invert* (decía *Reverse*), en AstroClip la pestaña Medios es *Media* (decía *Mids*) y Silenciar es *Mute*, y Subir es *Move up* en AstroDraw y AstroPhoto. AstroAudio sigue con *Trim*, *Silence*, *Fade in/out* y *Reverse*.',
+    '🏠 La pestaña «Inicio» de AstroWriter, AstroSheets y AstroSlides es *Home* (decía *Start*), el menú «Ajustes» de AstroPhoto es *Adjustments* (decía *Settings*), el botón para actualizar una app en el launcher es *Update* (decía *Refresh*) y las letras de atajo de AstroBoard ya no cambian (el rombo es «D»).',
+    '📊 AstroSheets en inglés: las fórmulas se muestran como en Excel (`=SUM(A1:A3,1.5)` en lugar de `=SUMA(A1:A3;1,5)`), y la barra de estado dice *Average · Count · Sum*.',
+    '🔢 Textos que aún salían en español: los contadores de eventos de AstroAgenda, «Para:» e «Ir a…» en AstroMail, los presupuestos y movimientos periódicos de AstroFinance, el número de medios de AstroClip y la opción marcada en los menús de AstroWriter.',
+    '📄 Plantillas en inglés revisadas: la factura (*INVOICE*, con *Quantity* y *Amount*), el trabajo académico (*Abstract*, *Discussion*, *Conclusions*), la retrospectiva de AstroBoard y la diapositiva *Agenda* de AstroSlides (decía *Calendar*).',
+  ],
   '1.0.5': [
     '🌍 **Inglés más completo**: arreglados los textos que aún salían en español al usar AstroOffice en inglés: los días de la semana de AstroAgenda (salían mezclados: LUN, MAR, WED…), el nombre de los documentos nuevos de AstroSlides y AstroDraw, los contadores de palabras, caracteres, tareas y eventos, los avisos con números y varios textos del instalador y del launcher («Última versión», «Extrayendo archivos (n/m)»…).',
     '📊 AstroSheets: el relleno inteligente entiende también los meses y los días en inglés (January → February, Mon → Tue…).',
@@ -48,6 +56,14 @@ const CHANGES = {
 };
 // Resumen en inglés de las novedades (desde la 1.0.4).
 const CHANGES_EN = {
+  '1.0.6': [
+    '🖥️ **No more launcher flickering**: while updating or installing apps, the window was redrawn with every progress update (dozens of times per second) and kept flickering. Now only the progress bar moves, the view keeps its scroll position and apps waiting their turn say “Queued”.',
+    '🌍 **More natural English**: some Spanish words mean different things in different apps, and the AstroAudio meaning was used everywhere. Now each app uses its own: AstroPhoto\'s crop tool is *Crop* (it said *Trim*), *Hue* (not *Tone*) and *Invert* (not *Reverse*); AstroClip\'s tab is *Media* (it said *Mids*) and *Mute*; *Move up* in AstroDraw and AstroPhoto. AstroAudio keeps *Trim*, *Silence*, *Fade in/out* and *Reverse*.',
+    '🏠 The ribbon tab in AstroWriter, AstroSheets and AstroSlides is *Home* (it said *Start*), AstroPhoto\'s menu is *Adjustments* (it said *Settings*), the launcher button to update an app is *Update* (it said *Refresh*) and AstroBoard\'s shortcut letters are right (Diamond is “D”).',
+    '📊 AstroSheets: formulas are shown like in Excel (`=SUM(A1:A3,1.5)`), and the status bar reads *Average · Count · Sum*.',
+    '🔢 Labels that were still in Spanish: AstroAgenda event counters, “To:” and “Go to…” in AstroMail, AstroFinance budgets and recurring transactions, AstroClip media count and the checked option in AstroWriter menus.',
+    '📄 English templates reviewed: invoice, academic paper, AstroBoard retrospective and AstroSlides\' *Agenda* slide (it said *Calendar*).',
+  ],
   '1.0.5': [
     '🌍 **Better English**: fixed the texts that still appeared in Spanish: AstroAgenda weekdays, the names of new AstroSlides and AstroDraw documents, word, character, task and event counters, and several installer and launcher messages.',
     '📊 AstroSheets: smart fill also understands English months and days (January → February, Mon → Tue…).',

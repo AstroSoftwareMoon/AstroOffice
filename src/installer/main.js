@@ -290,9 +290,23 @@ async function registerUninstall(dir, m) {
 }
 
 /* ---------------------------------------------------------- Instalar / desinstalar */
+// El progreso llega con cada trozo descargado y cada archivo extraído (cientos por segundo): a la ventana
+// se manda como mucho cada 80 ms por app y fase. Los cambios de fase se mandan siempre.
+function progressSender(extra = {}) {
+  const last = new Map();
+  return (ev) => {
+    ev = { ...extra, ...ev };
+    if (ev.phase === 'download' || ev.phase === 'extract') {
+      const k = ev.id + ':' + ev.phase; const now = Date.now();
+      if (now - (last.get(k) ?? -Infinity) < 80) return;
+      last.set(k, now);
+    }
+    win?.webContents.send('inst:progress', ev);
+  };
+}
 let abort = null;
 async function install({ components, dir, options, version }) {
-  const send = (ev) => win?.webContents.send('inst:progress', ev);
+  const send = progressSender();
   abort = new AbortController();
   dir = path.resolve(dir);
   fs.mkdirSync(dir, { recursive: true });
@@ -477,7 +491,7 @@ handle('inst:reveal-app', (id) => {
 handle('inst:open-dir', () => shell.openPath(installDir()));
 // Actualiza el propio launcher: descarga el instalador nuevo y lo pone en su lugar.
 handle('inst:self-update', async ({ url, sha256, version }) => {
-  const send = (ev) => win?.webContents.send('inst:progress', { id: 'launcher', ...ev });
+  const send = progressSender({ id: 'launcher' });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astrooffice-up-'));
   const file = path.join(tmp, SETUP_ASSET(version));
   const digest = await download(url, file, (got, total, speed) => send({ phase: 'download', received: got, total, speed }));

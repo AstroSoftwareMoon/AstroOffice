@@ -1,4 +1,4 @@
-import { t as _t, dec as _dec } from '../../shared/i18n.js';
+import { t as _t, tc as _tc, dec as _dec } from '../../shared/i18n.js';
 import './audio.css';
 import { Mp3Encoder } from '@breezystack/lamejs';
 import {
@@ -217,7 +217,7 @@ async function renderGraph(part, build, outLen) {
 const FX = {
   gain: { title: 'Volumen', icon: 'volume-2', fields: [{ key: 'db', label: 'Ganancia', min: -24, max: 24, step: 0.5, value: 3, unit: ' dB' }],
     run: (p, v) => ({ sr: p.sr, ch: p.ch.map((d) => d.map((x) => Math.max(-1, Math.min(1, x * 10 ** (v.db / 20))))) }) },
-  eq: { title: 'Ecualizador', icon: 'sliders-horizontal', fields: [{ key: 'bass', label: 'Graves', min: -15, max: 15, step: 0.5, value: 4, unit: ' dB' }, { key: 'mid', label: 'Medios', min: -15, max: 15, step: 0.5, value: 0, unit: ' dB' }, { key: 'treble', label: 'Agudos', min: -15, max: 15, step: 0.5, value: 2, unit: ' dB' }],
+  eq: { title: 'Ecualizador', icon: 'sliders-horizontal', fields: [{ key: 'bass', label: 'Graves', min: -15, max: 15, step: 0.5, value: 4, unit: ' dB' }, { key: 'mid', label: _tc('Medios', 'ecualizador'), min: -15, max: 15, step: 0.5, value: 0, unit: ' dB' }, { key: 'treble', label: 'Agudos', min: -15, max: 15, step: 0.5, value: 2, unit: ' dB' }],
     run: (p, v) => renderGraph(p, (oc, s) => { const a = oc.createBiquadFilter(); a.type = 'lowshelf'; a.frequency.value = 200; a.gain.value = v.bass; const m = oc.createBiquadFilter(); m.type = 'peaking'; m.frequency.value = 1200; m.Q.value = 0.8; m.gain.value = v.mid; const t = oc.createBiquadFilter(); t.type = 'highshelf'; t.frequency.value = 4000; t.gain.value = v.treble; s.connect(a).connect(m).connect(t); return t; }) },
   highpass: { title: 'Quitar zumbido grave', icon: 'audio-waveform', fields: [{ key: 'f', label: 'Cortar por debajo de', min: 40, max: 400, step: 5, value: 90, unit: ' Hz' }],
     run: (p, v) => renderGraph(p, (oc, s) => { const f = oc.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = v.f; f.Q.value = 0.7; const f2 = oc.createBiquadFilter(); f2.type = 'highpass'; f2.frequency.value = v.f; f2.Q.value = 0.7; s.connect(f).connect(f2); return f2; }) },
@@ -285,7 +285,7 @@ async function generate(kind) {
   const sr = clip?.sr || 48000; const n = Math.round(v.d * sr); const d = new Float32Array(n);
   if (isTone) for (let i = 0; i < n; i++) { const ph = (i * v.f / sr) % 1; const s = v.wave === 'square' ? (ph < 0.5 ? 1 : -1) : v.wave === 'sawtooth' ? 2 * ph - 1 : v.wave === 'triangle' ? 1 - 4 * Math.abs(ph - 0.5) : Math.sin(2 * Math.PI * ph); const env = Math.min(1, i / (sr * 0.01), (n - i) / (sr * 0.01)); d[i] = s * v.vol * env * (v.wave === 'square' || v.wave === 'sawtooth' ? 0.6 : 1); }
   const part = { sr, ch: [d] };
-  if (!clip) { setClip(part, _t(isTone ? 'Tono' : 'Silencio'), true); return; }
+  if (!clip) { setClip(part, isTone ? _tc('Tono', 'audio') : _t('Silencio'), true); return; }
   pushUndo(); const at = hasSel() ? range()[0] : selA; insertAt(at, matchFormat(part, clip)); selA = at; selB = at + v.d; changed();
 }
 async function insertFile() {
@@ -395,11 +395,11 @@ const transport = h('div', { class: 'transport' },
 
 const grp = (title, items) => h('div', { class: 'fx-group' }, h('span', { class: 'fx-title' }, title), h('div', { class: 'fx-btns' }, items.map(([ic, label, fn, tip]) => h('button', { class: 'fxb', title: tip || label, onclick: fn }, icon(ic), h('span', {}, label)))));
 const toolbar = h('div', { class: 'toolbar' },
-  grp('Editar', [['scissors', 'Cortar', OPS.cut, `Cortar (${modKey()}+X)`], ['copy', 'Copiar', OPS.copy, `Copiar (${modKey()}+C)`], ['clipboard-paste', 'Pegar', OPS.paste, `Pegar (${modKey()}+V)`], ['trash-2', 'Borrar', OPS.del, 'Borrar selección (Supr)'], ['crop', 'Recortar', OPS.trim, 'Conservar solo la selección (Ctrl+T)'], ['volume-x', 'Silenciar', OPS.silence]]),
-  grp('Efectos', [['trending-up', 'Entrada', OPS.fadeIn, 'Fundido de entrada'], ['trending-down', 'Salida', OPS.fadeOut, 'Fundido de salida'], ['maximize-2', 'Normalizar', OPS.normalize], ['volume-2', 'Volumen', () => runFx('gain')], ['sliders-horizontal', 'Ecualizar', () => runFx('eq')],
-    ['repeat', 'Eco', () => runFx('echo')], ['waves', 'Reverb', () => runFx('reverb')], ['gauge', 'Velocidad', () => runFx('speed')], ['undo-dot', 'Invertir', OPS.reverse, 'Reproducir al revés']]),
+  grp('Editar', [['scissors', 'Cortar', OPS.cut, `Cortar (${modKey()}+X)`], ['copy', 'Copiar', OPS.copy, `Copiar (${modKey()}+C)`], ['clipboard-paste', 'Pegar', OPS.paste, `Pegar (${modKey()}+V)`], ['trash-2', 'Borrar', OPS.del, 'Borrar selección (Supr)'], ['crop', _tc('Recortar', 'audio'), OPS.trim, 'Conservar solo la selección (Ctrl+T)'], ['volume-x', _tc('Silenciar', 'audio'), OPS.silence, 'Silenciar la selección']]),
+  grp('Efectos', [['trending-up', _tc('Entrada', 'fundido'), OPS.fadeIn, 'Fundido de entrada'], ['trending-down', _tc('Salida', 'fundido'), OPS.fadeOut, 'Fundido de salida'], ['maximize-2', 'Normalizar', OPS.normalize], ['volume-2', 'Volumen', () => runFx('gain')], ['sliders-horizontal', 'Ecualizar', () => runFx('eq')],
+    ['repeat', 'Eco', () => runFx('echo')], ['waves', 'Reverb', () => runFx('reverb')], ['gauge', 'Velocidad', () => runFx('speed')], ['undo-dot', _tc('Invertir', 'audio'), OPS.reverse, 'Reproducir al revés']]),
   grp('Limpiar', [['wind', 'Ruido', () => runFx('gate'), 'Reducir ruido de fondo'], ['audio-waveform', 'Zumbido', () => runFx('highpass'), 'Quitar zumbido grave'], ['scissors-line-dashed', 'Silencios', () => runFx('silences'), 'Quitar silencios largos']]),
-  grp('Insertar', [['audio-lines', 'Tono', () => generate('tone')], ['pause', 'Silencio', () => generate('silence')], ['file-audio', 'Archivo', () => insertFile(), 'Insertar otro audio en el cursor']]));
+  grp('Insertar', [['audio-lines', _tc('Tono', 'audio'), () => generate('tone'), 'Generar tono'], ['pause', 'Silencio', () => generate('silence'), 'Insertar silencio'], ['file-audio', 'Archivo', () => insertFile(), 'Insertar otro audio en el cursor']]));
 
 const ruler = h('canvas', { class: 'ruler' });
 const wave = h('canvas', { class: 'wave', tabindex: 0 });
@@ -482,7 +482,7 @@ function drawWave() {
       }
       ctx.globalAlpha = 1;
     }
-    if (nc > 1) { ctx.fillStyle = css('--text-3'); ctx.font = '600 10px Inter Variable, sans-serif'; ctx.fillText(c === 0 ? _t('I') : _t('D'), 6, laneH * c + 14); }
+    if (nc > 1) { ctx.fillStyle = css('--text-3'); ctx.font = '600 10px Inter Variable, sans-serif'; ctx.fillText(c === 0 ? _tc('I', 'canal') : _tc('D', 'canal'), 6, laneH * c + 14); }
   }
   // fin del audio
   const xe = (dur() - scrollT) * pps; if (xe < w) { ctx.fillStyle = css('--past-end'); ctx.fillRect(xe, 0, w - xe, H); }
@@ -588,7 +588,7 @@ wave.addEventListener('contextmenu', (ev) => {
   contextMenu(ev, [
     { label: 'Reproducir selección', icon: 'play', onClick: () => play() }, '-',
     { label: 'Cortar', icon: 'scissors', kbd: `${modKey()}+X`, onClick: OPS.cut }, { label: 'Copiar', icon: 'copy', kbd: `${modKey()}+C`, onClick: OPS.copy }, { label: 'Pegar', icon: 'clipboard-paste', kbd: `${modKey()}+V`, onClick: OPS.paste },
-    { label: 'Borrar', icon: 'trash-2', kbd: 'Supr', onClick: OPS.del }, { label: 'Recortar a la selección', icon: 'crop', onClick: OPS.trim }, '-',
+    { label: 'Borrar', icon: 'trash-2', kbd: 'Supr', onClick: OPS.del }, { label: _tc('Recortar a la selección', 'audio'), icon: 'crop', onClick: OPS.trim }, '-',
     { label: 'Fundido de entrada', icon: 'trending-up', onClick: OPS.fadeIn }, { label: 'Fundido de salida', icon: 'trending-down', onClick: OPS.fadeOut }, { label: 'Normalizar', icon: 'maximize-2', onClick: OPS.normalize },
     { label: 'Seleccionar todo', icon: 'text-select', kbd: `${modKey()}+A`, onClick: OPS.selectAll }]);
 });
@@ -648,7 +648,7 @@ function openPalette() {
     { label: 'Exportar a MP3 o WAV', icon: 'download', kbd: `${modKey()}+E`, run: () => exportDialog() },
     ...Object.entries(FX).map(([k, f]) => ({ label: f.title, icon: f.icon, run: () => runFx(k) })),
     { label: 'Fundido de entrada', icon: 'trending-up', run: OPS.fadeIn }, { label: 'Fundido de salida', icon: 'trending-down', run: OPS.fadeOut },
-    { label: 'Normalizar', icon: 'maximize-2', run: OPS.normalize }, { label: 'Invertir', icon: 'undo-dot', run: OPS.reverse }, { label: 'Convertir a mono', icon: 'merge', run: OPS.mono },
+    { label: 'Normalizar', icon: 'maximize-2', run: OPS.normalize }, { label: _tc('Invertir', 'audio'), icon: 'undo-dot', run: OPS.reverse }, { label: 'Convertir a mono', icon: 'merge', run: OPS.mono },
     { label: 'Generar tono', icon: 'audio-lines', run: () => generate('tone') }, { label: 'Insertar silencio', icon: 'pause', run: () => generate('silence') },
     { label: 'Insertar archivo de audio', icon: 'file-audio', run: () => insertFile() }, { label: 'Cambiar tema', icon: 'sun-moon', run: async () => { await cycleTheme(); draw(); } },
   ]);

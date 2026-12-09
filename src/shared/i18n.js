@@ -58,6 +58,18 @@ function lookup(core) {
     const base = lookup(sc[1]);
     if (base != null) return `${base} (${exact.get(sc[2]) ?? keysEN(sc[2])})`;
   }
+  // Atajos sueltos, p. ej. «Alt+Supr» o «Ctrl+Mayús+S»
+  if (/^(?:[^\s+]+\+)+[^\s+]+$/.test(key)) { const k = keysEN(key); if (k !== key) return k; }
+  // «Texto…» (abre un diálogo), p. ej. «Brillo y contraste…»: se traduce el texto y se conserva el «…»
+  if (key.length > 1 && key.endsWith('…')) {
+    const base = lookup(key.slice(0, -1).trimEnd());
+    if (base != null) return base.endsWith('…') ? base : base + '…';
+  }
+  // «· Texto» (con el separador delante), p. ej. «· Recuento:» en la barra de estado
+  if (key.startsWith('· ') && key.length > 2) { const base = lookup(key.slice(2)); if (base != null) return '· ' + base; }
+  // «Opción  ✓» (la opción marcada de un menú)
+  const ck = /^(.+?) ✓$/.exec(key);
+  if (ck) { const base = lookup(ck[1]); if (base != null) return base + '  ✓'; }
   return null;
 }
 
@@ -67,6 +79,16 @@ export function t(s, ...args) {
   s = String(s);
   if (lang !== 'en') return fill(s, args);
   return fill(tr(s), args);
+}
+
+/** Texto con contexto, para palabras que cambian de sentido según la app: en inglés usa la entrada
+ *  «texto|contexto» del diccionario si existe (p. ej. «Medios|ecualizador» → «Mids»); si no, la de «texto». */
+export function tc(s, ctx, ...args) {
+  if (s == null) return s;
+  s = String(s);
+  if (lang !== 'en') return fill(s, args);
+  const hit = exact.get(`${s}|${ctx}`);
+  return fill(hit != null ? hit : tr(s), args);
 }
 
 /** Traduce un texto ya compuesto (conserva espacios iniciales y finales). */
@@ -117,16 +139,28 @@ const SKIP_SEL = '[data-i18n-skip], script, style, textarea, code, pre, [content
 const skipped = (el) => !el || !!el.closest(SKIP_SEL);
 // Los atributos (title, placeholder…) de un campo editable sí se traducen; su contenido no.
 const attrsSkipped = (el) => !el || !!el.closest('[data-i18n-skip]') || !!el.parentElement?.closest('[contenteditable]:not([contenteditable="false"])');
+// Lo que ya tradujo el propio traductor no se vuelve a traducir: una traducción puede coincidir con
+// otra palabra española («Medios» → «Media», y «Media» → «Medium»).
+const doneText = new WeakMap(); // nodo de texto → texto que puso el traductor
+const doneAttr = new WeakMap(); // elemento → { atributo: valor que puso el traductor }
+function setText(node) {
+  const v = node.data;
+  if (doneText.get(node) === v) return;
+  const r = tr(v);
+  if (r !== v) { doneText.set(node, r); node.data = r; }
+}
 function trText(node) {
   if (skipped(node.parentElement)) return;
-  const v = node.data;
-  const r = tr(v);
-  if (r !== v) node.data = r;
+  setText(node);
 }
 function trAttrs(el) {
   for (const a of ATTRS) {
     const v = el.getAttribute(a);
-    if (v) { const r = tr(v); if (r !== v) el.setAttribute(a, r); }
+    if (!v) continue;
+    const mine = doneAttr.get(el);
+    if (mine && mine[a] === v) continue;
+    const r = tr(v);
+    if (r !== v) { doneAttr.set(el, { ...mine, [a]: r }); el.setAttribute(a, r); }
   }
   if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && el.value) { const r = tr(el.value); if (r !== el.value) el.value = r; }
 }
@@ -145,7 +179,7 @@ function trTree(root) {
     },
   });
   for (let n = w.nextNode(); n; n = w.nextNode()) {
-    if (n.nodeType === 3) { const r = tr(n.data); if (r !== n.data) n.data = r; } else trAttrs(n);
+    if (n.nodeType === 3) setText(n); else trAttrs(n);
   }
 }
 let observing = false;

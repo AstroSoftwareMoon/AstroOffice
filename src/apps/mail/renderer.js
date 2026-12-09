@@ -166,7 +166,8 @@ function renderList() {
   }) : [h('div', { class: 'list-empty' }, icon(S.query ? 'search-x' : 'inbox'), S.query ? 'Sin resultados para tu búsqueda' : 'No hay correos aquí')]),
   ...(S.items.length < S.total && !S.query ? [h('button', { class: 'btn outline more', onclick: () => { S.page++; loadList(true); } }, 'Cargar más')] : []));
   const unread = S.items.filter((m) => !m.seen).length;
-  sbInfo.textContent = `${S.total} mensajes${unread ? ` · ${unread} sin leer` : ''}`;
+  const total = S.total === 1 ? _t('1 mensaje') : _t('{0} mensajes', S.total);
+  sbInfo.textContent = unread ? _t('{0} · {1} sin leer', total, unread) : total;
 }
 function msgMenu(m) {
   return [
@@ -262,7 +263,7 @@ function renderReader() {
       h('div', { class: 'r-head' }, h('h1', { 'data-i18n-skip': '' }, m.subject),
         h('div', { class: 'r-from' }, avatar(m.from[0], 42),
           h('div', { class: 'who' }, h('b', { 'data-i18n-skip': '' }, who(m.from[0])), ' ', h('span', { class: 'addr' }, `<${m.from[0]?.address || ''}>`),
-            h('div', { class: 'to' }, 'Para: ' + (fmtAddr(m.to) || '—') + (m.cc?.length ? ' · CC: ' + fmtAddr(m.cc) : ''))),
+            h('div', { class: 'to' }, 'Para: ', h('span', { 'data-i18n-skip': '' }, fmtAddr(m.to) || '—'), ...(m.cc?.length ? [' · CC: ', h('span', { 'data-i18n-skip': '' }, fmtAddr(m.cc))] : []))),
           h('div', { class: 'when' }, fmtDate(m.date, true)))),
       blocked ? h('div', { class: 'banner' }, icon('shield-check', 16), `Se bloquearon ${blocked} imágenes remotas para proteger tu privacidad (pueden usarse para rastrearte).`,
         h('button', { class: 'btn outline', onclick: () => { S.showImages = true; renderReader(); } }, 'Mostrar imágenes')) : null,
@@ -467,7 +468,7 @@ function openPalette() {
     { label: 'Reenviar', icon: 'forward', kbd: 'F', run: () => reply('forward') },
     { label: 'Añadir cuenta', icon: 'mail-plus', run: addAccountDialog },
     { label: 'Cuentas y ajustes', icon: 'settings', run: settingsDialog },
-    ...(S.folders[S.acc?.id] || []).map((f) => ({ label: 'Ir a: ' + folderLabel(f), icon: FOLDER_META[f.special]?.[1] || 'folder', run: () => openFolder(f.path) })),
+    ...(S.folders[S.acc?.id] || []).map((f) => ({ label: _t('Ir a: {0}', FOLDER_META[f.special] ? _t(folderLabel(f)) : f.name), icon: FOLDER_META[f.special]?.[1] || 'folder', run: () => openFolder(f.path) })),
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', run: cycleTheme },
     { label: 'Acerca de AstroMail', icon: 'info', run: () => aboutDialog('mail') },
   ]);

@@ -58,7 +58,7 @@ imagen no válida	invalid image
 el formato o códec no es compatible	the format or codec isn't supported
 Ninguna	None
 Deslizar	Slide
-Subir	Rise
+Subir	Move up
 Barrido	Wipe
 Giro	Spin
 Desenfoque	Blur
@@ -148,3 +148,6 @@ Filtro: {0}	Filter: {0}
 Formato {0}	Format {0}
 Ajustar línea de tiempo	Fit timeline
 Acerca de AstroClip	About AstroClip
+1 medio	1 media file
+{0} medios	{0} media files
+Subir|transición	Rise

@@ -1,4 +1,4 @@
-import { t as _t } from '../../shared/i18n.js';
+import { t as _t, tc as _tc } from '../../shared/i18n.js';
 import './slides.css';
 import DOMPurify from 'dompurify';
 import PptxGenJS from 'pptxgenjs';
@@ -21,7 +21,7 @@ let dirty = false;
 let undoStack = []; let redoStack = [];
 let elClip = null;
 let scale = 0.5;
-const TRANSITIONS = [['none', 'Ninguna'], ['fade', 'Desvanecer'], ['slide', 'Deslizar'], ['zoom', 'Zoom'], ['up', 'Subir'], ['flip', 'Girar']];
+const TRANSITIONS = [['none', 'Ninguna'], ['fade', 'Desvanecer'], ['slide', 'Deslizar'], ['zoom', 'Zoom'], ['up', _tc('Subir', 'transición')], ['flip', 'Girar']];
 const SHAPES = {
   rect: { name: 'Rectángulo', svg: (r) => `<rect x="0" y="0" width="100" height="100" rx="${r || 0}" ry="${r || 0}"/>` },
   round: { name: 'Rectángulo redondeado', svg: (r) => `<rect x="0" y="0" width="100" height="100" rx="${r ?? 12}" ry="${r ?? 12}"/>` },
@@ -519,7 +519,7 @@ function buildTabs() {
     return card;
   };
   return [
-    { id: 'home', label: 'Inicio', groups: [
+    { id: 'home', label: _tc('Inicio', 'cinta'), groups: [
       { label: 'Diapositivas', items: [{ type: 'lg', icon: 'square-plus', label: 'Nueva', onClick: (_e, b) => layoutPicker(b) },
         { type: 'col', items: [{ icon: 'copy-plus', label: 'Duplicar', onClick: duplicateSlide }, { icon: 'trash-2', label: 'Eliminar', onClick: deleteSlide }, { icon: 'layout-template', label: 'Diseño', onClick: (_e, b) => menuPopover(b, Object.entries(LAYOUTS).map(([k, l]) => ({ label: l.name, icon: l.icon, onClick: () => mutate(() => { slide().els = LAYOUTS[k].build(); slide().layout = k; selId = null; }) }))) }] }] },
       { label: 'Fuente', items: [{ type: 'col', items: [

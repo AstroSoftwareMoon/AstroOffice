@@ -13,7 +13,9 @@ Arrastra para rellenar	Drag to fill
 Listo	Ready
 Promedio:	Average:
 Recuento:	Count:
+Suma:	Sum:
 Fórmula:	Formula:
+Fórmula: {0}	Formula: {0}
 La selección es demasiado grande	The selection is too large
 Ordenado de Z a A	Sorted Z to A
 Ordenado de A a Z	Sorted A to Z
@@ -199,3 +201,7 @@ Lanzamiento beta	Beta launch
 Progreso total	Total progress
 Progreso por tarea	Progress by task
 Serie {0}	Series {0}
+# Menú «Borrar» de las celdas (cinta de Inicio): es «Clear», no «Delete»
+Borrar|celdas	Clear
+Borrar todo|celdas	Clear all
+FACTURA	INVOICE

@@ -110,7 +110,8 @@ Radio	Radius
 Enfocar	Sharpen
 Pixelar	Pixelate
 Añadir ruido	Add noise
-Cantidad	Amount
+Cantidad	Quantity
+Cantidad|efecto	Amount
 Viñeta	Vignette
 Nivel	Level
 Posterizar	Posterize
@@ -174,3 +175,6 @@ Herramienta:	Tool:
 Herramienta: {0}	Tool: {0}
 a la derecha	right
 a la izquierda	left
+# Palabras con otro sentido en AstroPhoto (se piden con tc('texto', 'contexto'))
+Ajustes|imagen	Adjustments
+Intensidad|color	Vibrance

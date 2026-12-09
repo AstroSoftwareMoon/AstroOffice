@@ -4,7 +4,7 @@ import { isEN, t } from '../../shared/i18n.js';
 
 const now = Date.now();
 const ago = (min) => new Date(now - min * 60000).toISOString();
-const ME = { name: isEN() ? 'You' : 'Tú', address: 'tu@astrooffice.demo' };
+const ME = isEN() ? { name: 'You', address: 'you@astrooffice.demo' } : { name: 'Tú', address: 'tu@astrooffice.demo' };
 const card = (title, body, color = '#3b82f6') => `<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#1d2030">
 <div style="background:linear-gradient(135deg,${color},#7c3aed);border-radius:14px 14px 0 0;padding:26px 28px;color:#fff"><div style="font-size:12px;letter-spacing:.15em;opacity:.85">ASTROOFFICE</div><div style="font-size:24px;font-weight:700;margin-top:6px">${title}</div></div>
 <div style="border:1px solid #e6e8f0;border-top:0;border-radius:0 0 14px 14px;padding:22px 28px;line-height:1.6">${body}</div></div>`;
