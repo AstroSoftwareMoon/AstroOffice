@@ -2,6 +2,8 @@ import { locale, isEN, t } from '../../shared/i18n.js';
 // Motor de fórmulas de AstroSheets: tokenizador, analizador (Pratt) y evaluador.
 // Admite nombres de función en inglés y en español (SUM / SUMA, IF / SI…),
 // separadores «,» y «;», referencias absolutas ($A$1), rangos y otras hojas (Hoja2!A1).
+// También entiende referencias estructuradas a la tabla de datos de una hoja, con la
+// misma sintaxis que las tablas de Excel: Ventas[Importe], Ventas[@Importe] y [@Importe].
 
 /* ------------------------------------------------------------ Direcciones */
 export function colName(c) {
@@ -34,6 +36,8 @@ export const ERRORS = E;
 const isErr = (v) => v instanceof FErr;
 
 /* ------------------------------------------------------------ Tokenizer */
+// Tabla[Columna] · Tabla[@Columna] · [@Columna] · [@[Columna con espacios]]
+const SREF_RE = /^([A-Za-zÀ-ÿ_][\wÀ-ÿ.]*)?\[(?:@\[([^[\]]+)\]|(@?)([^[\]]+))\]/;
 const REF_RE = /^(?:(?:'([^']+)'|([A-Za-z_][\wÀ-ÿ.]*))!)?(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?/;
 export function tokenize(src) {
   const t = [];
@@ -48,6 +52,10 @@ export function tokenize(src) {
       let j = i + 1; let s = '';
       while (j < src.length) { if (src[j] === '"') { if (src[j + 1] === '"') { s += '"'; j += 2; continue; } break; } s += src[j++]; }
       t.push({ t: 'str', v: s, s: i, e: j + 1 }); i = j + 1; continue;
+    }
+    if ((m = /^#(?:REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)/i.exec(rest))) { t.push({ t: 'errlit', v: m[0].toUpperCase(), s: i, e: i + m[0].length }); i += m[0].length; continue; }
+    if ((m = SREF_RE.exec(rest))) {
+      t.push({ t: 'sref', table: m[1] || null, row: !!(m[2] || m[3]), col: (m[2] || m[4]).trim(), s: i, e: i + m[0].length }); i += m[0].length; continue;
     }
     if ((m = REF_RE.exec(rest)) && !/^[(\w]/.test(rest.slice(m[0].length))) {
       t.push({ t: 'ref', sheet: m[1] || m[2] || null, a: m[3], b: m[4] || null, s: i, e: i + m[0].length }); i += m[0].length; continue;
@@ -114,6 +122,8 @@ export function parse(src) {
     switch (tk.t) {
       case 'num': return { k: 'num', v: tk.v };
       case 'str': return { k: 'str', v: tk.v };
+      case 'errlit': return { k: 'err', v: Object.values(E).find((x) => x.code === tk.v) || new FErr(tk.v) };
+      case 'sref': return { k: 'sref', table: tk.table, row: tk.row, col: tk.col };
       case 'ref': return tk.b ? { k: 'range', sheet: tk.sheet, a: tk.a, b: tk.b } : { k: 'ref', sheet: tk.sheet, a: tk.a };
       case 'name': {
         if (['TRUE', 'VERDADERO'].includes(tk.v)) return { k: 'bool', v: true };
@@ -389,6 +399,15 @@ function ev(n, ctx) {
       for (let r = g.r1; r <= g.r2; r++) { const row = []; for (let c = g.c1; c <= g.c2; c++) row.push(ctx.get(s, r, c) ?? ''); values.push(row); }
       return { range: true, values };
     }
+    case 'sref': {
+      // ctx.sref devuelve { sheet, r1, c1, r2, c2 } o null si la tabla o la columna no existen
+      const g = ctx.sref ? ctx.sref(n.table, n.col, n.row, ctx.sheet, ctx.r) : null;
+      if (!g) throw E.ref;
+      if (n.row) { const v = ctx.get(g.sheet, g.r1, g.c1); if (isErr(v)) throw v; return v ?? ''; }
+      const values = [];
+      for (let r = g.r1; r <= g.r2; r++) { const row = []; for (let c = g.c1; c <= g.c2; c++) row.push(ctx.get(g.sheet, r, c) ?? ''); values.push(row); }
+      return { range: true, values };
+    }
     case 'neg': return -num(scalar(ev(n.x, ctx)));
     case 'pct': return num(scalar(ev(n.x, ctx))) / 100;
     case 'bin': {
@@ -444,6 +463,21 @@ export function transformRefs(formula, fn) {
     const a = one(t.a, t.sheet); const b = t.b ? one(t.b, t.sheet) : null;
     const rep = !a || (t.b && !b) ? '#REF!' : prefix + a + (t.b ? ':' + b : '');
     out += src.slice(last, t.s) + rep;
+    last = t.e;
+  }
+  return '=' + out + src.slice(last);
+}
+// Sustituye las referencias estructuradas: fn(token, texto) devuelve el texto nuevo o null (=> #REF!).
+export function replaceSrefs(formula, fn) {
+  if (typeof formula !== 'string' || formula[0] !== '=' || !formula.includes('[')) return formula;
+  let toks;
+  const src = formula.slice(1);
+  try { toks = tokenize(src); } catch { return formula; }
+  let out = ''; let last = 0;
+  for (const t of toks) {
+    if (t.t !== 'sref') continue;
+    const rep = fn(t, src.slice(t.s, t.e));
+    out += src.slice(last, t.s) + (rep == null ? '#REF!' : rep);
     last = t.e;
   }
   return '=' + out + src.slice(last);
