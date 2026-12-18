@@ -74,7 +74,8 @@ Real pages (A4, Letter, Legal; portrait or landscape), **templates** (report, le
 <img src="docs/images/en/sheets.png" alt="AstroSheets" width="100%">
 
 Its own formula engine with **more than 80 functions in English and Spanish** (`SUM`/`SUMA`, `IF`/`SI`, `VLOOKUP`/`BUSCARV`, `XLOOKUP`, `SUMIFS`, `PMT`, dates, text…), `,` or `;` separators, absolute and cross-sheet references, function autocomplete, picking references with the mouse, **smart fill** (series, days, months), multiple sheets, number formats (currency, %, date…), borders, **conditional formatting** (color scales, data bars), **charts** (column, bar, line, pie, doughnut, radar, polar), sorting, removing duplicates, freezing panes, and the sum/average of the selection in the status bar.
-**Opens and exports** `.asx`, **Excel (.xlsx, with formulas and styles)** and CSV · exports to PDF.
+**Data table** (one per sheet): header with filters, type and validation per column (number, currency, date, option list, unique values), banded rows, a totals row, column formulas, the active row as a form, and formulas that use the column name (`=SUM(Sales[Amount])`, `=[@Price]*[@Units]`, the same syntax as Excel tables). A **side panel** with a sheet manager (search, drag to reorder, colors, hide), table options and an optional **fixed sheet size**.
+**Opens and exports** `.asx`, **Excel (.xlsx, with formulas and styles)** and CSV · exports to PDF. The new features are saved in .xlsx with Excel's own building blocks (AutoFilter, data validation, hidden columns and sheets, tab color, defined names), so compatibility is kept.
 
 ### 🎞️ AstroSlides — presentations
 <img src="docs/images/en/slides.png" alt="AstroSlides" width="100%">

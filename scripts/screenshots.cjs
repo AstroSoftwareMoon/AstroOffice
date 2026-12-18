@@ -30,7 +30,13 @@ const CLIP = L({ media: ['aurora.mp4', 'galaxia.mp4', 'musica.mp3'], title: 'Tí
 const setTheme = (win, t) => win.evaluate((th) => { document.documentElement.dataset.theme = th; }, t);
 const SETUP = {
   writer: async (win) => { await win.click('text=' + L('Informe profesional', 'Professional report')); await win.waitForTimeout(700); await win.click('.doc-editor h2'); },
-  sheets: async (win) => { await win.click('text=' + L('Presupuesto mensual', 'Monthly budget')); await win.waitForTimeout(700); await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift'); },
+  sheets: async (win) => {
+    await win.click('text=' + L('Presupuesto mensual', 'Monthly budget')); await win.waitForTimeout(700);
+    // Tabla de datos y el panel lateral abierto en «Tabla»
+    await win.evaluate(() => { const T = globalThis.__astroTest; T.select(2, 0, 8, 3); T.createTable(); T.sideState.col = 2; T.openSide('table'); });
+    await win.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+    await win.click('td[data-r="3"][data-c="1"]'); await win.keyboard.down('Shift'); for (let i = 0; i < 5; i++) await win.keyboard.press('ArrowDown'); await win.keyboard.press('ArrowRight'); await win.keyboard.up('Shift');
+  },
   slides: async (win) => { await win.click('text=' + L('Pitch de startup', 'Startup pitch')); await win.waitForTimeout(700); await win.click('.thumb-item >> nth=2'); await win.waitForTimeout(300); await win.click('.stage .el-text >> nth=1'); },
   notes: async () => {},
   agenda: async (win) => { await win.click('.tev >> nth=1'); await win.waitForTimeout(400); },
