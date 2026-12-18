@@ -3,12 +3,12 @@ import './sheets.css';
 import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import { Chart, registerables } from 'chart.js';
 import {
-  h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, contextMenu, menuPopover,
+  h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, contextMenu, menuPopover, popover, closePopover, colorPopover,
   commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, modKey, locale, translateDeep, translateHTML, isEN, getLang
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import {
-  parse, evaluate, FErr, ERRORS, colName, addr, parseAddr, parseRange, rangeStr, shiftFormula, transformRefs, toExcelFormula,
+  parse, evaluate, FErr, ERRORS, colName, addr, parseAddr, parseRange, rangeStr, shiftFormula, transformRefs, toExcelFormula, replaceSrefs,
   tokenize, FUNCTION_LIST, FUNCTIONS, dateToSerial, serialToDate,
 } from './formula.js';
 import { SHEET_TEMPLATES, newSheet } from './templates.js';
@@ -69,7 +69,7 @@ function getVal(s, r, c) {
       try { ast = parse(cell.v.slice(1)); } catch (e) { ast = { k: 'err', v: e instanceof FErr ? e : new FErr('#ERROR!') }; }
       astCache.set(cell.v, ast);
     }
-    v = evaluate(ast, { sheet: s, get: getVal, sheetIndex });
+    v = evaluate(ast, { sheet: s, r, c, get: getVal, sheetIndex, sref: srefRange });
     if (v && v.range) v = v.values[0]?.[0] ?? '';
     if (v === undefined) v = 0;
     computing.delete(k);
@@ -79,6 +79,500 @@ function getVal(s, r, c) {
 }
 const val = (r, c) => getVal(wb.active, r, c);
 function recalc() { cache.clear(); computing.clear(); }
+
+/* ============================================================ Tabla de datos
+   Cada hoja puede tener (opcionalmente) una tabla de datos: una fila de cabecera,
+   filas de datos y, si se quiere, una fila de totales debajo. Sus columnas se pueden
+   usar en fórmulas con la sintaxis de Excel: Ventas[Importe], [@Importe]. Al guardar
+   en .xlsx se convierte en elementos nativos de Excel (autofiltro, validación de datos,
+   columnas ocultas y nombre definido) para no perder compatibilidad.               */
+const HEAD_STYLE = { b: true, bg: '#0f9d76', color: '#ffffff' };
+const COL_TYPES = [['', 'Cualquiera'], ['text', 'Texto'], ['number', 'Número'], ['currency', 'Moneda'], ['percent', 'Porcentaje'], ['date', 'Fecha'], ['list', 'Lista de opciones']];
+const TOTALS = [['', 'Ninguno'], ['sum', 'Suma'], ['avg', 'Promedio'], ['count', 'Recuento'], ['min', 'Mínimo'], ['max', 'Máximo']];
+const TOTAL_FN = { sum: ['SUMA', 'SUM'], avg: ['PROMEDIO', 'AVERAGE'], count: ['CONTARA', 'COUNTA'], min: ['MIN', 'MIN'], max: ['MAX', 'MAX'] };
+const fmtForType = (t) => ({ number: 'number', currency: isEN() ? 'usd' : 'eur', percent: 'percent', date: 'date' })[t] || null;
+// Formato para una columna: si ya es moneda en € o $, se respeta la que tenga
+function colFmt(t, c, type, s = sheet()) {
+  const cur = s.cells[key(t.r1 + 1, c)]?.s?.fmt;
+  if (type === 'currency' && (cur === 'eur' || cur === 'usd')) return cur;
+  return fmtForType(type);
+}
+const tbl = (s = sheet()) => s.table || null;
+const colMeta = (t, c) => ((t.cols ||= {})[c - t.c1] ||= {});
+const colMetaGet = (t, c) => t.cols?.[c - t.c1] || {};
+const isHidCol = (c, s = sheet()) => !!s.hideCols?.[c];
+let hidR = new Set(); // filas ocultas por el filtro de la tabla de la hoja activa
+let tblNoExtend = false;
+function cellText(si, r, c) { const v = getVal(si, r, c); return v === '' ? '' : String(display(v, wb.sheets[si].cells[key(r, c)]?.s)); }
+function headerName(si, t, c) { const v = getVal(si, t.r1, c); return v === '' ? '' : String(display(v)).trim(); }
+function findTable(name) {
+  const n = String(name).toLowerCase();
+  for (let i = 0; i < wb.sheets.length; i++) { const t = wb.sheets[i].table; if (t && t.name.toLowerCase() === n) return { si: i, t }; }
+  return null;
+}
+function tableCol(si, t, name) {
+  const n = String(name).trim().toLowerCase();
+  for (let c = t.c1; c <= t.c2; c++) if (headerName(si, t, c).toLowerCase() === n) return c;
+  return -1;
+}
+// Rango de una referencia estructurada; null si la tabla o la columna no existen.
+function srefRange(tname, col, row, si, r) {
+  const f = tname ? findTable(tname) : (wb.sheets[si]?.table ? { si, t: wb.sheets[si].table } : null);
+  if (!f) return null;
+  const c = tableCol(f.si, f.t, col);
+  if (c < 0) return null;
+  if (row) return f.si === si && r > f.t.r1 && r <= f.t.r2 ? { sheet: f.si, r1: r, r2: r, c1: c, c2: c } : null;
+  return { sheet: f.si, r1: f.t.r1 + 1, r2: Math.max(f.t.r1 + 1, f.t.r2), c1: c, c2: c };
+}
+const sheetPrefix = (name) => (/[^A-Za-z0-9_]/.test(name) ? `'${name}'!` : `${name}!`);
+// Convierte las referencias estructuradas en referencias normales (para Excel o al quitar la tabla).
+function srefsToA1(formula, si, r, only = null) {
+  return replaceSrefs(formula, (tk, txt) => {
+    const tn = tk.table || wb.sheets[si]?.table?.name || '';
+    if (only && tn.toLowerCase() !== only.toLowerCase()) return txt;
+    const g = srefRange(tk.table, tk.col, tk.row, si, r);
+    if (!g) return null;
+    const ref = tk.row ? addr(g.r1, g.c1) : `$${colName(g.c1)}$${g.r1 + 1}:$${colName(g.c2)}$${g.r2 + 1}`;
+    return (g.sheet !== si ? sheetPrefix(wb.sheets[g.sheet].name) : '') + ref;
+  });
+}
+const srefText = (table, row, col) => (table || '') + '[' + (row ? (/^[\wÀ-ÿ.]+$/.test(col) ? '@' + col : '@[' + col + ']') : col) + ']';
+function forEachFormula(fn) {
+  wb.sheets.forEach((s, si) => {
+    for (const [k, cell] of Object.entries(s.cells)) {
+      if (typeof cell.v === 'string' && cell.v[0] === '=') { const [r, c] = k.split(',').map(Number); fn(cell, si, r, c); }
+    }
+  });
+}
+function renameTableRefs(oldN, newN) {
+  forEachFormula((cell) => { cell.v = replaceSrefs(cell.v, (tk, txt) => (tk.table && tk.table.toLowerCase() === oldN.toLowerCase() ? srefText(newN, tk.row, tk.col) : txt)); });
+}
+function renameColumnRefs(tname, oldC, newC) {
+  forEachFormula((cell, si) => {
+    cell.v = replaceSrefs(cell.v, (tk, txt) => {
+      const tn = tk.table || wb.sheets[si].table?.name;
+      return tn && tn.toLowerCase() === tname.toLowerCase() && tk.col.toLowerCase() === oldC.toLowerCase() ? srefText(tk.table, tk.row, newC) : txt;
+    });
+  });
+}
+function cleanTableName(base) {
+  let n = String(base || '').normalize('NFC').replace(/[^\wÀ-ÿ.]+/g, '_').replace(/^_+|_+$/g, '') || _t('Tabla');
+  if (/^\d/.test(n) || /^[A-Za-z]{1,3}\d+$/.test(n) || /^[RrCc]\d*$/.test(n) || /^(TRUE|FALSE|VERDADERO|FALSO)$/i.test(n)) n = _t('Tabla') + '_' + n;
+  return n;
+}
+function uniqueTableName(base, except = null) {
+  const n = cleanTableName(base);
+  let out = n; let i = 2;
+  while (findTable(out) && findTable(out).t !== except) out = n + '_' + i++;
+  return out;
+}
+function filteredRows(si = wb.active) {
+  const t = wb.sheets[si]?.table; const out = new Set();
+  if (!t) return out;
+  const fs = Object.entries(t.cols || {}).filter(([, m]) => m.filter?.length).map(([j, m]) => [t.c1 + +j, new Set(m.filter)]);
+  if (!fs.length) return out;
+  for (let r = t.r1 + 1; r <= t.r2; r++) if (fs.some(([c, ex]) => ex.has(cellText(si, r, c)))) out.add(r);
+  return out;
+}
+function duplicateSets(si, t) {
+  const out = new Map();
+  for (const [j, m] of Object.entries(t.cols || {})) {
+    if (!m.unique) continue;
+    const c = t.c1 + +j; const seen = new Set(); const dup = new Set();
+    for (let r = t.r1 + 1; r <= t.r2; r++) { const x = cellText(si, r, c).toLowerCase(); if (!x) continue; if (seen.has(x)) dup.add(x); seen.add(x); }
+    out.set(c, dup);
+  }
+  return out;
+}
+// Motivo por el que un valor no cumple el tipo o la validación de su columna (o null).
+function validationIssue(si, t, r, c, dups) {
+  const m = colMetaGet(t, c);
+  if (!m.type && !m.unique) return null;
+  const v = getVal(si, r, c);
+  if (v === '' || v instanceof FErr) return null;
+  if (['number', 'currency', 'percent'].includes(m.type) && typeof v !== 'number') return 'Se esperaba un número';
+  if (m.type === 'date' && !(v instanceof Date)) return 'Se esperaba una fecha';
+  if (m.type === 'list' && m.list?.length) { const x = String(display(v)).toLowerCase(); if (!m.list.some((o) => o.toLowerCase() === x)) return 'El valor no está en la lista'; }
+  if (m.unique && dups?.get(c)?.has(cellText(si, r, c).toLowerCase())) return 'Valor repetido';
+  return null;
+}
+function currentRegion(r0, c0) {
+  const s = sheet();
+  const has = (r, c) => { const x = s.cells[key(r, c)]; return !!x && x.v !== '' && x.v != null; };
+  const g = { r1: r0, c1: c0, r2: r0, c2: c0 };
+  const rowHas = (r) => { for (let c = Math.max(0, g.c1 - 1); c <= g.c2 + 1; c++) if (has(r, c)) return true; return false; };
+  const colHas = (c) => { for (let r = Math.max(0, g.r1 - 1); r <= g.r2 + 1; r++) if (has(r, c)) return true; return false; };
+  for (let grew = true; grew;) {
+    grew = false;
+    if (g.r1 > 0 && rowHas(g.r1 - 1)) { g.r1--; grew = true; }
+    if (rowHas(g.r2 + 1)) { g.r2++; grew = true; }
+    if (g.c1 > 0 && colHas(g.c1 - 1)) { g.c1--; grew = true; }
+    if (colHas(g.c2 + 1)) { g.c2++; grew = true; }
+  }
+  return g;
+}
+function uniqueHeader(t, s, base, skipC = -1) {
+  const names = new Set();
+  for (let c = t.c1; c <= t.c2; c++) if (c !== skipC) names.add(String(s.cells[key(t.r1, c)]?.v ?? '').trim().toLowerCase());
+  let n = base; let i = 2;
+  while (names.has(n.toLowerCase())) n = `${base} ${i++}`;
+  return n;
+}
+function createTable() {
+  const s = sheet();
+  if (s.table) { openSide('table'); toast('Esta hoja ya tiene una tabla de datos (una por hoja)', 'info', 'table-2'); return; }
+  if (editing) commitEdit();
+  const g = selCells() > 1 ? { ...sel } : currentRegion(act.r, act.c);
+  if (g.r2 === g.r1) g.r2 = g.r1 + 1;
+  if (g.c2 - g.c1 > 200) { toast('La tabla puede tener como máximo 200 columnas', 'error'); return; }
+  if (s.fixed && (g.r2 >= s.rows || g.c2 >= s.cols)) { toast('La tabla no cabe en el tamaño fijo de la hoja', 'error'); return; }
+  pushUndo();
+  // «Ventas» → tabla Ventas; con el nombre por defecto («Hoja 1») → Tabla1, como en Excel
+  const base = /^(Hoja|Sheet)\s*\d+$/i.test(s.name) ? _t('Tabla') + (wb.sheets.filter((x) => x.table).length + 1) : s.name;
+  const t = { name: uniqueTableName(base), r1: g.r1, c1: g.c1, r2: g.r2, c2: g.c2, banded: true, footer: false, cols: {} };
+  const seen = new Set();
+  for (let c = g.c1; c <= g.c2; c++) {
+    const k = key(g.r1, c); const cell = s.cells[k] || {};
+    let name = String(display(val(g.r1, c))).trim().replace(/[[\]]/g, '') || _t('Columna {0}', c - g.c1 + 1);
+    const base = name; let i = 2;
+    while (seen.has(name.toLowerCase())) name = `${base} ${i++}`;
+    seen.add(name.toLowerCase());
+    const keepFormula = typeof cell.v === 'string' && cell.v[0] === '=' && name === base && String(display(val(g.r1, c))).trim() === base;
+    s.cells[k] = { ...cell, v: keepFormula ? cell.v : name, s: cell.s?.bg ? cell.s : { ...(cell.s || {}), ...HEAD_STYLE } };
+  }
+  // Tipo de cada columna a partir de los datos que ya tiene
+  for (let c = g.c1; c <= g.c2; c++) {
+    let nums = 0; let dates = 0; let other = 0; let fmt = null;
+    for (let r = g.r1 + 1; r <= g.r2; r++) {
+      const v = val(r, c);
+      if (v === '') continue;
+      if (typeof v === 'number') { nums++; fmt ||= s.cells[key(r, c)]?.s?.fmt; } else if (v instanceof Date) dates++; else other++;
+    }
+    let type = null;
+    if (nums && !dates && !other) type = fmt === 'eur' || fmt === 'usd' ? 'currency' : fmt === 'percent' ? 'percent' : 'number';
+    else if (dates && !nums && !other) type = 'date';
+    if (type) t.cols[c - g.c1] = { type };
+  }
+  s.table = t;
+  if (g.r1 === 0) s.freezeRow = true;
+  recalc();
+  growIfNeeded(t.r2 + 1, t.c2);
+  commitChange(true);
+  sideState.col = null;
+  openSide('table');
+  toast(_t('Tabla «{0}» creada: usa {0}[Columna] en tus fórmulas', t.name), 'ok', 'table-2');
+}
+async function removeTable() {
+  const s = sheet(); const t = s.table;
+  if (!t) return;
+  if (!(await confirmDialog('Convertir en rango normal', _t('Se quitará la tabla «{0}», pero los datos se quedan. Las fórmulas que la usan pasarán a referencias normales (A1).', t.name), 'Convertir', false))) return;
+  pushUndo();
+  forEachFormula((cell, si, r) => { cell.v = srefsToA1(cell.v, si, r, t.name); });
+  delete s.table;
+  commitChange(true);
+  renderSide();
+}
+async function renameTable(name) {
+  const t = tbl();
+  if (!t || !name.trim()) return;
+  const n = uniqueTableName(name.trim(), t);
+  if (n === t.name) return;
+  pushUndo();
+  renameTableRefs(t.name, n);
+  t.name = n;
+  commitChange();
+  renderSide();
+  if (n !== name.trim()) toast(_t('Nombre ajustado a «{0}» (sin espacios ni símbolos)', n), 'info');
+}
+// Rellena las filas nuevas de la tabla con las fórmulas y formatos de columna.
+// Como en Excel, las filas nuevas heredan el formato de la fila de encima.
+function fillNewRows(t, a, b, s = sheet()) {
+  for (let c = t.c1; c <= t.c2; c++) {
+    const m = colMetaGet(t, c);
+    const above = a - 1 > t.r1 ? s.cells[key(a - 1, c)]?.s : null;
+    const style = above ? { ...above } : m.type && colFmt(t, c, m.type, s) ? { fmt: colFmt(t, c, m.type, s) } : null;
+    if (!m.formula && !style) continue;
+    for (let r = a; r <= b; r++) {
+      const k = key(r, c); const cell = s.cells[k] || { v: '' };
+      if (m.formula && (cell.v === '' || cell.v == null)) cell.v = m.formula;
+      if (style) cell.s = { ...style, ...(cell.s || {}) };
+      s.cells[k] = cell;
+    }
+  }
+}
+function remapKeys(obj, fn) { const out = {}; for (const [k, v] of Object.entries(obj || {})) { const nk = fn(+k); if (nk != null) out[nk] = v; } return out; }
+function tblInsertRows(at, n) {
+  const t = tbl();
+  if (!t) return;
+  if (at <= t.r1) { t.r1 += n; t.r2 += n; return; }
+  if (at <= t.r2 + 1 && !tblNoExtend) { t.r2 += n; fillNewRows(t, at, at + n - 1); }
+}
+function tblDeleteRows(a, b) {
+  const s = sheet(); const t = s.table;
+  if (!t) return;
+  const n = b - a + 1; const fr = t.r2 + 1;
+  if (a <= t.r1 && b >= t.r1) { delete s.table; toast('Se eliminó la cabecera, así que la tabla de datos se ha quitado', 'info', 'table-2'); return; }
+  if (b < t.r1) { t.r1 -= n; t.r2 -= n; return; }
+  if (t.footer && fr >= a && fr <= b) t.footer = false;
+  if (a <= t.r2) t.r2 -= Math.min(b, t.r2) - a + 1;
+}
+function tblInsertCols(at, n) {
+  const s = sheet();
+  s.hideCols = remapKeys(s.hideCols, (c) => (c >= at ? c + n : c));
+  const t = s.table;
+  if (!t) return;
+  if (at <= t.c1) { t.c1 += n; t.c2 += n; return; }
+  if (at > t.c2) return;
+  t.cols = remapKeys(t.cols, (j) => (t.c1 + j >= at ? j + n : j));
+  t.c2 += n;
+  for (let c = at; c < at + n; c++) s.cells[key(t.r1, c)] = { v: uniqueHeader(t, s, _t('Columna {0}', c - t.c1 + 1)), s: { ...HEAD_STYLE } };
+}
+function tblDeleteCols(a, b) {
+  const s = sheet(); const n = b - a + 1;
+  const f = (c) => (c < a ? c : c > b ? c - n : null);
+  s.hideCols = remapKeys(s.hideCols, f);
+  const t = s.table;
+  if (!t) return;
+  const keep = [];
+  for (let c = t.c1; c <= t.c2; c++) if (f(c) != null) keep.push(c);
+  if (!keep.length) { delete s.table; return; }
+  const nc1 = f(keep[0]);
+  t.cols = remapKeys(t.cols, (j) => { const x = f(t.c1 + j); return x == null ? null : x - nc1; });
+  t.c1 = nc1; t.c2 = f(keep[keep.length - 1]);
+}
+function writeFooter(t, s = sheet(), si = wb.active) {
+  if (!t.footer) return;
+  const r = t.r2 + 1;
+  for (let c = t.c1; c <= t.c2; c++) {
+    const m = colMetaGet(t, c); const k = key(r, c);
+    const st = { ...(s.cells[k]?.s || {}), b: true, bt: 1 };
+    delete st.fmt;
+    let v = '';
+    if (m.total && TOTAL_FN[m.total]) {
+      v = `=${TOTAL_FN[m.total][isEN() ? 1 : 0]}(${srefText(t.name, false, headerName(si, t, c))})`;
+      // El total usa el mismo formato que los datos de la columna (p. ej. € aunque la interfaz esté en inglés)
+      const first = s.cells[key(t.r1 + 1, c)]?.s;
+      const f = first?.fmt || fmtForType(m.type);
+      if (f && m.total !== 'count') { st.fmt = f; if (first?.dec != null) st.dec = first.dec; }
+    } else if (c === t.c1) v = _t('Total');
+    s.cells[k] = { v, s: st };
+  }
+}
+function setFooter(on) {
+  const s = sheet(); const t = s.table;
+  if (!t || !!t.footer === on) return;
+  pushUndo();
+  const r = t.r2 + 1;
+  if (on) {
+    let busy = false;
+    for (let c = t.c1; c <= t.c2; c++) if (s.cells[key(r, c)]?.v) busy = true;
+    if (busy) { tblNoExtend = true; rawInsertRows(r, 1); tblNoExtend = false; }
+    if (s.fixed && r >= s.rows) s.rows = r + 1;
+    // Como en Excel, de entrada solo se suma la última columna numérica (el resto se elige en el panel)
+    if (!Object.values(t.cols || {}).some((m) => m.total)) {
+      for (let c = t.c2; c >= t.c1; c--) if (['number', 'currency'].includes(colMetaGet(t, c).type)) { colMeta(t, c).total = 'sum'; break; }
+    }
+    t.footer = true;
+    writeFooter(t);
+    growIfNeeded(r + 1, t.c2);
+  } else {
+    for (let c = t.c1; c <= t.c2; c++) delete s.cells[key(r, c)];
+    t.footer = false;
+  }
+  commitChange(true);
+  renderSide();
+}
+function addTableRow() {
+  const s = sheet(); const t = s.table;
+  if (!t) return;
+  if (s.fixed && t.r2 + 1 + (t.footer ? 1 : 0) >= s.rows) s.rows++;
+  pushUndo();
+  rawInsertRows(t.r2 + 1, 1);
+  commitChange(true);
+  moveTo(t.r2, t.c1);
+  renderSide();
+}
+function setColumn(c, patch, { refill = false } = {}) {
+  const s = sheet(); const t = s.table;
+  if (!t) return;
+  pushUndo();
+  const m = colMeta(t, c);
+  for (const [k, v] of Object.entries(patch)) { if (v == null || v === '' || v === false) delete m[k]; else m[k] = v; }
+  if ('type' in patch) {
+    const fmt = colFmt(t, c, m.type, s);
+    for (let r = t.r1 + 1; r <= t.r2; r++) {
+      const k = key(r, c); const cell = s.cells[k];
+      if (fmt) s.cells[k] = { ...(cell || { v: '' }), s: { ...(cell?.s || {}), fmt } };
+      else if (cell?.s?.fmt && ['number', 'eur', 'usd', 'percent', 'date'].includes(cell.s.fmt)) { const st = { ...cell.s }; delete st.fmt; cell.s = st; }
+    }
+  }
+  if ('hidden' in patch) { s.hideCols ||= {}; if (patch.hidden) s.hideCols[c] = 1; else delete s.hideCols[c]; delete m.hidden; }
+  if (refill && m.formula) for (let r = t.r1 + 1; r <= t.r2; r++) setRaw(r, c, m.formula);
+  writeFooter(t);
+  commitChange(true);
+  renderSide();
+}
+function setFilter(c, excluded) {
+  const t = tbl();
+  if (!t) return;
+  pushUndo();
+  const m = colMeta(t, c);
+  if (excluded.length) m.filter = excluded; else delete m.filter;
+  commitChange(true);
+  renderSide();
+  if (hidR.size) toast(_t('Filas ocultas por el filtro: {0}', hidR.size), 'info', 'filter');
+}
+function clearFilters() {
+  const t = tbl();
+  if (!t) return;
+  pushUndo();
+  for (const m of Object.values(t.cols || {})) delete m.filter;
+  commitChange(true);
+  renderSide();
+}
+function cmpVals(x, y, desc) {
+  if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1;
+  const nx = typeof x === 'number' || x instanceof Date; const ny = typeof y === 'number' || y instanceof Date;
+  const r = nx && ny ? +x - +y : nx ? -1 : ny ? 1 : String(x).localeCompare(String(y), locale(), { numeric: true, sensitivity: 'base' });
+  return desc ? -r : r;
+}
+function sortTable(c, desc) {
+  const s = sheet(); const t = s.table;
+  if (!t || t.r2 <= t.r1) return;
+  if (editing) commitEdit();
+  pushUndo();
+  const rows = [];
+  for (let r = t.r1 + 1; r <= t.r2; r++) { const cells = []; for (let x = t.c1; x <= t.c2; x++) cells.push(s.cells[key(r, x)]); rows.push({ r, cells, v: val(r, c) }); }
+  rows.sort((a, b) => cmpVals(a.v, b.v, desc));
+  rows.forEach((o, i) => {
+    const nr = t.r1 + 1 + i;
+    o.cells.forEach((cell, j) => {
+      const k = key(nr, t.c1 + j);
+      if (!cell) { delete s.cells[k]; return; }
+      // Como en Excel, las fórmulas se mueven con su fila (las referencias relativas se ajustan)
+      s.cells[k] = typeof cell.v === 'string' && cell.v[0] === '=' && nr !== o.r ? { ...cell, v: shiftFormula(cell.v, nr - o.r, 0) } : cell;
+    });
+  });
+  commitChange(true);
+  toast(desc ? 'Ordenado de Z a A' : 'Ordenado de A a Z', 'ok', desc ? 'arrow-down-z-a' : 'arrow-down-a-z');
+}
+function columnMenu(c, anchorEl) {
+  const t = tbl();
+  if (!t) return;
+  const m = colMetaGet(t, c);
+  const counts = new Map();
+  for (let r = t.r1 + 1; r <= t.r2; r++) { const x = cellText(wb.active, r, c); counts.set(x, (counts.get(x) || 0) + 1); }
+  const values = [...counts.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, locale(), { numeric: true })));
+  const excluded = new Set((m.filter || []).filter((x) => counts.has(x)));
+  const q = h('input', { class: 'input', placeholder: 'Buscar…' });
+  const all = h('input', { type: 'checkbox' });
+  const list = h('div', { class: 'flt-list', 'data-i18n-skip': '' });
+  const syncAll = () => { all.checked = excluded.size === 0; all.indeterminate = excluded.size > 0 && excluded.size < values.length; };
+  const renderList = () => {
+    const qq = q.value.toLowerCase();
+    list.replaceChildren(...values.filter((v) => !qq || v.toLowerCase().includes(qq)).slice(0, 500).map((v) => {
+      const cb = h('input', { type: 'checkbox' });
+      cb.checked = !excluded.has(v);
+      cb.addEventListener('change', () => { if (cb.checked) excluded.delete(v); else excluded.add(v); syncAll(); });
+      return h('label', { class: 'flt-item' }, cb, h('span', {}, v === '' ? _t('(Vacías)') : v), h('small', {}, String(counts.get(v))));
+    }));
+    syncAll();
+  };
+  all.addEventListener('change', () => { if (all.checked) excluded.clear(); else values.forEach((v) => excluded.add(v)); renderList(); });
+  q.addEventListener('input', renderList);
+  const item = (ic, label, fn) => h('button', { class: 'col-menu-item', onclick: () => { closePopover(); fn(); } }, icon(ic, 15), h('span', {}, label));
+  const content = h('div', { class: 'col-menu' },
+    h('div', { class: 'col-menu-title', 'data-i18n-skip': '' }, headerName(wb.active, t, c)),
+    item('arrow-down-a-z', 'Ordenar A → Z', () => sortTable(c, false)),
+    item('arrow-down-z-a', 'Ordenar Z → A', () => sortTable(c, true)),
+    h('div', { class: 'col-menu-sep' }),
+    q, h('label', { class: 'flt-item all' }, all, h('span', {}, 'Seleccionar todo')), list,
+    h('div', { class: 'col-menu-actions' },
+      h('button', { class: 'btn', onclick: () => { closePopover(); setFilter(c, []); } }, 'Quitar filtro'),
+      h('button', { class: 'btn primary', onclick: () => { closePopover(); setFilter(c, [...excluded]); } }, 'Aplicar')),
+    h('div', { class: 'col-menu-sep' }),
+    item('settings-2', 'Opciones de columna…', () => { sideState.col = c; openSide('table'); }));
+  renderList();
+  popover(anchorEl, content);
+  setTimeout(() => q.focus(), 30);
+}
+
+function listMeta(r, c) {
+  const t = tbl();
+  if (!t || r <= t.r1 || r > t.r2 || c < t.c1 || c > t.c2) return null;
+  const m = colMetaGet(t, c);
+  return m.type === 'list' && m.list?.length ? m : null;
+}
+function openListMenu() {
+  const m = listMeta(act.r, act.c);
+  if (!m || listBtn.style.display === 'none') return;
+  const { r, c } = act;
+  const items = m.list.map((o) => ({ label: o, onClick: () => { pushUndo(); setRaw(r, c, o); commitChange(); wrap.focus({ preventScroll: true }); } }));
+  items.push('-', { label: 'Vaciar celda', icon: 'eraser', onClick: () => { pushUndo(); setRaw(r, c, ''); commitChange(); } });
+  const pop = menuPopover(listBtn, items, { align: 'end' });
+  pop.setAttribute('data-i18n-skip', '');
+}
+
+/* ------------------------------------------- Tamaño fijo de la hoja */
+function setGridSize(fixed, rows, cols) {
+  const s = sheet();
+  const u = usedRange(s);
+  const minR = Math.max(u ? u.r2 + 1 : 1, s.table ? s.table.r2 + (s.table.footer ? 2 : 1) : 1);
+  const minC = Math.max(u ? u.c2 + 1 : 1, s.table ? s.table.c2 + 1 : 1);
+  pushUndo();
+  if (fixed) {
+    const R = Math.max(minR, Math.min(10000, Math.round(+rows || s.rows)));
+    const C = Math.max(minC, Math.min(702, Math.round(+cols || s.cols)));
+    if (R > +rows || C > +cols) toast('La hoja no puede ser más pequeña que sus datos', 'info');
+    s.fixed = true; s.rows = R; s.cols = C;
+  } else {
+    delete s.fixed; s.rows = Math.max(s.rows, 100); s.cols = Math.max(s.cols, 26);
+  }
+  act = { r: Math.min(act.r, s.rows - 1), c: Math.min(act.c, s.cols - 1) }; anchor = { ...act };
+  sel = { r1: act.r, c1: act.c, r2: act.r, c2: act.c };
+  commitChange(true);
+  renderSide();
+}
+const inGrid = (r, c, s = sheet()) => !s.fixed || (r < s.rows && c < s.cols);
+
+/* ------------------------------------------- Hojas: ocultar, color, orden */
+const visibleSheets = () => wb.sheets.filter((s) => !s.hidden).length;
+function hideSheet(i, hide) {
+  const s = wb.sheets[i];
+  if (hide && visibleSheets() <= 1) { toast('Tiene que quedar al menos una hoja visible', 'error'); return; }
+  pushUndo();
+  if (hide) s.hidden = true; else delete s.hidden;
+  if (hide && i === wb.active) { const j = wb.sheets.findIndex((x) => !x.hidden); switchSheet(j); } else renderTabs();
+  setDirty(true);
+}
+function setSheetColor(i, color) {
+  pushUndo();
+  if (color) wb.sheets[i].color = color; else delete wb.sheets[i].color;
+  renderTabs(); setDirty(true);
+}
+function moveSheetTo(from, to) {
+  if (from === to || to < 0 || to >= wb.sheets.length) return;
+  pushUndo();
+  const activeSheet = wb.sheets[wb.active];
+  const [s] = wb.sheets.splice(from, 1);
+  wb.sheets.splice(to, 0, s);
+  wb.active = wb.sheets.indexOf(activeSheet);
+  renderTabs(); setDirty(true);
+}
+function duplicateSheet(i) {
+  pushUndo();
+  const s = wb.sheets[i];
+  const c = JSON.parse(JSON.stringify(s));
+  let name = s.name + _t(' (copia)'); let n = 2;
+  while (wb.sheets.some((x) => x.name.toLowerCase() === name.toLowerCase())) name = s.name + _t(' (copia)') + ' ' + n++;
+  c.name = name;
+  delete c.hidden;
+  c.charts.forEach((x) => (x.id += 'd'));
+  if (c.table) c.table.name = uniqueTableName(c.table.name);
+  wb.sheets.splice(i + 1, 0, c);
+  switchSheet(i + 1);
+  setDirty(true);
+}
 
 /* ============================================================ Formato */
 const NF = (d, grouping = true) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: grouping ? 'always' : false });
@@ -139,25 +633,32 @@ const ants = h('div', { class: 'copy-ants' });
 const refLayer = h('div', {});
 const chartLayer = h('div', {});
 const editorEl = h('textarea', { class: 'cell-editor', spellcheck: false, rows: 1 });
-const inner = h('div', { class: 'grid-inner' }, table, selBox, activeBox, fillHandle, fillPreview, ants, refLayer, chartLayer, editorEl);
+const inner = h('div', { class: 'grid-inner' }, table, selBox, activeBox, fillHandle, fillPreview, ants, refLayer, chartLayer, listBtn, editorEl);
 const wrap = h('div', { class: 'grid-wrap', tabindex: '0' }, inner);
 const acBox = h('div', { class: 'autocomplete' });
 const tabsBar = h('div', { class: 'sheet-tabs' });
+const listBtn = h('button', { class: 'list-btn', title: 'Elegir de la lista (Alt+↓)', tabindex: '-1' }, icon('chevron-down', 14));
+const side = h('aside', { class: 'side' });
+const sideState = { open: false, tab: 'sheets', col: null };
+listBtn.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); });
+listBtn.addEventListener('click', (e) => { e.stopPropagation(); openListMenu(); });
 const sumInfo = h('span', { class: 'sum-pill' });
 const zoomRange = h('input', { type: 'range', min: 50, max: 200, value: 100 });
 const zoomLabel = h('span', { style: { minWidth: '38px', textAlign: 'right' } }, '100%');
 zoomRange.addEventListener('input', () => setZoom(zoomRange.value / 100));
 const cellInfo = h('span', {}, 'Listo');
+const sheetInfo = h('span', { class: 'sheet-name-pill', 'data-i18n-skip': '' });
+const sideBtn = h('button', { class: 'icon-btn side-toggle', title: 'Panel lateral: hojas, tabla de datos y opciones de la hoja', onclick: () => toggleSide() }, icon('panel-right'));
 const statusbar = h('footer', { class: 'statusbar' },
-  h('span', { class: 'pill' }, icon('circle-check'), cellInfo), h('span', { class: 'grow' }), sumInfo,
+  h('span', { class: 'pill' }, icon('circle-check'), cellInfo), h('span', { class: 'pill' }, icon('sheet'), sheetInfo), h('span', { class: 'grow' }), sumInfo,
   h('div', { class: 'zoom-ctrl' }, h('button', { class: 'icon-btn', onclick: () => setZoom(zoom - 0.1) }, icon('minus')), zoomRange,
-    h('button', { class: 'icon-btn', onclick: () => setZoom(zoom + 0.1) }, icon('plus')), zoomLabel));
+    h('button', { class: 'icon-btn', onclick: () => setZoom(zoom + 0.1) }, icon('plus')), zoomLabel), sideBtn);
 const printBox = h('div', { class: 'print-sheet' });
 
 const ribbon = Ribbon({ tabs: buildTabs(), onFile: () => backstage.open('new') });
 const backstage = Backstage({ sections: backstageSections(), initial: 'new' });
 const app = document.getElementById('app');
-app.append(tb.el, ribbon.el, formulaBar, wrap, tabsBar, statusbar, printBox);
+app.append(tb.el, ribbon.el, formulaBar, h('div', { class: 'sheets-body' }, h('div', { class: 'grid-col' }, wrap, tabsBar), side), statusbar, printBox);
 document.body.append(acBox);
 
 /* ============================================================ Render */
@@ -165,24 +666,27 @@ function colW(c) { return sheet().colW[c] || 100; }
 function rowH(r) { return sheet().rowH[r] || 24; }
 function renderStructure() {
   const s = sheet();
+  hidR = filteredRows();
   table.replaceChildren();
-  const cg = h('colgroup', {}, h('col', { style: { width: '48px' } }), Array.from({ length: s.cols }, (_, c) => h('col', { style: { width: colW(c) + 'px' } })));
+  const vw = (c) => (isHidCol(c, s) ? 0 : colW(c));
+  const cg = h('colgroup', {}, h('col', { style: { width: '48px' } }), Array.from({ length: s.cols }, (_, c) => h('col', { style: { width: vw(c) + 'px' } })));
   const head = h('tr', {}, h('th', { class: 'corner', title: 'Seleccionar todo', onmousedown: (e) => { e.preventDefault(); selectRange({ r1: 0, c1: 0, r2: s.rows - 1, c2: s.cols - 1 }, { r: 0, c: 0 }); } }));
   for (let c = 0; c < s.cols; c++) {
-    const th = h('th', { dataset: { c } }, colName(c), h('div', { class: 'resizer-x', dataset: { c } }));
+    const th = h('th', { dataset: { c }, class: isHidCol(c, s) ? 'hc' : c > 0 && isHidCol(c - 1, s) ? 'after-hid' : '' }, colName(c), h('div', { class: 'resizer-x', dataset: { c } }));
     head.append(th);
   }
   const body = h('tbody');
   tds = [];
   for (let r = 0; r < s.rows; r++) {
-    const tr = h('tr', { style: { height: rowH(r) + 'px' } }, h('th', { class: 'rowh', dataset: { r } }, r + 1, h('div', { class: 'resizer-y', dataset: { r } })));
+    const tr = h('tr', { style: { height: rowH(r) + 'px' }, class: hidR.has(r) ? 'hid' : '' }, h('th', { class: 'rowh' + (hidR.has(r + 1) ? ' before-hid' : ''), dataset: { r } }, r + 1, h('div', { class: 'resizer-y', dataset: { r } })));
     const row = [];
-    for (let c = 0; c < s.cols; c++) { const td = h('td', { dataset: { r, c } }); row.push(td); tr.append(td); }
+    for (let c = 0; c < s.cols; c++) { const td = h('td', { dataset: { r, c }, class: isHidCol(c, s) ? 'hc' : '' }); row.push(td); tr.append(td); }
     tds.push(row);
     body.append(tr);
   }
   table.append(cg, h('thead', {}, head), body);
-  table.style.width = 48 + Array.from({ length: s.cols }, (_, c) => colW(c)).reduce((a, b) => a + b, 0) + 'px';
+  table.style.width = 48 + Array.from({ length: s.cols }, (_, c) => vw(c)).reduce((a, b) => a + b, 0) + 'px';
+  wrap.classList.toggle('fixed-grid', !!s.fixed);
   table.classList.toggle('freeze-row', !!s.freezeRow);
   table.classList.toggle('freeze-col', !!s.freezeCol);
   table.classList.toggle('nogrid', s.grid === false);
@@ -211,6 +715,9 @@ function cellStyle(td, st, v) {
 }
 function renderCells() {
   const s = sheet();
+  const t = s.table; const si = wb.active;
+  const dups = t ? duplicateSets(si, t) : null;
+  const fr = t?.footer ? t.r2 + 1 : -1;
   for (let r = 0; r < s.rows; r++) {
     for (let c = 0; c < s.cols; c++) {
       const td = tds[r][c];
@@ -222,6 +729,15 @@ function renderCells() {
       td.classList.toggle('err', v instanceof FErr);
       const next = s.cells[key(r, c + 1)];
       td.classList.toggle('ovf', !!txt && typeof v === 'string' && !cell?.s?.wrap && (!next || next.v === '' || next.v == null));
+      const inT = !!t && c >= t.c1 && c <= t.c2 && r >= t.r1 && r <= (fr >= 0 ? fr : t.r2);
+      const data = inT && r > t.r1 && r <= t.r2;
+      const m = inT ? colMetaGet(t, c) : null;
+      td.classList.toggle('tbl-h', inT && r === t.r1);
+      td.classList.toggle('tbl-flt', inT && r === t.r1 && !!m.filter?.length);
+      td.classList.toggle('band', data && t.banded !== false && (r - t.r1) % 2 === 0);
+      td.classList.toggle('bandc', data && !!m.band);
+      td.classList.toggle('tbl-f', inT && r === fr);
+      td.classList.toggle('invalid', data && !!validationIssue(si, t, r, c, dups));
     }
   }
   applyCF();
@@ -253,7 +769,11 @@ function applyCF() {
   }
 }
 function rectOf(g) {
-  const a = tds[g.r1]?.[g.c1]; const b = tds[g.r2]?.[g.c2];
+  let r1 = g.r1; let r2 = g.r2;
+  while (r1 <= r2 && hidR.has(r1)) r1++;
+  while (r2 >= r1 && hidR.has(r2)) r2--;
+  if (r1 > r2) return null;
+  const a = tds[r1]?.[g.c1]; const b = tds[r2]?.[g.c2];
   if (!a || !b) return null;
   return { left: a.offsetLeft, top: a.offsetTop, width: b.offsetLeft + b.offsetWidth - a.offsetLeft, height: b.offsetTop + b.offsetHeight - a.offsetTop };
 }
@@ -273,6 +793,12 @@ function updateSelection() {
   for (let c = sel.c1; c <= sel.c2; c++) heads?.[c + 1]?.classList.add('hl');
   for (let r = sel.r1; r <= sel.r2; r++) table.tBodies[0]?.rows[r]?.cells[0]?.classList.add('hl');
   namebox.value = rangeStr(sel);
+  sheetInfo.textContent = sheet().name;
+  const lm = listMeta(act.r, act.c);
+  const arc = lm && !editing ? rectOf({ r1: act.r, c1: act.c, r2: act.r, c2: act.c }) : null;
+  if (arc) Object.assign(listBtn.style, { display: 'flex', left: arc.left + arc.width + 1 + 'px', top: arc.top + 'px', height: arc.height + 'px' });
+  else listBtn.style.display = 'none';
+  if (sideState.open && sideState.tab === 'table') renderSide();
   if (!editing) fbar.value = showRaw(sheet().cells[key(act.r, act.c)]?.v ?? '');
   updateSum();
   ribbon.update();
@@ -282,6 +808,7 @@ function updateSum() {
   const cellsCount = (sel.r2 - sel.r1 + 1) * (sel.c2 - sel.c1 + 1);
   if (cellsCount > 1 && cellsCount < 200000) {
     for (let r = sel.r1; r <= sel.r2; r++) for (let c = sel.c1; c <= sel.c2; c++) {
+      if (hidR.has(r)) continue; // como Excel: las filas filtradas no cuentan
       const v = val(r, c);
       if (v !== '') count++;
       if (typeof v === 'number') n.push(v);
@@ -294,7 +821,10 @@ function updateSum() {
       : [h('span', {}, 'Recuento: ', h('b', {}, count))]));
   } else sumInfo.replaceChildren();
   const cell = sheet().cells[key(act.r, act.c)];
-  cellInfo.textContent = cell?.v?.[0] === '=' ? _t('Fórmula: {0}', showRaw(cell.v)) : 'Listo';
+  const t = tbl();
+  const issue = t && act.r > t.r1 && act.r <= t.r2 && act.c >= t.c1 && act.c <= t.c2 ? validationIssue(wb.active, t, act.r, act.c, duplicateSets(wb.active, t)) : null;
+  cellInfo.textContent = issue ? _t('Valor no válido: {0}', _t(issue)) : cell?.v?.[0] === '=' ? _t('Fórmula: {0}', showRaw(cell.v)) : _t('Listo');
+  cellInfo.closest('.pill')?.classList.toggle('warn', !!issue);
 }
 function ensureVisible(r, c) {
   const td = tds[r]?.[c];
@@ -309,6 +839,7 @@ function ensureVisible(r, c) {
 }
 function growIfNeeded(r, c) {
   const s = sheet();
+  if (s.fixed) return; // tamaño fijo: la hoja no crece sola
   let changedStruct = false;
   if (r >= s.rows - 2) { s.rows = Math.max(s.rows + 50, r + 10); changedStruct = true; }
   if (c >= s.cols - 1) { s.cols = Math.min(702, Math.max(s.cols + 10, c + 3)); changedStruct = true; }
@@ -322,6 +853,11 @@ function selectRange(g, a = { r: g.r1, c: g.c1 }) {
 function moveTo(r, c, extend = false) {
   const s = sheet();
   r = Math.max(0, r); c = Math.max(0, Math.min(701, c));
+  if (s.fixed) { r = Math.min(r, s.rows - 1); c = Math.min(c, s.cols - 1); }
+  // Salta las filas filtradas y las columnas ocultas
+  const from = extend ? dragTip() : act;
+  if (hidR.has(r)) { const d = r < from.r ? -1 : 1; let x = r; while (hidR.has(x)) x += d; r = x < 0 || (s.fixed && x >= s.rows) ? from.r : x; }
+  if (isHidCol(c)) { const d = c < from.c ? -1 : 1; let x = c; while (isHidCol(x)) x += d; c = x < 0 || x > 701 || (s.fixed && x >= s.cols) ? from.c : x; }
   growIfNeeded(r, c);
   if (extend) {
     sel = { r1: Math.min(anchor.r, r), c1: Math.min(anchor.c, c), r2: Math.max(anchor.r, r), c2: Math.max(anchor.c, c) };
@@ -430,18 +966,23 @@ function shiftAll(transform, moveCell) {
     s.cells = out;
   }
 }
-function insertRows(at, n = 1) {
-  pushUndo();
+function rawInsertRows(at, n = 1) {
   shiftAll((p) => (p.r >= at ? { ...p, r: p.r + n } : p), (r, c) => ({ r: r >= at ? r + n : r, c }));
   const s = sheet(); s.rows += n;
   const rh = {}; for (const [r, v] of Object.entries(s.rowH)) rh[+r >= at ? +r + n : r] = v; s.rowH = rh;
+  tblInsertRows(at, n);
+}
+function insertRows(at, n = 1) {
+  pushUndo();
+  rawInsertRows(at, n);
   commitChange(true);
 }
 function deleteRows(r1, r2) {
   pushUndo();
   const n = r2 - r1 + 1;
   shiftAll((p) => (p.r >= r1 && p.r <= r2 ? null : p.r > r2 ? { ...p, r: p.r - n } : p), (r, c) => (r >= r1 && r <= r2 ? null : { r: r > r2 ? r - n : r, c }));
-  const s = sheet(); s.rows = Math.max(20, s.rows - n);
+  tblDeleteRows(r1, r2);
+  const s = sheet(); s.rows = Math.max(s.fixed ? 1 : 20, s.rows - n);
   commitChange(true);
   moveTo(Math.min(r1, s.rows - 1), act.c);
 }
@@ -450,6 +991,7 @@ function insertCols(at, n = 1) {
   shiftAll((p) => (p.c >= at ? { ...p, c: p.c + n } : p), (r, c) => ({ r, c: c >= at ? c + n : c }));
   const s = sheet(); s.cols = Math.min(702, s.cols + n);
   const cw = {}; for (const [c, v] of Object.entries(s.colW)) cw[+c >= at ? +c + n : c] = v; s.colW = cw;
+  tblInsertCols(at, n);
   commitChange(true);
 }
 function deleteCols(c1, c2) {
@@ -458,7 +1000,8 @@ function deleteCols(c1, c2) {
   shiftAll((p) => (p.c >= c1 && p.c <= c2 ? null : p.c > c2 ? { ...p, c: p.c - n } : p), (r, c) => (c >= c1 && c <= c2 ? null : { r, c: c > c2 ? c - n : c }));
   const s = sheet();
   const cw = {}; for (const [c, v] of Object.entries(s.colW)) { if (+c < c1) cw[c] = v; else if (+c > c2) cw[+c - n] = v; } s.colW = cw;
-  s.cols = Math.max(5, s.cols - n);
+  tblDeleteCols(c1, c2);
+  s.cols = Math.max(s.fixed ? 1 : 5, s.cols - n);
   commitChange(true);
   moveTo(act.r, Math.min(c1, s.cols - 1));
 }
@@ -647,7 +1190,25 @@ function commitEdit(move) {
     if (open > 0) v += ')'.repeat(open);
   }
   endEdit();
-  if (v !== original) { pushUndo(); setRaw(r, c, v); commitChange(); }
+  if (v !== original) {
+    pushUndo();
+    const t = tbl();
+    // Cambiar el nombre de una cabecera actualiza las fórmulas que usan esa columna
+    if (t && r === t.r1 && c >= t.c1 && c <= t.c2 && String(original).trim() && v.trim() && v[0] !== '=') {
+      const nv = uniqueHeader(t, sheet(), v.trim().replace(/[[\]]/g, ''), c);
+      renameColumnRefs(t.name, String(original).trim(), nv);
+      v = nv;
+    }
+    setRaw(r, c, v);
+    // Escribir justo debajo de la tabla la amplía (con las fórmulas y formatos de columna)
+    let grew = false;
+    if (t && !t.footer && r === t.r2 + 1 && c >= t.c1 && c <= t.c2 && v !== '') { t.r2++; fillNewRows(t, r, r); grew = true; }
+    commitChange(grew);
+    if (t && r > t.r1 && r <= t.r2 && c >= t.c1 && c <= t.c2) {
+      const issue = validationIssue(wb.active, t, r, c, duplicateSets(wb.active, t));
+      if (issue) toast(_t('«{0}»: {1}', headerName(wb.active, t, c), _t(issue)), 'error', 'triangle-alert');
+    }
+  }
   if (move) { const [dr, dc] = move; moveTo(r + dr, c + dc); }
   wrap.focus({ preventScroll: true });
 }
@@ -789,6 +1350,14 @@ wrap.addEventListener('mousedown', (e) => {
   if (th && th.dataset.r != null) { e.preventDefault(); if (editing) commitEdit(); const r = +th.dataset.r; dragMode = { type: 'row', r0: e.shiftKey ? act.r : r }; selectRange({ r1: dragMode.r0, c1: 0, r2: r, c2: sheet().cols - 1 }, { r: dragMode.r0, c: 0 }); return; }
   const p = cellFromEvent(e);
   if (!p) return;
+  // Botón de filtro de la cabecera de la tabla (zona derecha de la celda)
+  const htd = e.target.closest('td.tbl-h');
+  if (htd && !editing && e.clientX > htd.getBoundingClientRect().right - 20 * zoom) {
+    e.preventDefault();
+    anchor = p; selectRange({ r1: p.r, c1: p.c, r2: p.r, c2: p.c }, p);
+    columnMenu(p.c, htd);
+    return;
+  }
   if (editing && canInsertRef()) {
     e.preventDefault();
     refDragging = true;
@@ -870,6 +1439,10 @@ wrap.addEventListener('contextmenu', (e) => {
     { label: 'Insertar columna a la derecha', icon: 'between-vertical-end', onClick: () => insertCols(sel.c2 + 1, sel.c2 - sel.c1 + 1) },
     { label: 'Eliminar filas', icon: 'rows-3', danger: true, onClick: () => deleteRows(sel.r1, sel.r2) },
     { label: 'Eliminar columnas', icon: 'columns-3', danger: true, onClick: () => deleteCols(sel.c1, sel.c2) },
+    { label: 'Ocultar columnas', icon: 'eye-off', onClick: () => hideCols(sel.c1, sel.c2) },
+    ...(Object.keys(sheet().hideCols || {}).length ? [{ label: 'Mostrar columnas ocultas', icon: 'eye', onClick: showAllCols }] : []),
+    '-',
+    tbl() ? { label: 'Opciones de la tabla…', icon: 'table-2', onClick: () => { sideState.col = act.c; openSide('table'); } } : { label: 'Convertir en tabla', icon: 'table-2', onClick: createTable },
     '-',
     { label: 'Borrar contenido', icon: 'eraser', kbd: 'Supr', onClick: () => clearSel('content') },
     { label: 'Borrar formato', icon: 'paintbrush', onClick: () => clearSel('format') },
@@ -883,6 +1456,7 @@ wrap.addEventListener('keydown', (e) => {
   const mod = e.ctrlKey || e.metaKey;
   const { r, c } = act;
   const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  if (e.altKey && e.key === 'ArrowDown') { e.preventDefault(); if (listMeta(r, c)) openListMenu(); else { const t = tbl(); if (t && r === t.r1 && c >= t.c1 && c <= t.c2) columnMenu(c, tds[r][c]); } return; }
   if (arrows[e.key]) {
     e.preventDefault();
     const [dr, dc] = arrows[e.key];
@@ -942,10 +1516,12 @@ function doCopy(cut, ev) {
 function pasteText(text) {
   pushUndo();
   const s = sheet();
+  let clipped = false;
   if (clip && text.replace(/\r/g, '') === clip.text) {
     const ph = clip.cells.length; const pw = clip.cells[0].length;
     clip.cells.forEach((row, i) => row.forEach((cell, j) => {
       const r = act.r + i; const c = act.c + j;
+      if (!inGrid(r, c)) { clipped = true; return; }
       growIfNeeded(r, c);
       if (!cell) { delete s.cells[key(r, c)]; return; }
       const nc = JSON.parse(JSON.stringify(cell));
@@ -963,10 +1539,11 @@ function pasteText(text) {
     selectRange({ r1: act.r, c1: act.c, r2: act.r + ph - 1, c2: act.c + pw - 1 }, act);
   } else {
     const rows = parseDelimited(text, text.includes('\t') ? '\t' : null);
-    rows.forEach((row, i) => row.forEach((v, j) => { growIfNeeded(act.r + i, act.c + j); setRaw(act.r + i, act.c + j, v); }));
+    rows.forEach((row, i) => row.forEach((v, j) => { if (!inGrid(act.r + i, act.c + j)) { clipped = true; return; } growIfNeeded(act.r + i, act.c + j); setRaw(act.r + i, act.c + j, v); }));
     selectRange({ r1: act.r, c1: act.c, r2: act.r + rows.length - 1, c2: act.c + Math.max(...rows.map((x) => x.length)) - 1 }, act);
   }
   ants.style.display = 'none';
+  if (clipped) { const g = sel; sel = { r1: g.r1, c1: g.c1, r2: Math.min(g.r2, s.rows - 1), c2: Math.min(g.c2, s.cols - 1) }; toast('Parte de lo pegado quedaba fuera del tamaño fijo de la hoja y no se ha pegado', 'info'); }
   commitChange();
 }
 async function pasteFromClipboard() {
@@ -1107,22 +1684,28 @@ function insertChart(type) {
 /* ============================================================ Hojas */
 function renderTabs() {
   tabsBar.replaceChildren(
+    h('button', { class: 'icon-btn' + (sideState.open && sideState.tab === 'sheets' ? ' on' : ''), title: 'Gestor de hojas', onclick: () => toggleSide('sheets') }, icon('layers')),
     h('button', { class: 'icon-btn', title: 'Nueva hoja', onclick: () => addSheet() }, icon('plus')),
     ...wb.sheets.map((s, i) => {
-      const b = h('button', { class: 'sheet-tab' + (i === wb.active ? ' active' : ''), 'data-i18n-skip': '', onclick: () => switchSheet(i) }, s.name);
+      if (s.hidden) return null;
+      const b = h('button', { class: 'sheet-tab' + (i === wb.active ? ' active' : '') + (s.color ? ' colored' : ''), style: s.color ? { '--tab-color': s.color } : {}, 'data-i18n-skip': '', onclick: () => switchSheet(i) }, s.name);
       b.addEventListener('dblclick', () => renameSheet(i));
       b.addEventListener('contextmenu', (e) => contextMenu(e, [
         { label: 'Cambiar nombre', icon: 'pencil', onClick: () => renameSheet(i) },
-        { label: 'Duplicar', icon: 'copy', onClick: () => { pushUndo(); const c = JSON.parse(JSON.stringify(s)); c.name = s.name + _t(' (copia)'); c.charts.forEach((x) => (x.id += 'd')); wb.sheets.splice(i + 1, 0, c); switchSheet(i + 1); setDirty(true); } },
+        { label: 'Duplicar', icon: 'copy', onClick: () => duplicateSheet(i) },
+        { label: 'Color de la pestaña', icon: 'palette', onClick: () => colorPopover(b, { allowNone: true, onPick: (c) => setSheetColor(i, c) }) },
+        { label: 'Ocultar hoja', icon: 'eye-off', onClick: () => hideSheet(i, true) },
         { label: 'Mover a la izquierda', icon: 'arrow-left', onClick: () => moveSheet(i, -1) },
         { label: 'Mover a la derecha', icon: 'arrow-right', onClick: () => moveSheet(i, 1) },
         '-',
         { label: 'Eliminar hoja', icon: 'trash-2', danger: true, onClick: () => deleteSheet(i) },
       ]));
       return b;
-    }));
+    }).filter(Boolean));
+  if (wb.sheets.some((s) => s.hidden)) tabsBar.append(h('button', { class: 'hidden-pill', title: 'Ver las hojas ocultas en el gestor de hojas', onclick: () => openSide('sheets') }, icon('eye-off', 13), _t('Ocultas: {0}', wb.sheets.filter((s) => s.hidden).length)));
+  if (sideState.open && sideState.tab !== 'table') renderSide();
 }
-function switchSheet(i) { if (editing) commitEdit(); wb.active = i; sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; act = { r: 0, c: 0 }; anchor = { r: 0, c: 0 }; ants.style.display = 'none'; renderStructure(); wrap.scrollTo(0, 0); }
+function switchSheet(i) { if (editing) commitEdit(); if (wb.sheets[i].hidden) { delete wb.sheets[i].hidden; setDirty(true); } if (wb.active !== i) sideState.col = null; wb.active = i; sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; act = { r: 0, c: 0 }; anchor = { r: 0, c: 0 }; ants.style.display = 'none'; renderStructure(); wrap.scrollTo(0, 0); }
 function addSheet() {
   pushUndo();
   let n = wb.sheets.length + 1;
@@ -1131,10 +1714,11 @@ function addSheet() {
   switchSheet(wb.sheets.length - 1);
   setDirty(true);
 }
-async function renameSheet(i) {
-  const n = await askText('Cambiar nombre de la hoja', 'Nombre', wb.sheets[i].name);
+async function renameSheet(i, preset) {
+  const n = preset ?? await askText('Cambiar nombre de la hoja', 'Nombre', wb.sheets[i].name);
   if (!n || !n.trim()) return;
-  if (wb.sheets.some((s, j) => j !== i && s.name.toLowerCase() === n.trim().toLowerCase())) { toast('Ya existe una hoja con ese nombre', 'error'); return; }
+  if (n.trim() === wb.sheets[i].name) return;
+  if (wb.sheets.some((s, j) => j !== i && s.name.toLowerCase() === n.trim().toLowerCase())) { toast('Ya existe una hoja con ese nombre', 'error'); renderSide(true); return; }
   pushUndo();
   const old = wb.sheets[i].name;
   wb.sheets[i].name = n.trim();
@@ -1155,9 +1739,242 @@ async function deleteSheet(i) {
   if (!(await confirmDialog('Eliminar hoja', `¿Eliminar «${wb.sheets[i].name}»? Puedes deshacerlo con Ctrl+Z.`, 'Eliminar', true))) return;
   pushUndo();
   wb.sheets.splice(i, 1);
-  switchSheet(Math.max(0, i - 1));
+  if (!wb.sheets.some((s) => !s.hidden)) delete wb.sheets[0].hidden;
+  let j = Math.max(0, i - 1);
+  if (wb.sheets[j].hidden) j = wb.sheets.findIndex((s) => !s.hidden);
+  switchSheet(j);
   setDirty(true);
 }
+
+
+/* ============================================================ Panel lateral
+   Tres pestañas: Hojas (gestor de hojas), Tabla (tabla de datos y sus columnas)
+   y Hoja (tamaño de la cuadrícula y opciones). La cinta sigue igual que siempre. */
+function openSide(tab) { sideState.open = true; if (tab) sideState.tab = tab; saveSide(); renderSide(true); }
+function toggleSide(tab) {
+  if (sideState.open && (!tab || sideState.tab === tab)) sideState.open = false;
+  else { sideState.open = true; if (tab) sideState.tab = tab; }
+  saveSide(); renderSide(true);
+}
+function saveSide() { astro.store.set('sheets-side', { open: sideState.open, tab: sideState.tab }); ribbon.update(); }
+let sidePending = false;
+side.addEventListener('focusout', () => setTimeout(() => { if (sidePending && !side.contains(document.activeElement)) renderSide(); }, 0));
+function renderSide(force = false) {
+  side.classList.toggle('open', sideState.open);
+  sideBtn.classList.toggle('on', sideState.open);
+  if (!sideState.open) { side.replaceChildren(); return; }
+  // No se redibuja mientras escribes en un campo del panel (se hace al salir de él)
+  if (!force && side.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) { sidePending = true; return; }
+  sidePending = false;
+  const tabs = [['sheets', 'layers', 'Hojas'], ['table', 'table-2', 'Tabla'], ['sheet', 'settings-2', 'Hoja']];
+  const body = sideState.tab === 'table' ? sideTable() : sideState.tab === 'sheet' ? sideSheet() : sideSheets();
+  side.replaceChildren(
+    h('div', { class: 'side-tabs' },
+      ...tabs.map(([id, ic, label]) => h('button', { class: 'side-tab' + (sideState.tab === id ? ' on' : ''), onclick: () => { sideState.tab = id; saveSide(); renderSide(true); } }, icon(ic, 15), h('span', {}, label))),
+      h('button', { class: 'icon-btn', title: 'Cerrar panel', onclick: () => toggleSide() }, icon('x', 16))),
+    h('div', { class: 'side-body' }, body));
+  side.querySelector('.side-body').scrollTop = sideState.scroll?.[sideState.tab] || 0;
+  side.querySelector('.side-body').addEventListener('scroll', (e) => { (sideState.scroll ||= {})[sideState.tab] = e.target.scrollTop; });
+}
+const sec = (title, ...kids) => h('div', { class: 'side-sec' }, title ? h('div', { class: 'side-h' }, title) : null, ...kids);
+const check = (label, checked, onChange, title) => {
+  const cb = h('input', { type: 'checkbox' }); cb.checked = !!checked;
+  cb.addEventListener('change', () => onChange(cb.checked));
+  return h('label', { class: 'side-check', title: title || '' }, cb, h('span', {}, label));
+};
+const selectEl = (options, value, onChange) => {
+  const el = h('select', { class: 'select' }, options.map(([v, l]) => h('option', { value: v }, l)));
+  el.value = value ?? ''; el.addEventListener('change', () => onChange(el.value));
+  return el;
+};
+const fieldRow = (label, ctl) => h('label', { class: 'side-field' }, h('span', {}, label), ctl);
+
+/* ---------------- Hojas */
+function sideSheets() {
+  const q = sideState.q || '';
+  const search = h('input', { class: 'input', placeholder: 'Buscar hoja…', value: q });
+  const list = h('div', { class: 'sheet-list' });
+  const renderList = () => {
+    const qq = search.value.trim().toLowerCase();
+    list.replaceChildren(...wb.sheets.flatMap((s, i) => {
+      if (qq && !s.name.toLowerCase().includes(qq)) return [];
+      const n = Object.keys(s.cells).length;
+      const info = [_t('Celdas: {0}', n), s.table ? _t('tabla {0}', s.table.name) : null, s.fixed ? _t('{0}×{1} fija', s.rows, s.cols) : null].filter(Boolean).join(' · ');
+      const el = h('div', { class: 'sheet-item' + (i === wb.active ? ' active' : '') + (s.hidden ? ' hidden' : ''), draggable: 'true', title: s.hidden ? 'Hoja oculta: haz clic para mostrarla y abrirla' : 'Abrir hoja' },
+        h('span', { class: 'grip' }, icon('grip-vertical', 14)),
+        h('button', { class: 'dot', title: 'Color de la hoja', style: { background: s.color || 'var(--surface-3)' }, onclick: (e) => { e.stopPropagation(); colorPopover(e.currentTarget, { allowNone: true, onPick: (c) => setSheetColor(i, c) }); } }),
+        h('div', { class: 'si-text' }, h('div', { class: 'si-name', 'data-i18n-skip': '' }, s.name), h('div', { class: 'si-info', 'data-i18n-skip': '' }, info)),
+        h('button', { class: 'icon-btn', title: s.hidden ? 'Mostrar hoja' : 'Ocultar hoja', onclick: (e) => { e.stopPropagation(); hideSheet(i, !s.hidden); } }, icon(s.hidden ? 'eye-off' : 'eye', 15)),
+        h('button', { class: 'icon-btn', title: 'Más acciones', onclick: (e) => { e.stopPropagation(); menuPopover(e.currentTarget, sheetMenu(i), { align: 'end' }); } }, icon('ellipsis', 15)));
+      el.addEventListener('click', () => switchSheet(i));
+      el.addEventListener('dblclick', () => renameSheet(i));
+      el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/x-sheet', String(i)); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
+      el.addEventListener('dragend', () => el.classList.remove('dragging'));
+      el.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('text/x-sheet')) { e.preventDefault(); el.classList.add('drop'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('drop'));
+      el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('drop'); const from = +e.dataTransfer.getData('text/x-sheet'); moveSheetTo(from, i); });
+      return el;
+    }));
+  };
+  search.addEventListener('input', () => { sideState.q = search.value; renderList(); });
+  renderList();
+  const hidden = wb.sheets.filter((s) => s.hidden).length;
+  return [
+    sec(null, h('div', { class: 'side-row' }, search, h('button', { class: 'btn primary', title: 'Nueva hoja', onclick: addSheet }, icon('plus', 15), 'Nueva'))),
+    sec(_t('Hojas: {0}', wb.sheets.length) + (hidden ? ' · ' + _t('Ocultas: {0}', hidden) : ''), list),
+    h('p', { class: 'side-note' }, 'Haz clic para abrir una hoja, doble clic para cambiarle el nombre y arrástrala para reordenarla. Solo se dibuja la hoja abierta; las demás esperan en memoria para que sus fórmulas sigan funcionando.'),
+  ];
+}
+function sheetMenu(i) {
+  const s = wb.sheets[i];
+  return [
+    { label: 'Cambiar nombre', icon: 'pencil', onClick: () => renameSheet(i) },
+    { label: 'Duplicar', icon: 'copy', onClick: () => duplicateSheet(i) },
+    { label: s.hidden ? 'Mostrar hoja' : 'Ocultar hoja', icon: s.hidden ? 'eye' : 'eye-off', onClick: () => hideSheet(i, !s.hidden) },
+    { label: 'Mover arriba', icon: 'arrow-up', onClick: () => moveSheetTo(i, i - 1) },
+    { label: 'Mover abajo', icon: 'arrow-down', onClick: () => moveSheetTo(i, i + 1) },
+    '-',
+    { label: 'Eliminar hoja', icon: 'trash-2', danger: true, onClick: () => deleteSheet(i) },
+  ];
+}
+
+/* ---------------- Tabla de datos */
+function sideTable() {
+  const s = sheet(); const t = s.table;
+  if (!t) {
+    return [
+      sec('Tabla de datos',
+        h('p', { class: 'side-note' }, 'Convierte tus datos en una tabla: cabecera con filtros, tipo y validación por columna, filas alternas, fila de totales y fórmulas que usan el nombre de la columna, como =SUMA(Ventas[Importe]). Cada hoja puede tener una tabla.'),
+        h('button', { class: 'btn primary wide', onclick: createTable }, icon('table-2', 15), 'Convertir en tabla'),
+        h('p', { class: 'side-note' }, 'Se usa la selección o, si solo hay una celda seleccionada, el bloque de datos que la rodea. La primera fila es la cabecera.')),
+    ];
+  }
+  const si = wb.active;
+  const nameIn = h('input', { class: 'input', value: t.name, 'data-i18n-skip': '' });
+  nameIn.addEventListener('change', () => renameTable(nameIn.value));
+  nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') nameIn.blur(); });
+  const rows = Math.max(0, t.r2 - t.r1);
+  const filtered = Object.values(t.cols || {}).some((m) => m.filter?.length);
+  const out = [
+    sec('Tabla de datos',
+      fieldRow('Nombre', nameIn),
+      h('div', { class: 'side-meta', 'data-i18n-skip': '' }, `${rangeStr({ r1: t.r1, c1: t.c1, r2: t.r2, c2: t.c2 })} · ${_t('Filas: {0}', rows)}${hidR.size ? ' · ' + _t('Visibles: {0}', rows - hidR.size) : ''}`),
+      h('div', { class: 'side-grid2' },
+        check('Filas alternas', t.banded !== false, (on) => { pushUndo(); t.banded = on; commitChange(true); }),
+        check('Fila de totales', t.footer, (on) => setFooter(on))),
+      h('div', { class: 'side-row wrap' },
+        h('button', { class: 'btn outline', onclick: addTableRow }, icon('plus', 15), 'Añadir fila'),
+        filtered ? h('button', { class: 'btn outline', onclick: clearFilters }, icon('filter-x', 15), 'Quitar filtros') : null,
+        h('button', { class: 'btn danger', onclick: removeTable }, icon('table-2', 15), 'Convertir en rango'))),
+  ];
+  // Columnas
+  const colItems = [];
+  for (let c = t.c1; c <= t.c2; c++) {
+    const m = colMetaGet(t, c); const name = headerName(si, t, c) || colName(c);
+    const open = sideState.col === c;
+    const badges = [m.type ? COL_TYPES.find((x) => x[0] === m.type)?.[1] : null, m.filter?.length ? 'filtro' : null, isHidCol(c) ? 'oculta' : null, m.formula ? 'fx' : null].filter(Boolean);
+    const headEl = h('button', { class: 'col-item' + (open ? ' open' : ''), onclick: () => { sideState.col = open ? null : c; renderSide(true); } },
+      icon(open ? 'chevron-down' : 'chevron-right', 14), h('span', { class: 'ci-name', 'data-i18n-skip': '' }, name), h('span', { class: 'ci-col' }, colName(c)),
+      ...badges.map((b) => h('span', { class: 'badge' }, b)));
+    colItems.push(headEl);
+    if (open) colItems.push(columnPanel(t, c, m));
+  }
+  out.push(sec(_t('Columnas ({0})', t.c2 - t.c1 + 1), ...colItems));
+  // Registro: la fila activa como formulario
+  if (act.r > t.r1 && act.r <= t.r2 && act.c >= t.c1 && act.c <= t.c2) out.push(recordForm(t, act.r));
+  else out.push(sec('Registro', h('p', { class: 'side-note' }, 'Selecciona una celda de la tabla para ver y editar su fila como un formulario.')));
+  out.push(h('p', { class: 'side-note' }, _t('En las fórmulas: {0}[Columna] es toda la columna y [@Columna] el valor de la misma fila. Al guardar en .xlsx se convierten en referencias normales y la tabla se guarda como autofiltro, validación de datos y nombre definido, para que Excel la entienda.', t.name)));
+  return out;
+}
+function columnPanel(t, c, m) {
+  const listIn = h('textarea', { class: 'input', rows: 3, placeholder: 'Una opción por línea', 'data-i18n-skip': '' }, (m.list || []).join('\n'));
+  listIn.addEventListener('change', () => setColumn(c, { list: listIn.value.split(/\n|;/).map((x) => x.trim()).filter(Boolean) }));
+  const fIn = h('input', { class: 'input mono', value: showRaw(m.formula || ''), placeholder: isEN() ? '=[@Units]*[@Price]' : '=[@Unidades]*[@Precio]', 'data-i18n-skip': '' });
+  const applyF = () => { const v = fIn.value.trim(); if (v && v[0] !== '=') { toast('La fórmula debe empezar por «=»', 'error'); return; } setColumn(c, { formula: v || null }, { refill: !!v }); };
+  fIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyF(); });
+  return h('div', { class: 'col-panel' },
+    fieldRow('Tipo', selectEl(COL_TYPES, m.type, (v) => setColumn(c, { type: v || null }))),
+    m.type === 'list' ? fieldRow('Opciones', listIn) : null,
+    h('div', { class: 'side-grid2' },
+      check('Valores únicos', m.unique, (on) => setColumn(c, { unique: on }), 'Marca en rojo los valores repetidos'),
+      check('Ocultar', isHidCol(c), (on) => setColumn(c, { hidden: on })),
+      check('Resaltar columna', m.band, (on) => setColumn(c, { band: on }), 'Sombrea toda la columna, por ejemplo la de importes')),
+    t.footer ? fieldRow('Total', selectEl(TOTALS, m.total, (v) => setColumn(c, { total: v || null }))) : null,
+    fieldRow('Fórmula de columna', h('div', { class: 'side-row' }, fIn, h('button', { class: 'btn outline', onclick: applyF }, 'Aplicar'))),
+    h('div', { class: 'side-row wrap' },
+      h('button', { class: 'btn outline', onclick: () => sortTable(c, false) }, icon('arrow-down-a-z', 15), 'A → Z'),
+      h('button', { class: 'btn outline', onclick: () => sortTable(c, true) }, icon('arrow-down-z-a', 15), 'Z → A'),
+      h('button', { class: 'btn outline', onclick: (e) => columnMenu(c, e.currentTarget) }, icon('filter', 15), 'Filtrar…')));
+}
+function recordForm(t, r) {
+  const si = wb.active; const s = sheet();
+  const fields = [];
+  for (let c = t.c1; c <= t.c2; c++) {
+    if (isHidCol(c)) continue;
+    const m = colMetaGet(t, c); const cell = s.cells[key(r, c)];
+    const raw = cell?.v ?? '';
+    const isF = typeof raw === 'string' && raw[0] === '=';
+    let ctl;
+    if (isF) ctl = h('div', { class: 'rec-calc', title: showRaw(raw), 'data-i18n-skip': '' }, cellText(si, r, c));
+    else if (m.type === 'list' && m.list?.length) ctl = selectEl([['', '—'], ...m.list.map((o) => [o, o])], m.list.find((o) => o.toLowerCase() === String(raw).toLowerCase()) ?? '', (v) => { pushUndo(); setRaw(r, c, v); commitChange(); });
+    else {
+      ctl = h('input', { class: 'input', value: cell ? (typeof raw === 'number' ? String(raw) : showRaw(raw)) : '', 'data-i18n-skip': '' });
+      ctl.addEventListener('change', () => { pushUndo(); setRaw(r, c, ctl.value); commitChange(); });
+    }
+    const issue = validationIssue(si, t, r, c, duplicateSets(si, t));
+    fields.push(h('label', { class: 'side-field' + (issue ? ' bad' : '') }, h('span', { 'data-i18n-skip': '' }, headerName(si, t, c) || colName(c)), ctl, issue ? h('small', {}, _t(issue)) : null));
+  }
+  const go = (d) => { let nr = r + d; while (hidR.has(nr)) nr += d; if (nr > t.r1 && nr <= t.r2) moveTo(nr, act.c); };
+  return sec(_t('Registro · fila {0}', r + 1),
+    h('div', { class: 'side-row' },
+      h('button', { class: 'btn outline', title: 'Fila anterior', onclick: () => go(-1) }, icon('chevron-up', 15)),
+      h('button', { class: 'btn outline', title: 'Fila siguiente', onclick: () => go(1) }, icon('chevron-down', 15)),
+      h('span', { class: 'side-meta' }, _t('{0} de {1}', r - t.r1, t.r2 - t.r1))),
+    ...fields);
+}
+
+/* ---------------- Hoja */
+function sideSheet() {
+  const s = sheet();
+  const nameIn = h('input', { class: 'input', value: s.name, 'data-i18n-skip': '' });
+  nameIn.addEventListener('change', () => renameSheet(wb.active, nameIn.value));
+  nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') nameIn.blur(); });
+  const rowsIn = h('input', { class: 'input', type: 'number', min: 1, max: 10000, value: s.rows });
+  const colsIn = h('input', { class: 'input', type: 'number', min: 1, max: 702, value: s.cols });
+  const apply = () => setGridSize(true, rowsIn.value, colsIn.value);
+  rowsIn.addEventListener('change', apply); colsIn.addEventListener('change', apply);
+  let formulas = 0;
+  for (const cell of Object.values(s.cells)) if (typeof cell.v === 'string' && cell.v[0] === '=') formulas++;
+  const u = usedRange(s);
+  return [
+    sec('Hoja', fieldRow('Nombre', nameIn),
+      h('div', { class: 'side-meta' }, _t('{0} celdas con datos · {1} fórmulas · {2} gráficos', Object.keys(s.cells).length, formulas, (s.charts || []).length))),
+    sec('Tamaño de la cuadrícula',
+      h('div', { class: 'seg' },
+        h('button', { class: !s.fixed ? 'on' : '', onclick: () => s.fixed && setGridSize(false) }, 'Automático'),
+        h('button', { class: s.fixed ? 'on' : '', onclick: () => !s.fixed && setGridSize(true, Math.max(u ? u.r2 + 1 : 1, 20), Math.max(u ? u.c2 + 1 : 1, 8)) }, 'Fijo')),
+      s.fixed ? h('div', { class: 'side-grid2' }, fieldRow('Filas', rowsIn), fieldRow('Columnas', colsIn)) : null,
+      s.fixed ? h('button', { class: 'btn outline wide', onclick: () => setGridSize(true, u ? u.r2 + 1 : 1, u ? u.c2 + 1 : 1) }, icon('shrink', 15), 'Ajustar a los datos') : null,
+      h('p', { class: 'side-note' }, s.fixed
+        ? 'La hoja tiene un tamaño fijo y no crece al moverte: útil para plantillas, formularios e informes. Si insertas filas o columnas, crece; si las eliminas, encoge. En .xlsx se guarda como un nombre definido (AstroGrid).'
+        : 'La hoja empieza con 100 filas y 26 columnas y crece sola cuando llegas al borde.')),
+    sec('Vista',
+      check('Mostrar cuadrícula', s.grid !== false, (on) => { s.grid = on; renderStructure(); setDirty(true); }),
+      check('Inmovilizar primera fila', s.freezeRow, (on) => { s.freezeRow = on; renderStructure(); setDirty(true); }),
+      check('Inmovilizar primera columna', s.freezeCol, (on) => { s.freezeCol = on; renderStructure(); setDirty(true); }),
+      Object.keys(s.hideCols || {}).length ? h('button', { class: 'btn outline wide', onclick: showAllCols }, icon('eye', 15), _t('Mostrar {0} columnas ocultas', Object.keys(s.hideCols).length)) : null),
+  ];
+}
+function hideCols(c1, c2) {
+  const s = sheet();
+  let visible = 0; for (let c = 0; c < s.cols; c++) if (!isHidCol(c) && (c < c1 || c > c2)) visible++;
+  if (!visible) { toast('Tiene que quedar al menos una columna visible', 'error'); return; }
+  pushUndo();
+  s.hideCols ||= {};
+  for (let c = c1; c <= c2; c++) s.hideCols[c] = 1;
+  commitChange(true); renderSide();
+}
+function showAllCols() { const s = sheet(); if (!Object.keys(s.hideCols || {}).length) return; pushUndo(); s.hideCols = {}; commitChange(true); renderSide(); }
 
 /* ============================================================ Diálogos */
 async function functionDialog() {
@@ -1256,6 +2073,7 @@ function buildTabs() {
         { icon: 'between-horizontal-start', label: 'Fila arriba', onClick: () => insertRows(sel.r1, sel.r2 - sel.r1 + 1) },
         { icon: 'between-vertical-start', label: 'Columna a la izquierda', onClick: () => insertCols(sel.c1, sel.c2 - sel.c1 + 1) },
         { icon: 'sheet', label: 'Nueva hoja', onClick: addSheet }] }] },
+      { label: 'Tabla', items: [{ type: 'lg', icon: 'table-2', label: 'Tabla de datos', title: 'Convierte la selección en una tabla de datos con filtros, tipos de columna y totales', onClick: createTable }] },
     ] },
     { id: 'data', label: 'Datos', groups: [
       { label: 'Ordenar', items: [{ type: 'lg', icon: 'arrow-down-a-z', label: 'A → Z', onClick: () => sortSel(false) }, { type: 'lg', icon: 'arrow-down-z-a', label: 'Z → A', onClick: () => sortSel(true) }] },
@@ -1265,6 +2083,12 @@ function buildTabs() {
         { type: 'lg', icon: 'palette', label: 'Escala de color', onClick: () => addCF('scale') },
         { type: 'lg', icon: 'chart-bar-big', label: 'Barras de datos', onClick: () => addCF('bars') },
         { type: 'lg', icon: 'highlighter', label: 'Resaltar', onClick: (_e, b) => menuPopover(b, [{ label: 'Mayor que…', icon: 'chevron-right', onClick: () => addCF('gt') }, { label: 'Menor que…', icon: 'chevron-left', onClick: () => addCF('lt') }, '-', { label: 'Quitar reglas de la selección', icon: 'trash-2', onClick: clearCF }]) }] },
+      { label: 'Tabla de datos', items: [
+        { type: 'lg', icon: 'table-2', label: 'Tabla', title: 'Convertir en tabla / opciones de la tabla', onClick: () => (tbl() ? openSide('table') : createTable()) },
+        { type: 'col', items: [
+          { icon: 'sigma', label: 'Fila de totales', active: () => !!tbl()?.footer, onClick: () => (tbl() ? setFooter(!tbl().footer) : toast('Primero convierte tus datos en una tabla', 'info', 'table-2')) },
+          { icon: 'filter-x', label: 'Quitar filtros', onClick: () => (tbl() ? clearFilters() : null) },
+          { icon: 'plus', label: 'Añadir fila', onClick: () => (tbl() ? addTableRow() : toast('Primero convierte tus datos en una tabla', 'info', 'table-2')) }] }] },
       { label: 'Importar', items: [{ type: 'lg', icon: 'file-input', label: 'Abrir CSV / XLSX', onClick: openDialog }] },
     ] },
     { id: 'view', label: 'Vista', groups: [
@@ -1272,6 +2096,10 @@ function buildTabs() {
         { type: 'lg', icon: 'grid-3x3', label: 'Cuadrícula', active: () => sheet().grid !== false, onClick: () => { sheet().grid = sheet().grid === false; renderStructure(); } },
         { type: 'lg', icon: 'panel-top', label: 'Inmovilizar fila', active: () => !!sheet().freezeRow, onClick: () => { sheet().freezeRow = !sheet().freezeRow; renderStructure(); setDirty(true); } },
         { type: 'lg', icon: 'panel-left', label: 'Inmovilizar columna', active: () => !!sheet().freezeCol, onClick: () => { sheet().freezeCol = !sheet().freezeCol; renderStructure(); setDirty(true); } }] },
+      { label: 'Paneles', items: [
+        { type: 'lg', icon: 'panel-right', label: 'Panel lateral', active: () => sideState.open, onClick: () => toggleSide() },
+        { type: 'lg', icon: 'layers', label: 'Hojas', title: 'Gestor de hojas', onClick: () => openSide('sheets') },
+        { type: 'lg', icon: 'ruler', label: 'Tamaño de hoja', title: 'Tamaño automático o fijo de la cuadrícula', onClick: () => openSide('sheet') }] },
       { label: 'Zoom', items: [{ type: 'lg', icon: 'zoom-in', label: 'Acercar', onClick: () => setZoom(zoom + 0.1) }, { type: 'lg', icon: 'zoom-out', label: 'Alejar', onClick: () => setZoom(zoom - 0.1) }, { type: 'lg', icon: 'scan', label: '100 %', onClick: () => setZoom(1) }] },
       { label: 'Apariencia', items: [{ type: 'lg', icon: 'sun-moon', label: 'Tema', onClick: async () => { await cycleTheme(); renderCharts(true); } }] },
     ] },
@@ -1295,7 +2123,15 @@ const OPEN_FILTERS = [{ name: 'Hojas de cálculo', extensions: ['asx', 'xlsx', '
 function loadWorkbook(w, name, filePath, format) {
   if (editing) endEdit();
   wb = w; wb.active = Math.min(wb.active || 0, wb.sheets.length - 1);
-  for (const s of wb.sheets) { s.charts ||= []; s.cf ||= []; s.colW ||= {}; s.rowH ||= {}; s.rows = Math.max(s.rows || 100, (usedRange(s)?.r2 || 0) + 20); s.cols = Math.max(s.cols || 26, (usedRange(s)?.c2 || 0) + 3); }
+  for (const s of wb.sheets) {
+    s.charts ||= []; s.cf ||= []; s.colW ||= {}; s.rowH ||= {};
+    const u = usedRange(s); const t = s.table;
+    const needR = Math.max(u ? u.r2 + 1 : 1, t ? t.r2 + (t.footer ? 2 : 1) : 1); const needC = Math.max(u ? u.c2 + 1 : 1, t ? t.c2 + 1 : 1);
+    if (s.fixed) { s.rows = Math.max(s.rows || 1, needR); s.cols = Math.max(s.cols || 1, needC); }
+    else { s.rows = Math.max(s.rows || 100, needR + 19); s.cols = Math.max(s.cols || 26, needC + 2); }
+  }
+  if (!wb.sheets.some((s) => !s.hidden)) delete wb.sheets[0].hidden;
+  if (wb.sheets[wb.active]?.hidden) wb.active = wb.sheets.findIndex((s) => !s.hidden);
   meta.name = name || _t('Sin título'); meta.path = filePath || null; meta.format = format || 'asx';
   tb.setName(meta.name);
   undoStack = []; redoStack = []; clip = null; ants.style.display = 'none';
@@ -1305,13 +2141,28 @@ function loadWorkbook(w, name, filePath, format) {
 }
 function fromARGB(c) { return c?.argb && c.argb.length >= 6 ? '#' + c.argb.slice(-6) : null; }
 function toARGB(hex) { return hex ? 'FF' + hex.replace('#', '').toUpperCase().padStart(6, '0').slice(0, 6) : undefined; }
+// «'Hoja 1'!$A$1:$D$9» → { sheet, r1, c1, r2, c2 }
+function parseNamedRange(ref) {
+  const m = /^(?:'((?:[^']|'')+)'|([^!]+))!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/i.exec(String(ref || ''));
+  if (!m) return null;
+  const g = parseRange(`${m[3]}${m[4]}:${m[5] || m[3]}${m[6] || m[4]}`);
+  return g && { sheet: (m[1] || m[2]).replace(/''/g, "'"), ...g };
+}
 async function readXlsx(data) {
   const x = new ExcelJS.Workbook();
   await x.xlsx.load(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
   const sheets = [];
+  const names = [];
+  try { for (const d of x.definedNames.model || []) for (const ref of d.ranges || []) { const g = parseNamedRange(ref); if (g) names.push({ name: d.name, ...g }); } } catch { /* sin nombres definidos */ }
   x.eachSheet((ws) => {
     const s = newSheet(ws.name);
-    ws.columns?.forEach((col, i) => { if (col.width) s.colW[i] = Math.round(col.width * 7.2 + 5); });
+    ws.columns?.forEach((col, i) => { if (col.width) s.colW[i] = Math.round(col.width * 7.2 + 5); if (col.hidden) (s.hideCols ||= {})[i] = 1; });
+    if (ws.state === 'hidden' || ws.state === 'veryHidden') s.hidden = true;
+    const tab = fromARGB(ws.properties?.tabColor); if (tab) s.color = tab.toLowerCase();
+    const grid = names.find((n) => /^AstroGrid_\d+$/i.test(n.name) && n.sheet === ws.name);
+    if (grid) { s.fixed = true; s.rows = grid.r2 + 1; s.cols = grid.c2 + 1; }
+    const views = ws.views?.[0];
+    if (views?.state === 'frozen') { if (views.ySplit >= 1) s.freezeRow = true; if (views.xSplit >= 1) s.freezeCol = true; }
     ws.eachRow({ includeEmpty: false }, (row, rn) => {
       if (row.height) s.rowH[rn - 1] = Math.round(row.height * 1.33);
       row.eachCell({ includeEmpty: false }, (cell, cn) => {
@@ -1336,8 +2187,34 @@ async function readXlsx(data) {
         s.cells[key(rn - 1, cn - 1)] = Object.keys(st).length ? { v, s: st } : { v };
       });
     });
+    // Un autofiltro de Excel se abre como la tabla de datos de la hoja
+    const af = typeof ws.autoFilter === 'string' ? ws.autoFilter : ws.autoFilter?.from ? `${typeof ws.autoFilter.from === 'string' ? ws.autoFilter.from : colName(ws.autoFilter.from.column - 1) + ws.autoFilter.from.row}:${typeof ws.autoFilter.to === 'string' ? ws.autoFilter.to : colName(ws.autoFilter.to.column - 1) + ws.autoFilter.to.row}` : null;
+    const g = af ? parseRange(af.replace(/\$/g, '')) : null;
+    if (g) {
+      if (g.r2 === g.r1) { let r = g.r1 + 1; while ([...Array(g.c2 - g.c1 + 1)].some((_, j) => s.cells[key(r, g.c1 + j)]?.v)) r++; g.r2 = Math.max(g.r1 + 1, r - 1); }
+      const named = names.find((n) => n.sheet === ws.name && n.r1 === g.r1 && n.c1 === g.c1 && n.c2 === g.c2 && !/^AstroGrid_/i.test(n.name) && !n.name.startsWith('_'));
+      const t = { name: cleanTableName(named?.name || ws.name), r1: g.r1, c1: g.c1, r2: g.r2, c2: g.c2, banded: false, footer: false, cols: {} };
+      for (let c = g.c1; c <= g.c2; c++) {
+        let dv = null;
+        try { dv = ws.getCell(g.r1 + 2, c + 1).dataValidation; } catch { /* sin validación */ }
+        const m = {};
+        const f0 = String(dv?.formulae?.[0] ?? '');
+        if (dv?.type === 'list' && /^".*"$/.test(f0)) { m.type = 'list'; m.list = f0.slice(1, -1).split(',').map((o) => o.trim()).filter(Boolean); }
+        else if (dv?.type === 'date') m.type = 'date';
+        else if ((dv?.type === 'custom' && /^ISNUMBER\(/i.test(f0)) || dv?.type === 'decimal' || dv?.type === 'whole') {
+          const fmt = s.cells[key(g.r1 + 1, c)]?.s?.fmt;
+          m.type = fmt === 'eur' || fmt === 'usd' ? 'currency' : fmt === 'percent' ? 'percent' : 'number';
+        } else if (dv?.type === 'custom' && /^COUNTIF\(.*\)\s*(=\s*1|<\s*2)$/i.test(f0)) m.unique = true;
+        if (Object.keys(m).length) t.cols[c - g.c1] = m;
+      }
+      s.table = t;
+    }
     sheets.push(s);
   });
+  // Nombres de tabla únicos en el libro
+  const used = new Set();
+  for (const s of sheets) if (s.table) { let n = s.table.name; let i = 2; while (used.has(n.toLowerCase())) n = s.table.name + '_' + i++; s.table.name = n; used.add(n.toLowerCase()); }
+  if (sheets.length && sheets.every((s) => s.hidden)) delete sheets[0].hidden;
   return { sheets: sheets.length ? sheets : [newSheet()], active: 0 };
 }
 async function writeXlsx() {
@@ -1351,7 +2228,7 @@ async function writeXlsx() {
       const wc = ws.getCell(r + 1, c + 1);
       const v = getVal(si, r, c);
       const res = v instanceof FErr ? { error: v.code } : v;
-      if (typeof cell.v === 'string' && cell.v[0] === '=') wc.value = { formula: toExcelFormula(cell.v), result: res };
+      if (typeof cell.v === 'string' && cell.v[0] === '=') wc.value = { formula: toExcelFormula(srefsToA1(cell.v, si, r)), result: res };
       else wc.value = v === '' ? null : v instanceof FErr ? cell.v : v;
       const st = cell.s || {};
       const font = {};
@@ -1368,6 +2245,29 @@ async function writeXlsx() {
       if (Object.keys(bd).length) wc.border = bd;
     }
     if (s.freezeRow || s.freezeCol) ws.views = [{ state: 'frozen', xSplit: s.freezeCol ? 1 : 0, ySplit: s.freezeRow ? 1 : 0 }];
+    // Lo propio de AstroSheets se guarda con elementos nativos de Excel
+    if (s.hidden) ws.state = 'hidden';
+    if (s.color) ws.properties.tabColor = { argb: toARGB(s.color) };
+    for (const c of Object.keys(s.hideCols || {})) ws.getColumn(+c + 1).hidden = true;
+    const qn = `'${s.name.slice(0, 31).replace(/'/g, "''")}'!`;
+    if (s.fixed) x.definedNames.add(`${qn}$A$1:$${colName(s.cols - 1)}$${s.rows}`, `AstroGrid_${si + 1}`);
+    const t = s.table;
+    if (t) {
+      ws.autoFilter = `${addr(t.r1, t.c1)}:${addr(Math.max(t.r2, t.r1 + 1), t.c2)}`;
+      x.definedNames.add(`${qn}$${colName(t.c1)}$${t.r1 + 1}:$${colName(t.c2)}$${Math.max(t.r2, t.r1 + 1) + 1}`, t.name);
+      for (const r of filteredRows(si)) ws.getRow(r + 1).hidden = true;
+      for (let c = t.c1; c <= t.c2; c++) {
+        const m = colMetaGet(t, c);
+        const first = `$${colName(c)}$${t.r1 + 2}`; const last = `$${colName(c)}$${t.r2 + 1}`;
+        let dv = null;
+        if (m.type === 'list' && m.list?.length) { const lst = m.list.join(',').replace(/"/g, ''); if (lst.length <= 250) dv = { type: 'list', allowBlank: true, formulae: [`"${lst}"`] }; }
+        else if (['number', 'currency', 'percent'].includes(m.type)) dv = { type: 'decimal', operator: 'between', allowBlank: true, formulae: [-1e15, 1e15], showErrorMessage: true, errorTitle: 'AstroSheets', error: _t('Se esperaba un número') };
+        else if (m.type === 'date') dv = { type: 'date', operator: 'greaterThan', allowBlank: true, formulae: [new Date(Date.UTC(1900, 0, 1))], showErrorMessage: true, error: _t('Se esperaba una fecha') };
+        else if (m.unique) dv = { type: 'custom', allowBlank: true, formulae: [`COUNTIF(${first}:${last},${colName(c)}${t.r1 + 2})=1`], showErrorMessage: true, error: _t('Valor repetido') };
+        if (!dv) continue;
+        for (let r = t.r1 + 1; r <= t.r2; r++) ws.getCell(r + 1, c + 1).dataValidation = dv;
+      }
+    }
   });
   return new Uint8Array(await x.xlsx.writeBuffer());
 }
@@ -1513,6 +2413,11 @@ function openPalette() {
     { label: 'Escala de color', icon: 'palette', run: () => addCF('scale') },
     { label: 'Barras de datos', icon: 'chart-bar-big', run: () => addCF('bars') },
     { label: 'Nueva hoja', icon: 'sheet', run: addSheet },
+    { label: 'Convertir en tabla de datos', icon: 'table-2', run: createTable },
+    { label: 'Panel lateral', icon: 'panel-right', run: () => toggleSide() },
+    { label: 'Gestor de hojas', icon: 'layers', run: () => openSide('sheets') },
+    { label: 'Tamaño de la hoja (automático o fijo)', icon: 'ruler', run: () => openSide('sheet') },
+    { label: 'Mostrar columnas ocultas', icon: 'eye', run: showAllCols },
     { label: 'Buscar y reemplazar', icon: 'search', kbd: 'Ctrl+F', run: findDialog },
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', run: async () => { await cycleTheme(); renderCharts(true); } },
     { label: 'Acerca de AstroSheets', icon: 'info', run: () => aboutDialog('sheets') },
@@ -1535,6 +2440,14 @@ enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
 astro.onOpenFile(openPath);
 setInterval(() => { if (dirty) astro.store.set('sheets-recovery', { wb, name: meta.name, time: Date.now() }); }, 15000);
 loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título'));
+{
+  // Panel lateral: se recuerda abierto o cerrado; la primera vez se abre si la ventana es ancha
+  const pref = await astro.store.get('sheets-side');
+  sideState.open = pref ? !!pref.open : innerWidth >= 1280;
+  if (pref?.tab) sideState.tab = pref.tab;
+  renderSide(true);
+  renderTabs();
+}
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
 else {
@@ -1547,4 +2460,12 @@ else {
 }
 void escapeHTML; void FUNCTIONS;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
-globalThis.__astroTest = { writeXlsx, readXlsx, toCSV, loadWorkbook, seriesNext };
+globalThis.__astroTest = {
+  writeXlsx, readXlsx, toCSV, loadWorkbook, seriesNext, serialize, openFile,
+  wb: () => wb, val: (r, c) => display(val(r, c)), raw: (r, c) => sheet().cells[key(r, c)]?.v,
+  select: (r1, c1, r2 = r1, c2 = c1) => selectRange({ r1, c1, r2, c2 }, { r: r1, c: c1 }),
+  type: (r, c, v) => { act = { r, c }; startEdit(v, 'enter'); commitEdit(); },
+  createTable, removeTable, setFooter, setColumn, setFilter, clearFilters, sortTable, addTableRow, renameTable,
+  setGridSize, hideSheet, setSheetColor, moveSheetTo, duplicateSheet, switchSheet, addSheet, hideCols, showAllCols,
+  insertRows, deleteRows, insertCols, deleteCols, openSide, toggleSide, sideState, undo, hidden: () => [...hidR],
+};

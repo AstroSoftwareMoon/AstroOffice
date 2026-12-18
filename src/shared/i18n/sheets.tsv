@@ -205,3 +205,106 @@ Serie {0}	Series {0}
 Borrar|celdas	Clear
 Borrar todo|celdas	Clear all
 FACTURA	INVOICE
+Cualquiera	Any
+Lista de opciones	Option list
+Ninguno	None
+Suma	Sum
+Promedio	Average
+Recuento	Count
+Mínimo	Minimum
+Máximo	Maximum
+Total	Total
+Se esperaba un número	A number was expected
+Se esperaba una fecha	A date was expected
+El valor no está en la lista	The value is not in the list
+Valor repetido	Duplicate value
+Valor no válido: {0}	Invalid value: {0}
+«{0}»: {1}	“{0}”: {1}
+Esta hoja ya tiene una tabla de datos (una por hoja)	This sheet already has a data table (one per sheet)
+La tabla puede tener como máximo 200 columnas	A table can have at most 200 columns
+La tabla no cabe en el tamaño fijo de la hoja	The table doesn't fit in the sheet's fixed size
+Tabla «{0}» creada: usa {0}[Columna] en tus fórmulas	Table “{0}” created: use {0}[Column] in your formulas
+Convertir en rango normal	Convert to normal range
+Se quitará la tabla «{0}», pero los datos se quedan. Las fórmulas que la usan pasarán a referencias normales (A1).	Table “{0}” will be removed, but the data stays. Formulas that use it will switch to normal references (A1).
+Convertir	Convert
+Nombre ajustado a «{0}» (sin espacios ni símbolos)	Name adjusted to “{0}” (no spaces or symbols)
+Se eliminó la cabecera, así que la tabla de datos se ha quitado	The header row was deleted, so the data table has been removed
+Filas ocultas por el filtro: {0}	Rows hidden by the filter: {0}
+(Vacías)	(Blanks)
+Quitar filtro	Clear filter
+Opciones de columna…	Column options…
+Vaciar celda	Clear cell
+La hoja no puede ser más pequeña que sus datos	The sheet can't be smaller than its data
+Tiene que quedar al menos una hoja visible	At least one sheet must stay visible
+Tiene que quedar al menos una columna visible	At least one column must stay visible
+Elegir de la lista (Alt+↓)	Pick from the list (Alt+↓)
+Panel lateral: hojas, tabla de datos y opciones de la hoja	Side panel: sheets, data table and sheet options
+Ocultar columnas	Hide columns
+Mostrar columnas ocultas	Show hidden columns
+Mostrar {0} columnas ocultas	Show hidden columns ({0})
+Opciones de la tabla…	Table options…
+Convertir en tabla	Convert to table
+Convertir en tabla de datos	Convert to data table
+Parte de lo pegado quedaba fuera del tamaño fijo de la hoja y no se ha pegado	Part of the pasted data fell outside the sheet's fixed size and wasn't pasted
+Gestor de hojas	Sheet manager
+Color de la pestaña	Tab color
+Color de la hoja	Sheet color
+Ocultar hoja	Hide sheet
+Mostrar hoja	Show sheet
+Ver las hojas ocultas en el gestor de hojas	See hidden sheets in the sheet manager
+Ocultas: {0}	Hidden: {0}
+Hojas: {0}	Sheets: {0}
+Celdas: {0}	Cells: {0}
+Filas: {0}	Rows: {0}
+Visibles: {0}	Visible: {0}
+tabla {0}	table {0}
+{0}×{1} fija	fixed {0}×{1}
+Hojas	Sheets
+Buscar hoja…	Find sheet…
+Hoja oculta: haz clic para mostrarla y abrirla	Hidden sheet: click to show and open it
+Abrir hoja	Open sheet
+Más acciones	More actions
+Haz clic para abrir una hoja, doble clic para cambiarle el nombre y arrástrala para reordenarla. Solo se dibuja la hoja abierta; las demás esperan en memoria para que sus fórmulas sigan funcionando.	Click a sheet to open it, double-click to rename it and drag it to reorder. Only the open sheet is drawn; the others wait in memory so their formulas keep working.
+Mover arriba	Move up
+Mover abajo	Move down
+Tabla de datos	Data table
+Convierte tus datos en una tabla: cabecera con filtros, tipo y validación por columna, filas alternas, fila de totales y fórmulas que usan el nombre de la columna, como =SUMA(Ventas[Importe]). Cada hoja puede tener una tabla.	Turn your data into a table: header with filters, type and validation per column, banded rows, a totals row and formulas that use the column name, like =SUM(Sales[Amount]). Each sheet can have one table.
+Se usa la selección o, si solo hay una celda seleccionada, el bloque de datos que la rodea. La primera fila es la cabecera.	It uses the selection or, if only one cell is selected, the block of data around it. The first row is the header.
+Filas alternas	Banded rows
+Fila de totales	Totals row
+Añadir fila	Add row
+Convertir en rango	Convert to range
+Columnas ({0})	Columns ({0})
+Registro	Record
+Registro · fila {0}	Record · row {0}
+Selecciona una celda de la tabla para ver y editar su fila como un formulario.	Select a table cell to see and edit its row as a form.
+En las fórmulas: {0}[Columna] es toda la columna y [@Columna] el valor de la misma fila. Al guardar en .xlsx se convierten en referencias normales y la tabla se guarda como autofiltro, validación de datos y nombre definido, para que Excel la entienda.	In formulas: {0}[Column] is the whole column and [@Column] the value in the same row. When saving as .xlsx they become normal references and the table is saved as an AutoFilter, data validation and a defined name, so Excel understands it.
+Una opción por línea	One option per line
+La fórmula debe empezar por «=»	The formula must start with “=”
+Valores únicos	Unique values
+Marca en rojo los valores repetidos	Marks duplicate values in red
+Resaltar columna	Highlight column
+Sombrea toda la columna, por ejemplo la de importes	Shades the whole column, for example the amounts
+Fórmula de columna	Column formula
+A → Z	A → Z
+Z → A	Z → A
+Filtrar…	Filter…
+Fila anterior	Previous row
+Fila siguiente	Next row
+{0} celdas con datos · {1} fórmulas · {2} gráficos	{0} cells with data · {1} formulas · {2} charts
+Tamaño de la cuadrícula	Grid size
+Fijo	Fixed
+Filas	Rows
+Ajustar a los datos	Fit to data
+La hoja tiene un tamaño fijo y no crece al moverte: útil para plantillas, formularios e informes. Si insertas filas o columnas, crece; si las eliminas, encoge. En .xlsx se guarda como un nombre definido (AstroGrid).	The sheet has a fixed size and doesn't grow as you move: handy for templates, forms and reports. Inserting rows or columns grows it; deleting them shrinks it. In .xlsx it's saved as a defined name (AstroGrid).
+La hoja empieza con 100 filas y 26 columnas y crece sola cuando llegas al borde.	The sheet starts with 100 rows and 26 columns and grows on its own when you reach the edge.
+Mostrar cuadrícula	Show gridlines
+Inmovilizar primera fila	Freeze first row
+Inmovilizar primera columna	Freeze first column
+Convierte la selección en una tabla de datos con filtros, tipos de columna y totales	Turns the selection into a data table with filters, column types and totals
+Convertir en tabla / opciones de la tabla	Convert to table / table options
+Primero convierte tus datos en una tabla	First convert your data into a table
+Paneles	Panes
+Tamaño de hoja	Sheet size
+Tamaño automático o fijo de la cuadrícula	Automatic or fixed grid size
+Tamaño de la hoja (automático o fijo)	Sheet size (automatic or fixed)

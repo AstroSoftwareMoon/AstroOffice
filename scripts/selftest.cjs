@@ -32,7 +32,20 @@ const CHECKS = {
       const wb = await T.readXlsx(bytes);
       const f = wb.sheets[0].cells['9,1']?.v;
       if (f !== '=SUM(B4:B9)') throw new Error('Fórmula exportada inesperada: ' + f);
-      return `XLSX ${bytes.length} bytes · fórmula ${f} conservada`;
+      // Tabla de datos: referencias estructuradas, totales, filtro y vuelta por .xlsx
+      T.select(2, 0, 8, 3); T.createTable();
+      const tn = T.wb().sheets[0].table.name;
+      const hdr = T.val(2, 2);
+      T.type(2, 5, `=SUM(${tn}[${hdr}])`);
+      if (T.val(2, 5) !== T.val(9, 2)) throw new Error(`${tn}[${hdr}] = ${T.val(2, 5)}, esperado ${T.val(9, 2)}`);
+      T.setFooter(true); T.setColumn(0, { type: 'list', list: ['x'] }); T.setFilter(0, [T.val(3, 0)]);
+      if (T.hidden().length !== 1) throw new Error('El filtro no ocultó la fila');
+      const back = await T.readXlsx(await T.writeXlsx());
+      const t2 = back.sheets[0].table;
+      if (!t2 || t2.cols[0]?.type !== 'list') throw new Error('La tabla no volvió del .xlsx');
+      const fx = back.sheets[0].cells['2,5']?.v;
+      if (!/^=SUM\(\$C\$4:\$C\$9\)$/.test(fx)) throw new Error('Referencia estructurada exportada como ' + fx);
+      return `XLSX ${bytes.length} bytes · fórmula ${f} conservada · tabla ${tn} con filtro, totales y ${fx} en Excel`;
     });
   },
   slides: async (win) => {
