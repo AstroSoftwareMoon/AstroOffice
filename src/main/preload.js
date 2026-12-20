@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld('astro', {
     close: () => ipcRenderer.send('win:close'),
     fullscreen: (on) => ipcRenderer.send('win:fullscreen', !!on),
     onState: (cb) => on('win:state', cb),
+    // La app pregunta ella misma al cerrar con cambios (Guardar / No guardar / Cancelar)
+    setCloseGuard: (on) => ipcRenderer.send('win:close-guard', !!on),
+    onCloseRequest: (cb) => on('win:close-request', cb),
+    forceClose: () => ipcRenderer.send('win:force-close'),
   },
   file: {
     open: (opts) => ipcRenderer.invoke('file:open', opts),

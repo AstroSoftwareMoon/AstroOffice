@@ -5,7 +5,8 @@ import PptxGenJS from 'pptxgenjs';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, popover, closePopover, contextMenu,
   menuPopover, colorPopover, commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText,
-  readImageFile, modKey, locale, translateDeep, translateHTML, isEN, getLang
+  readImageFile, modKey, locale, translateDeep, translateHTML, isEN, getLang,
+  startDocApp, recoveryAccess, settingsDialog
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { importPptx } from './pptx-import.js';
@@ -106,7 +107,7 @@ function renderEl(e, t, z, editable) {
 /* ============================================================ Layout */
 await initTheme('slides');
 const tb = Titlebar({
-  appId: 'slides', docName: meta.name,
+  appId: 'slides', docName: meta.name, onIcon: () => backstage.open('new'),
   onRename: (n) => { meta.name = n; setDirty(true); },
   quick: [
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -771,6 +772,13 @@ function deckCard(title, desc, themeId, kind) {
   return h('div', { class: 'tpl wide', onclick: async () => { if (!(await confirmDiscard())) return; backstage.close(); loadPres({ theme: themeId, slides: kind === 'blank' ? [newSlide('title')] : sampleDeck(kind) }, kind === 'blank' ? _t('Sin título') : _t(title)); } },
     h('div', { class: 'thumb', style: { position: 'relative' } }, node), h('div', { class: 'name' }, title), h('div', { class: 'desc' }, desc));
 }
+// Copia automática de los cambios sin guardar
+const RECOVERY = {
+  key: 'slides-recovery', recoveryKey: 'slides-recovery',
+  isValid: (r) => !!r?.pres?.slides,
+  restore: (r) => { backstage.close(); loadPres(r.pres, r.name); setDirty(true); },
+};
+function openSettings() { backstage.close(); settingsDialog({ appId: 'slides', ribbon }); }
 function backstageSections() {
   return [
     { id: 'new', label: 'Nuevo', icon: 'file-plus', render: (main) => {
@@ -783,7 +791,7 @@ function backstageSections() {
       main.querySelectorAll('.tpl .thumb').forEach((t) => (t.style.aspectRatio = '16/9'));
     } },
     { id: 'open', label: 'Abrir', icon: 'folder-open', action: openDialog },
-    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('slides', openPath) },
+    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('slides', openPath, recoveryAccess(() => RECOVERY)) },
     { id: 'save', label: 'Guardar', icon: 'save', action: save },
     { id: 'saveas', label: 'Guardar como', icon: 'save-all', action: () => saveAs('asl') },
     { id: 'export', label: 'Exportar', icon: 'share', render: (main) => main.append(h('h1', {}, 'Exportar'), h('div', { class: 'sub' }, 'Comparte tu presentación en otros formatos.'), h('div', { class: 'export-grid' },
@@ -791,6 +799,7 @@ function backstageSections() {
       exportCard({ icon: 'file-text', title: 'PDF', desc: 'Una página por diapositiva, en alta calidad.', color: 'linear-gradient(135deg,#ef4444,#b91c1c)', onClick: exportPDF }))) },
     { id: 'present', label: 'Presentar', icon: 'play', action: () => startShow(0) },
     '-',
+    { id: 'options', label: 'Opciones', icon: 'settings', action: openSettings },
     { id: 'about', label: 'Acerca de', icon: 'info', action: () => aboutDialog('slides') },
   ];
 }
@@ -813,6 +822,7 @@ function openPalette() {
     ...Object.entries(THEMES).map(([k, t]) => ({ label: 'Tema: ' + t.name, icon: 'palette', run: () => setTheme(k) })),
     { label: 'Duplicar diapositiva', icon: 'copy-plus', run: duplicateSlide },
     { label: 'Cambiar tema claro/oscuro de la app', icon: 'sun-moon', run: cycleTheme },
+    { label: 'Opciones', icon: 'settings', run: openSettings },
     { label: 'Acerca de AstroSlides', icon: 'info', run: () => aboutDialog('slides') },
   ]);
 }
@@ -858,14 +868,8 @@ else loadPres({ theme: 'minimal', slides: [newSlide('title')] }, _t('Sin título
 fitStage();
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
-else {
-  const rec = await astro.store.get('slides-recovery');
-  if (rec?.pres) {
-    const ok = await modal({ title: 'Recuperar presentación', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}. ¿Quieres recuperarla?`),
-      actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
-    if (ok) { loadPres(rec.pres, rec.name); setDirty(true); } else astro.store.set('slides-recovery', null);
-  } else backstage.open('new');
-}
+// Sin diálogo de recuperación al abrir: ver startDocApp (shared/ui.js)
+await startDocApp({ ribbon, backstage, isDirty: () => dirty, getName: () => meta.name, save, skipStart: !!pendingPath, ...RECOVERY });
 void askText;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
-globalThis.__astroTest = { toPptx, importPptx, openFile, serialize: () => JSON.stringify(pres) };
+globalThis.__astroTest = { toPptx, importPptx, openFile, serialize: () => JSON.stringify(pres), markDirty: () => setDirty(true), isDirty: () => dirty };

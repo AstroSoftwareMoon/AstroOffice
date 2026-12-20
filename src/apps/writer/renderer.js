@@ -6,7 +6,8 @@ import mammoth from 'mammoth/mammoth.browser.js';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, popover, closePopover,
   commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML,
-  readImageFile, menuPopover, appIconURL, modKey, locale, translateDeep, translateHTML, isEN, getLang
+  readImageFile, menuPopover, appIconURL, modKey, locale, translateDeep, translateHTML, isEN, getLang,
+  startDocApp, recoveryAccess, settingsDialog
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import { TEMPLATES, DOC_THEMES } from './templates.js';
@@ -31,7 +32,7 @@ document.head.append(h('style', {}, DOC_CSS));
 await initTheme('writer');
 
 const tb = Titlebar({
-  appId: 'writer', docName: doc.name,
+  appId: 'writer', docName: doc.name, onIcon: () => backstage.open('new'),
   onRename: (n) => { doc.name = n; setDirty(true); },
   quick: [
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -832,6 +833,13 @@ async function newFromTemplate(t) {
 }
 
 /* ============================================================ Backstage */
+// Copia automática de los cambios sin guardar
+const RECOVERY = {
+  key: 'writer-recovery', recoveryKey: 'writer-recovery',
+  isValid: (r) => !!r?.html && r.html.length > 20,
+  restore: (r) => { backstage.close(); setContent(r.html, r.page, r.name); setDirty(true); },
+};
+function openSettings() { backstage.close(); settingsDialog({ appId: 'writer', ribbon }); }
 function backstageSections() {
   const formats = (exportOnly) => [
     { fmt: 'awd', icon: 'file-pen-line', title: 'Documento AstroWriter (.awd)', desc: 'Conserva todo: temas, página y formato.' },
@@ -851,13 +859,14 @@ function backstageSections() {
         })));
     } },
     { id: 'open', label: 'Abrir', icon: 'folder-open', action: openDialog },
-    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('writer', openPath) },
+    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('writer', openPath, recoveryAccess(() => RECOVERY)) },
     { id: 'save', label: 'Guardar', icon: 'save', action: save },
     { id: 'saveas', label: 'Guardar como', icon: 'save-all', render: (main) => main.append(h('h1', {}, 'Guardar como'), h('div', { class: 'sub' }, 'Elige el formato del archivo.'), h('div', { class: 'export-grid' }, formats(false))) },
     { id: 'export', label: 'Exportar', icon: 'share', render: (main) => main.append(h('h1', {}, 'Exportar'), h('div', { class: 'sub' }, 'Crea una copia en otro formato sin cambiar el documento actual.'),
       h('div', { class: 'export-grid' }, exportCard({ icon: 'file-text', title: 'PDF', desc: 'Diseño fijo, perfecto para imprimir o enviar.', color: 'linear-gradient(135deg,#ef4444,#b91c1c)', onClick: exportPDF }), formats(true))) },
     { id: 'print', label: 'Imprimir', icon: 'printer', action: () => setTimeout(() => window.print(), 50) },
     '-',
+    { id: 'options', label: 'Opciones', icon: 'settings', action: openSettings },
     { id: 'about', label: 'Acerca de', icon: 'info', action: () => aboutDialog('writer') },
   ];
 }
@@ -887,6 +896,7 @@ function openPalette() {
     { label: 'Mostrar/ocultar esquema', icon: 'panel-left', run: toggleSidebar },
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', run: cycleTheme },
     ...Object.entries(DOC_THEMES).map(([id, t]) => ({ label: `Tema del documento: ${t.name}`, icon: 'palette', keywords: 'diseño', run: () => { doc.page.theme = id; applyPage(); setDirty(true); } })),
+    { label: 'Opciones', icon: 'settings', run: openSettings },
     { label: 'Acerca de AstroWriter', icon: 'info', run: () => aboutDialog('writer') },
   ]);
 }
@@ -914,19 +924,9 @@ setInterval(() => { if (dirty) astro.store.set('writer-recovery', { html: cleanH
 setContent(TEMPLATES[0].html(), defaultPage(), _t('Sin título'));
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
-else {
-  const rec = await astro.store.get('writer-recovery');
-  if (rec?.html && rec.html.length > 20) {
-    const ok = await modal({ title: 'Recuperar documento', icon: 'life-buoy',
-      body: h('div', {}, h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}.`), h('p', {}, '¿Quieres recuperarla?')),
-      actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
-    if (ok) { setContent(rec.html, rec.page, rec.name); setDirty(true); }
-    else astro.store.set('writer-recovery', null);
-  } else {
-    backstage.open('new');
-  }
-}
+// Sin diálogo de recuperación al abrir: ver startDocApp (shared/ui.js)
+await startDocApp({ ribbon, backstage, isDirty: () => dirty, getName: () => doc.name, save, skipStart: !!pendingPath, ...RECOVERY });
 ribbon.update();
 void appIconURL;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
-globalThis.__astroTest = { serialize, openFile };
+globalThis.__astroTest = { serialize, openFile, markDirty: () => setDirty(true), isDirty: () => dirty, ribbonCollapsed: () => ribbon.el.classList.contains('collapsed') };

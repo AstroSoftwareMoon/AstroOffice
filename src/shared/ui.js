@@ -78,18 +78,21 @@ export async function cycleTheme() {
 }
 
 /* ------------------------------------------------------------- Title bar */
-export function Titlebar({ appId, docName = t('Sin título'), onRename, quick = [], right = [] }) {
+export function Titlebar({ appId, docName = t('Sin título'), onRename, quick = [], right = [], onIcon }) {
   const app = APPS[appId];
   const input = h('input', { value: docName, spellcheck: false, title: 'Cambiar nombre del documento' });
   input.addEventListener('change', () => onRename && onRename(input.value.trim() || t('Sin título')));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
   const maxBtn = h('button', { title: 'Maximizar', onclick: () => astro.win.toggleMaximize() }, icon('square'));
   const el = h('header', { class: 'titlebar' },
-    h('div', { class: 'app-badge' }, h('img', { src: appIconURL(appId), alt: '' })),
+    // Con onIcon, el icono de la app abre el menú Archivo (como el botón «Archivo» de la cinta)
+    onIcon ? h('button', { class: 'app-badge as-btn', title: 'Menú Archivo: nuevo, abrir, guardar, opciones…', onclick: onIcon }, h('img', { src: appIconURL(appId), alt: '' }))
+      : h('div', { class: 'app-badge' }, h('img', { src: appIconURL(appId), alt: '' })),
     h('span', { class: 'tb-name' }, app.name),
     quick.length ? h('div', { class: 'tb-sep' }) : null,
     h('div', { class: 'tb-quick no-drag' }, quick.map((q) => iconButton(q))),
     h('div', { class: 'doc-title no-drag' }, h('span', { class: 'dirty-dot', title: 'Cambios sin guardar' }), input),
+    h('div', { class: 'tb-tabs no-drag' }),
     h('div', { class: 'tb-right' },
       ...right.map((q) => iconButton(q)),
       h('div', { class: 'win-ctrls' },
@@ -104,7 +107,68 @@ export function Titlebar({ appId, docName = t('Sin título'), onRename, quick = 
     el,
     setName(n) { input.value = n; },
     setDirty(d) { el.classList.toggle('dirty', !!d); },
+    // Pestañas de documentos en el centro de la barra de título (sustituyen al nombre mientras haya 2 o más)
+    setTabs(nodes) { const box = el.querySelector('.tb-tabs'); box.replaceChildren(...(nodes || [])); el.classList.toggle('has-tabs', !!nodes?.length); },
   };
+}
+
+/* ------------------------------------------- Cambios sin guardar al cerrar
+   Devuelve 'save', 'discard' o 'cancel'.                                    */
+export async function askSaveChanges(name) {
+  const r = await modal({ title: 'Cambios sin guardar', icon: 'triangle-alert',
+    body: h('p', { style: { margin: 0 } }, t('¿Quieres guardar los cambios de «{0}» antes de cerrarlo?', name)),
+    actions: [{ label: 'Cancelar', value: 'cancel' }, { label: 'No guardar', value: 'discard' }, { label: 'Guardar', primary: true, value: 'save' }] });
+  return r || 'cancel';
+}
+
+/* ------------------------------------------------- Copia de recuperación
+   Barra discreta (no bloquea) para ofrecer la versión sin guardar tras un
+   cierre inesperado. Solo se ofrece una vez; después sigue en «Recientes».  */
+export function recoveryBar({ name, time, onRestore, onDiscard }) {
+  const bar = h('div', { class: 'recovery-bar' },
+    icon('life-buoy'),
+    h('span', { class: 'rb-text' }, t('La app se cerró con cambios sin guardar en «{0}» ({1}).', name, new Date(time).toLocaleString(locale()))),
+    h('button', { class: 'btn primary', onclick: () => { bar.remove(); onRestore(); } }, 'Recuperar'),
+    h('button', { class: 'btn outline', onclick: () => { bar.remove(); onDiscard(); } }, 'Descartar'),
+    h('button', { class: 'icon-btn', title: 'Ahora no (seguirá en Archivo → Recientes)', onclick: () => bar.remove() }, icon('x')));
+  return bar;
+}
+
+/* ----------------------------------------------- Opciones de cada app
+   Se guardan en la propia app (astro.store, clave «prefs").                */
+export async function getPrefs(defaults = {}) { return { startup: 'start', ribbon: 'full', ...defaults, ...((await astro.store.get('prefs')) || {}) }; }
+export async function setPref(k, v) { const p = (await astro.store.get('prefs')) || {}; p[k] = v; await astro.store.set('prefs', p); }
+const segCtl = (options, value, onPick) => {
+  const box = h('div', { class: 'set-seg' });
+  for (const [v, label] of options) {
+    box.append(h('button', { class: v === value ? 'on' : '', onclick: (e) => { box.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); onPick(v); } }, label));
+  }
+  return box;
+};
+export const settingRow = (label, desc, ctl) => h('div', { class: 'set-row' }, h('div', { class: 'set-txt' }, h('b', {}, label), desc ? h('small', {}, desc) : null), ctl);
+export const settingSwitch = (checked, onChange) => {
+  const cb = h('input', { type: 'checkbox', class: 'set-switch' }); cb.checked = !!checked;
+  cb.addEventListener('change', () => onChange(cb.checked));
+  return cb;
+};
+export const settingSeg = segCtl;
+// sections: [{ title, rows: [settingRow(...)] }] con las opciones propias de la app
+export async function settingsDialog({ appId, ribbon, startup = true, sections = [] }) {
+  const p = await getPrefs();
+  const theme = (await astro.store.get('theme')) || 'system';
+  const langNames = { auto: 'Automático', es: 'Español', en: 'English' };
+  const general = [
+    settingRow('Tema', 'Claro, oscuro o el mismo que tu sistema.', segCtl([['system', 'Sistema'], ['light', 'Claro'], ['dark', 'Oscuro']], theme, async (v) => { await astro.store.set('theme', v); applyTheme(v); })),
+    settingRow('Idioma', 'Común a todas las apps de AstroOffice.', h('button', { class: 'btn outline', onclick: () => languageDialog() }, icon('languages'), h('span', { 'data-i18n-skip': '' }, t(langNames[astro.lang?.pref || 'auto'])))),
+  ];
+  if (startup) general.push(settingRow('Al abrir la app', 'Mostrar las plantillas o empezar directamente con un documento en blanco.', segCtl([['start', 'Plantillas'], ['blank', 'Documento en blanco']], p.startup, (v) => setPref('startup', v))));
+  if (ribbon) general.push(settingRow('Cinta de opciones', 'Contraída deja más espacio: al hacer clic en una pestaña se despliega.', segCtl([['full', 'Visible'], ['collapsed', 'Contraída']], p.ribbon, (v) => { setPref('ribbon', v); ribbon.el.classList.toggle('collapsed', v === 'collapsed'); })));
+  const block = (title, rows) => h('div', { class: 'set-block' }, h('div', { class: 'set-h' }, title), ...rows);
+  const body = h('div', { class: 'set-list' },
+    block('General', general),
+    ...sections.map((sec) => block(sec.title, sec.rows)),
+    block('Copias de seguridad', [h('p', { class: 'set-note' }, t('{0} guarda cada pocos segundos una copia de los cambios sin guardar. Si la app se cierra de forma inesperada, te la ofrecerá al volver a abrirla; también la encontrarás en Archivo → Recientes.', APPS[appId].name))]));
+  await modal({ title: 'Opciones', icon: 'settings', body, cls: 'settings-modal', actions: [{ label: 'Cerrar', primary: true, value: true }] });
 }
 
 export function iconButton({ icon: ic, title, onClick, id, cls = '' }) {
@@ -415,9 +479,20 @@ export function Backstage({ sections, initial }) {
   return api;
 }
 
-export function recentSection(appId, openPath) {
+// recovery (opcional): { get: async () => ({ name, time }) | null, restore, discard }
+export function recentSection(appId, openPath, recovery) {
   return async (main) => {
     main.append(h('h1', {}, 'Recientes'), h('div', { class: 'sub' }, 'Retoma tu trabajo donde lo dejaste.'));
+    const rec = recovery ? await recovery.get() : null;
+    if (rec) {
+      const card = h('div', { class: 'recent-item recovery-item' },
+        h('span', { class: 'ri-ico' }, icon('life-buoy')),
+        h('div', {}, h('div', { style: { fontWeight: 600 } }, t('Versión sin guardar: «{0}»', rec.name)), h('div', { class: 'ri-path' }, t('Copia automática del {0}', new Date(rec.time).toLocaleString(locale())))),
+        h('div', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } },
+          h('button', { class: 'btn primary', onclick: (e) => { e.stopPropagation(); recovery.restore(); } }, 'Recuperar'),
+          h('button', { class: 'btn outline', onclick: async (e) => { e.stopPropagation(); await recovery.discard(); card.remove(); } }, 'Borrar copia')));
+      main.append(card);
+    }
     const list = (await astro.recent.list()) || [];
     if (!list.length) { main.append(h('div', { class: 'empty' }, icon('clock'), 'Todavía no hay archivos recientes.')); return; }
     const box = h('div', { class: 'recent-list' });
@@ -473,4 +548,53 @@ export function readImageFile() {
     };
     inp.click();
   });
+}
+
+/* -------------------------------------- Arranque y cierre de apps de documentos
+   Común a AstroWriter, AstroSheets y AstroSlides:
+   · Al cerrar con cambios pregunta Guardar / No guardar / Cancelar.
+   · Al abrir NO bloquea con un diálogo de recuperación: si la app se cerró de forma
+     inesperada ofrece la copia una vez en una barra discreta; si el usuario eligió
+     «No guardar», la copia no se ofrece (sigue disponible en Archivo → Recientes).   */
+export async function markRecoveryDiscarded(key) {
+  const rec = await astro.store.get(key);
+  if (rec && typeof rec === 'object') await astro.store.set(key, { ...rec, discarded: true });
+}
+// cfg: { key, isValid, restore } o una función que lo devuelve (por si aún no está definido)
+export function recoveryAccess(cfg) {
+  const c = () => (typeof cfg === 'function' ? cfg() : cfg);
+  return {
+    get: async () => { const r = await astro.store.get(c().key); return r && c().isValid(r) ? r : null; },
+    restore: async () => { const r = await astro.store.get(c().key); if (r && c().isValid(r)) c().restore(r); },
+    discard: () => astro.store.set(c().key, null),
+  };
+}
+// confirmClose (opcional): función propia que devuelve true si se puede cerrar (p. ej. con varias pestañas)
+export async function startDocApp({ ribbon, backstage, isDirty, getName, save, recoveryKey, isValid, restore, confirmClose, skipStart = false }) {
+  const prefs = await getPrefs();
+  if (prefs.ribbon === 'collapsed') ribbon.el.classList.add('collapsed');
+  astro.win.setCloseGuard?.(true);
+  let asking = false;
+  astro.win.onCloseRequest?.(async () => {
+    if (asking) return;
+    asking = true;
+    try {
+      let ok;
+      if (confirmClose) ok = await confirmClose();
+      else if (!isDirty()) ok = true;
+      else {
+        const r = await askSaveChanges(getName());
+        if (r === 'save') { await save(); ok = !isDirty(); } else if (r === 'discard') { await markRecoveryDiscarded(recoveryKey); ok = true; } else ok = false;
+      }
+      if (ok) astro.win.forceClose();
+    } finally { asking = false; }
+  });
+  const rec = await astro.store.get(recoveryKey);
+  if (rec && isValid(rec) && !rec.discarded && !rec.notified) {
+    await astro.store.set(recoveryKey, { ...rec, notified: true });
+    ribbon.el.after(recoveryBar({ name: rec.name, time: rec.time, onRestore: () => restore(rec), onDiscard: () => astro.store.set(recoveryKey, null) }));
+    return 'recovery';
+  }
+  if (!skipStart && prefs.startup !== 'blank') backstage.open('new');
+  return prefs.startup;
 }

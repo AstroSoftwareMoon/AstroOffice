@@ -337,3 +337,50 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .lang-txt { display: flex; flex-direction: column; gap: 2px; }
 .lang-txt small { color: var(--text-3); font-size: 12px; }
 .lang-note { margin: 6px 2px 0; color: var(--text-3); font-size: 12.5px; line-height: 1.45; }
+
+/* Icono de la app como botón «Archivo» */
+.app-badge.as-btn { padding: 0; border: 0; background: none; cursor: pointer; position: relative; transition: transform .12s, box-shadow .12s; }
+.app-badge.as-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px var(--accent-soft); }
+.app-badge.as-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Pestañas de documentos en la barra de título */
+.tb-tabs { display: none; align-items: center; gap: 2px; min-width: 0; max-width: 62%; overflow-x: auto; scrollbar-width: none; }
+.tb-tabs::-webkit-scrollbar { display: none; }
+.titlebar.has-tabs .doc-title { display: none; }
+/* Ocupan solo el hueco entre los botones de la izquierda y los de la derecha; si no caben, se desplazan */
+.titlebar.has-tabs .tb-tabs { display: flex; flex: 1; min-width: 0; max-width: none; justify-content: safe center; margin: 0 8px; }
+.titlebar.has-tabs .tb-right { margin-left: 0; }
+.doc-tab { display: flex; align-items: center; gap: 6px; height: 28px; max-width: 200px; min-width: 84px; flex: 0 1 auto; padding: 0 6px 0 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-2); font: 600 12.5px 'Inter Variable', sans-serif; cursor: pointer; flex: none; }
+.doc-tab:hover { background: var(--surface-3); }
+.doc-tab.active { background: var(--surface); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.doc-tab .dt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.doc-tab .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex: none; }
+.doc-tab .dt-close { width: 18px; height: 18px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--text-3); flex: none; }
+.doc-tab .dt-close:hover { background: var(--surface-3); color: var(--text); }
+.doc-tab .dt-close svg { width: 12px; height: 12px; }
+.doc-tab-add { width: 26px; height: 26px; flex: none; }
+
+/* Copia de recuperación (barra discreta) */
+.recovery-bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-bottom: 1px solid var(--border); color: var(--text); font-size: 13px; flex: none; }
+.recovery-bar > svg { color: var(--accent); flex: none; }
+.recovery-bar .rb-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recovery-bar .btn { height: 28px; flex: none; }
+.recovery-item { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); margin-bottom: 12px; }
+
+/* Opciones */
+.settings-modal { width: min(620px, calc(100vw - 40px)); }
+.set-list { display: grid; gap: 16px; }
+.set-block { display: grid; gap: 2px; }
+.set-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+.set-row { display: flex; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.set-row:last-child { border-bottom: 0; }
+.set-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.set-txt b { color: var(--text); font-weight: 600; font-size: 13.5px; }
+.set-txt small { color: var(--text-3); font-size: 12px; line-height: 1.4; }
+.set-row > .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; overflow: hidden; white-space: nowrap; line-height: 1; }
+.set-seg { display: flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; flex: none; }
+.set-seg button { height: 30px; padding: 0 12px; border: 0; background: var(--surface-2); color: var(--text-2); font: 600 12.5px 'Inter Variable', sans-serif; cursor: pointer; white-space: nowrap; }
+.set-seg button + button { border-left: 1px solid var(--border); }
+.set-seg button.on { background: var(--accent-soft); color: var(--accent); }
+.set-switch { width: 36px; height: 20px; flex: none; accent-color: var(--accent); cursor: pointer; }
+.set-note { margin: 0; color: var(--text-3); font-size: 12.5px; line-height: 1.45; }

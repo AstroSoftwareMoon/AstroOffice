@@ -61,6 +61,10 @@ function createAstroApp(cfg) {
   let win = null;
   let dirty = false;
   let pending = null;
+  // Si la interfaz se encarga de preguntar al cerrar (Guardar / No guardar / Cancelar), lo hace ella.
+  let closeGuard = false;
+  let allowClose = false;
+  let unresponsive = false;
 
   const fileFromArgv = (argv) => argv.slice(1).find((a) => {
     if (!a || a.startsWith('-')) return false;
@@ -146,11 +150,15 @@ function createAstroApp(cfg) {
       Menu.buildFromTemplate(items).popup({ window: win });
     });
 
+    win.on('unresponsive', () => { unresponsive = true; });
+    win.on('responsive', () => { unresponsive = false; });
     win.on('close', (e) => {
       store.set('_bounds', { ...win.getNormalBounds(), maximized: win.isMaximized() });
       store.flush();
-      if (!dirty) return;
+      if (!dirty || allowClose) return;
+      if (closeGuard && !unresponsive && !win.webContents.isCrashed()) { e.preventDefault(); win.webContents.send('win:close-request'); return; }
       if (!confirmDiscard()) e.preventDefault();
+      else markRecoveryDiscarded();
     });
     win.on('closed', () => { win = null; });
   }
@@ -159,6 +167,12 @@ function createAstroApp(cfg) {
     type: 'warning', buttons: [t('Salir sin guardar'), t('Cancelar')], defaultId: 1, cancelId: 1,
     title: name, message: t('Hay cambios sin guardar.'), detail: t('¿Quieres cerrar de todos modos? Los cambios se perderán.'),
   }) === 0;
+  // «Salir sin guardar» es una decisión del usuario: la copia de recuperación se conserva por si acaso,
+  // pero ya no se ofrece al abrir la app (sigue en Archivo → Recientes).
+  const markRecoveryDiscarded = () => {
+    const k = `${id}-recovery`; const rec = store.get(k);
+    if (rec && typeof rec === 'object') { store.set(k, { ...rec, discarded: true }); store.flush(); }
+  };
   const fromWin = (e) => e.sender === win?.webContents;
   // Los textos de los diálogos nativos llegan en español desde la interfaz: se traducen aquí.
   const trFilters = (f) => f?.map((x) => ({ ...x, name: t(x.name) }));
@@ -166,6 +180,7 @@ function createAstroApp(cfg) {
   ipcMain.on('app:relaunch', (e) => {
     if (!fromWin(e)) return;
     if (dirty && !confirmDiscard()) return;
+    if (dirty) markRecoveryDiscarded();
     dirty = false;
     // En un AppImage hay que relanzar el propio AppImage (el ejecutable interno deja de existir al salir).
     app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE, args: process.argv.slice(1) } : undefined);
@@ -177,6 +192,8 @@ function createAstroApp(cfg) {
   ipcMain.on('win:minimize', (e) => fromWin(e) && win.minimize());
   ipcMain.on('win:toggle-maximize', (e) => fromWin(e) && (win.isMaximized() ? win.unmaximize() : win.maximize()));
   ipcMain.on('win:close', (e) => fromWin(e) && win.close());
+  ipcMain.on('win:close-guard', (e, on) => { if (fromWin(e)) closeGuard = !!on; });
+  ipcMain.on('win:force-close', (e) => { if (fromWin(e)) { allowClose = true; win.close(); } });
   ipcMain.on('win:fullscreen', (e, on) => fromWin(e) && win.setFullScreen(!!on));
   ipcMain.on('doc:dirty', (e, d) => { if (fromWin(e)) { dirty = !!d; win.setDocumentEdited?.(dirty); } });
   ipcMain.on('shell:open-external', (e, url) => { if (fromWin(e) && /^(https:\/\/|mailto:|tel:)/i.test(String(url))) shell.openExternal(url); });

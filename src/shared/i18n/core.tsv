@@ -296,3 +296,31 @@ Guarda contraseñas, tarjetas, redes Wi-Fi y notas privadas cifradas con AES-256
 Gestor de contraseñas	Password manager
 Chat con inteligencia artificial privado: descarga modelos que funcionan sin internet en tu propio equipo (te recomienda los adecuados para tu PC) o conecta tu clave de OpenAI, Anthropic, Google y otros.	Private AI chat: download models that run offline on your own computer (it recommends the right ones for your PC) or connect your OpenAI, Anthropic, Google and other keys.
 Asistente de IA	AI assistant
+# Opciones, pestañas y recuperación (issue #3)
+Menú Archivo: nuevo, abrir, guardar, opciones…	File menu: new, open, save, options…
+¿Quieres guardar los cambios de «{0}» antes de cerrarlo?	Do you want to save the changes to “{0}” before closing it?
+No guardar	Don't save
+La app se cerró con cambios sin guardar en «{0}» ({1}).	The app closed with unsaved changes in “{0}” ({1}).
+Ahora no (seguirá en Archivo → Recientes)	Not now (it stays in File → Recent)
+Claro, oscuro o el mismo que tu sistema.	Light, dark or the same as your system.
+Sistema	System
+Claro	Light
+Oscuro	Dark
+Idioma	Language
+Común a todas las apps de AstroOffice.	Shared by all AstroOffice apps.
+Al abrir la app	When the app opens
+Mostrar las plantillas o empezar directamente con un documento en blanco.	Show the templates or start right away with a blank document.
+Cinta de opciones	Ribbon
+Contraída deja más espacio: al hacer clic en una pestaña se despliega.	Collapsed leaves more room: clicking a tab expands it.
+Visible	Visible
+Contraída	Collapsed
+Copias de seguridad	Backups
+{0} guarda cada pocos segundos una copia de los cambios sin guardar. Si la app se cierra de forma inesperada, te la ofrecerá al volver a abrirla; también la encontrarás en Archivo → Recientes.	{0} keeps a copy of unsaved changes every few seconds. If the app closes unexpectedly, it offers it the next time you open it; you'll also find it in File → Recent.
+Versión sin guardar: «{0}»	Unsaved version: “{0}”
+Copia automática del {0}	Automatic copy from {0}
+Borrar copia	Delete copy
+«{0}» ya estaba abierto	“{0}” was already open
+Nuevo libro en otra pestaña	New workbook in another tab
+Abrir archivos en pestañas	Open files in tabs
+Cada libro en su pestaña. Si lo desactivas, abrir un archivo sustituye al libro actual (como antes).	Each workbook in its own tab. If you turn it off, opening a file replaces the current workbook (as before).
+Hojas, tabla de datos y opciones de la hoja (también con el botón de la barra de estado).	Sheets, data table and sheet options (also from the status bar button).
