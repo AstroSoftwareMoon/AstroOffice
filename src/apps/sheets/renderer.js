@@ -4,7 +4,8 @@ import ExcelJS from 'exceljs/dist/exceljs.min.js';
 import { Chart, registerables } from 'chart.js';
 import {
   h, icon, Titlebar, Ribbon, Backstage, initTheme, cycleTheme, toast, modal, askText, confirmDialog, contextMenu, menuPopover, popover, closePopover, colorPopover,
-  commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, modKey, locale, translateDeep, translateHTML, isEN, getLang
+  commandPalette, aboutDialog, recentSection, exportCard, enableFileDrop, debounce, fileBase, extOf, decodeText, escapeHTML, modKey, locale, translateDeep, translateHTML, isEN, getLang,
+  askSaveChanges, startDocApp, recoveryAccess, settingsDialog, settingRow, settingSwitch, getPrefs, setPref, markRecoveryDiscarded
 } from '../../shared/ui.js';
 import { astro } from '../../shared/bridge.js';
 import {
@@ -607,7 +608,7 @@ function display(v, st = {}) {
 /* ============================================================ Layout */
 await initTheme('sheets');
 const tb = Titlebar({
-  appId: 'sheets', docName: meta.name,
+  appId: 'sheets', docName: meta.name, onIcon: () => backstage.open('new'),
   onRename: (n) => { meta.name = n; setDirty(true); },
   quick: [
     { icon: 'save', title: `Guardar (${modKey()}+S)`, onClick: () => save() },
@@ -2287,31 +2288,40 @@ function toCSV() {
   }
   return rows.join('\r\n');
 }
+// Lee el archivo sin tocar el libro abierto: [libro, nombre, ruta, formato]
+async function parseFile(f) {
+  const ext = extOf(f.name);
+  if (ext === 'asx') {
+    const j = JSON.parse(decodeText(f.data));
+    if (j.format !== 'astro-sheets') throw new Error('No es un libro de AstroSheets');
+    return [{ sheets: j.sheets, active: j.active || 0 }, fileBase(f.name), f.path, 'asx'];
+  }
+  if (ext === 'xlsx') return [await readXlsx(f.data), fileBase(f.name), f.path, 'xlsx'];
+  if (['csv', 'tsv', 'txt'].includes(ext)) {
+    const s = newSheet(fileBase(f.name).slice(0, 30));
+    const rows = parseDelimited(decodeText(f.data).replace(/^﻿/, ''), ext === 'tsv' ? '\t' : null);
+    rows.forEach((row, r) => row.forEach((v, c) => { if (v !== '') s.cells[key(r, c)] = { v }; }));
+    return [{ sheets: [s], active: 0 }, fileBase(f.name), ext === 'csv' ? f.path : null, 'csv'];
+  }
+  throw new Error('Formato no compatible: .' + ext);
+}
 async function openFile(f) {
   if (!f) return;
-  const ext = extOf(f.name);
-  try {
-    if (ext === 'asx') {
-      const j = JSON.parse(decodeText(f.data));
-      if (j.format !== 'astro-sheets') throw new Error('No es un libro de AstroSheets');
-      loadWorkbook({ sheets: j.sheets, active: j.active || 0 }, fileBase(f.name), f.path, 'asx');
-    } else if (ext === 'xlsx') {
-      loadWorkbook(await readXlsx(f.data), fileBase(f.name), f.path, 'xlsx');
-    } else if (['csv', 'tsv', 'txt'].includes(ext)) {
-      const s = newSheet(fileBase(f.name).slice(0, 30));
-      const rows = parseDelimited(decodeText(f.data).replace(/^﻿/, ''), ext === 'tsv' ? '\t' : null);
-      rows.forEach((row, r) => row.forEach((v, c) => { if (v !== '') s.cells[key(r, c)] = { v }; }));
-      loadWorkbook({ sheets: [s], active: 0 }, fileBase(f.name), ext === 'csv' ? f.path : null, 'csv');
-    } else throw new Error('Formato no compatible: .' + ext);
-    toast(`Abierto «${f.name}»`, 'ok', 'folder-open');
-  } catch (e) { toast('No se pudo abrir el archivo: ' + e.message, 'error'); }
+  // Si ya está abierto en otra pestaña, se va a esa pestaña
+  const already = f.path ? docs.findIndex((d, i) => (i === curDoc ? meta.path : d.meta?.path) === f.path) : -1;
+  if (already >= 0) { switchDoc(already); toast(_t('«{0}» ya estaba abierto', f.name), 'info', 'folder-open'); return; }
+  let parsed;
+  try { parsed = await parseFile(f); } catch (e) { toast('No se pudo abrir el archivo: ' + e.message, 'error'); return; }
+  if (!(await prepareSlot())) return;
+  loadWorkbook(...parsed);
+  toast(`Abierto «${f.name}»`, 'ok', 'folder-open');
 }
 async function confirmDiscard() {
   if (!dirty) return true;
   return confirmDialog('Cambios sin guardar', `«${meta.name}» tiene cambios sin guardar. ¿Quieres descartarlos?`, 'Descartar cambios', true);
 }
-async function openDialog() { if (!(await confirmDiscard())) return; openFile(await astro.file.open({ filters: OPEN_FILTERS })); }
-async function openPath(p) { backstage.close(); if (!(await confirmDiscard())) return; try { openFile(await astro.file.read(p)); } catch (e) { toast('No se pudo abrir: ' + e.message, 'error'); } }
+async function openDialog() { openFile(await astro.file.open({ filters: OPEN_FILTERS })); }
+async function openPath(p) { backstage.close(); try { openFile(await astro.file.read(p)); } catch (e) { toast('No se pudo abrir: ' + e.message, 'error'); } }
 async function serialize(fmt) {
   if (editing) commitEdit();
   if (fmt === 'asx') return JSON.stringify({ format: 'astro-sheets', version: 1, name: meta.name, active: wb.active, sheets: wb.sheets, savedAt: new Date().toISOString() });
@@ -2324,7 +2334,11 @@ async function saveAs(fmt = 'asx', { exportOnly = false, path = null } = {}) {
     const data = await serialize(fmt);
     const r = await astro.file.save({ path, defaultName: `${meta.name}.${fmt}`, filters: [FILTERS[fmt]], data, recent: !exportOnly });
     if (!r) return;
-    if (!exportOnly && fmt !== 'csv') { meta.path = r.path; meta.format = fmt; meta.name = fileBase(r.name); tb.setName(meta.name); setDirty(false); astro.store.set('sheets-recovery', null); }
+    if (!exportOnly && fmt !== 'csv') {
+      meta.path = r.path; meta.format = fmt; meta.name = fileBase(r.name); tb.setName(meta.name); setDirty(false);
+      // La copia de recuperación se borra cuando no queda ningún libro con cambios
+      if (!docs.some((_, i) => docDirty(i))) astro.store.set('sheets-recovery', null);
+    }
     if (fmt === 'csv' && wb.sheets.length > 1) toast('CSV guarda solo la hoja activa', 'info');
     toast(exportOnly ? `Exportado como ${FILTERS[fmt].name}` : `Guardado «${r.name}»`, 'ok', 'save');
   } catch (e) { toast('Error al guardar: ' + e.message, 'error'); }
@@ -2347,11 +2361,108 @@ async function exportPDF() {
   backstage.close(); buildPrint();
   try { const out = await astro.exportPDF({ defaultName: meta.name, landscape: true }); if (out) toast('PDF exportado correctamente', 'ok', 'file-text'); } catch (e) { toast('Error al exportar PDF: ' + e.message, 'error'); }
 }
-function setDirty(d) { dirty = d; tb.setDirty(d); astro.setDirty(d); document.title = `${d ? '● ' : ''}${meta.name} — AstroSheets`; }
+function setDirty(d) {
+  dirty = d; tb.setDirty(d);
+  astro.setDirty(d || docs.some((x, i) => i !== curDoc && x.dirty));
+  document.title = `${d ? '● ' : ''}${meta.name} — AstroSheets`;
+  renderDocTabs();
+}
 async function newFromTemplate(t) {
-  if (!(await confirmDiscard())) return;
+  if (!(await prepareSlot())) return;
   backstage.close();
   loadWorkbook(t.build(), t.id === 'blank' ? _t('Sin título') : _t(t.name));
+}
+
+/* ============================================================ Varios libros en pestañas
+   El libro activo vive en las variables de siempre (wb, meta, dirty, undoStack…);
+   los demás guardan aquí una foto de su estado. Las pestañas se ven en la barra de
+   título solo cuando hay dos libros o más.                                           */
+const docs = [{}];
+let curDoc = 0;
+let useTabs = true; // Opciones → «Abrir archivos en pestañas»
+const docDirty = (i) => (i === curDoc ? dirty : !!docs[i]?.dirty);
+const docName = (i) => (i === curDoc ? meta.name : docs[i]?.meta?.name || '');
+const docPath = (i) => (i === curDoc ? meta.path : docs[i]?.meta?.path);
+function captureDoc() {
+  if (editing) commitEdit();
+  docs[curDoc] = { wb, meta: { ...meta }, dirty, undo: undoStack, redo: redoStack, sel: { ...sel }, act: { ...act }, anchor: { ...anchor }, zoom, scroll: [wrap.scrollLeft, wrap.scrollTop], col: sideState.col };
+}
+function restoreDoc(d) {
+  if (editing) endEdit();
+  wb = d.wb; Object.assign(meta, d.meta);
+  undoStack = d.undo || []; redoStack = d.redo || [];
+  sel = d.sel || { r1: 0, c1: 0, r2: 0, c2: 0 }; act = d.act || { r: 0, c: 0 }; anchor = d.anchor || { r: 0, c: 0 };
+  clip = null; ants.style.display = 'none'; sideState.col = d.col ?? null;
+  recalc(); renderStructure(); setZoom(d.zoom || 1);
+  tb.setName(meta.name); setDirty(!!d.dirty);
+  wrap.scrollTo(d.scroll?.[0] || 0, d.scroll?.[1] || 0);
+  renderSide(true); ribbon.update();
+}
+function switchDoc(i) {
+  if (i === curDoc || !docs[i]) return;
+  captureDoc(); curDoc = i; restoreDoc(docs[i]);
+  wrap.focus({ preventScroll: true });
+}
+// Libro recién abierto y sin tocar: se puede sustituir sin abrir otra pestaña
+const isPristine = () => !dirty && !meta.path && wb.sheets.length === 1 && !Object.keys(wb.sheets[0].cells).length;
+// Dónde abrir un libro: en una pestaña nueva (o en la actual si está vacía). false si el usuario cancela.
+async function prepareSlot() {
+  if (useTabs && !isPristine()) { captureDoc(); docs.push({}); curDoc = docs.length - 1; return true; }
+  return confirmDiscard();
+}
+function newDoc() { if (isPristine()) return; captureDoc(); docs.push({}); curDoc = docs.length - 1; loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título')); }
+async function closeDoc(i) {
+  if (docDirty(i)) {
+    switchDoc(i);
+    const r = await askSaveChanges(meta.name);
+    if (r === 'cancel') return false;
+    if (r === 'save') { await save(); if (dirty) return false; }
+  }
+  if (docs.length === 1) { loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título')); return true; }
+  docs.splice(i, 1);
+  if (i === curDoc) { curDoc = Math.min(i, docs.length - 1); restoreDoc(docs[curDoc]); } else { if (i < curDoc) curDoc--; setDirty(dirty); }
+  return true;
+}
+// Al cerrar la ventana: pregunta por cada libro con cambios
+async function confirmCloseAll() {
+  for (let i = 0; i < docs.length; i++) {
+    if (!docDirty(i)) continue;
+    switchDoc(i);
+    const r = await askSaveChanges(meta.name);
+    if (r === 'cancel') return false;
+    if (r === 'save') { await save(); if (dirty) return false; }
+  }
+  await markRecoveryDiscarded('sheets-recovery');
+  return true;
+}
+function renderDocTabs() {
+  if (docs.length < 2) { tb.setTabs(null); return; }
+  tb.setTabs([...docs.map((_, i) => {
+    const el = h('div', { class: 'doc-tab' + (i === curDoc ? ' active' : ''), title: docPath(i) || docName(i), 'data-i18n-skip': '' },
+      docDirty(i) ? h('span', { class: 'dt-dot', title: _t('Cambios sin guardar') }) : null,
+      h('span', { class: 'dt-name' }, docName(i)),
+      h('span', { class: 'dt-close', title: _t('Cerrar'), onclick: (e) => { e.stopPropagation(); closeDoc(i); } }, icon('x')));
+    el.addEventListener('click', () => switchDoc(i));
+    el.addEventListener('auxclick', (e) => { if (e.button === 1) closeDoc(i); });
+    return el;
+  }), h('button', { class: 'icon-btn doc-tab-add', title: _t('Nuevo libro en otra pestaña'), onclick: newDoc }, icon('plus'))]);
+  tb.el.querySelector('.doc-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+// Copia automática de los cambios sin guardar (de todos los libros abiertos)
+const RECOVERY = {
+  key: 'sheets-recovery', recoveryKey: 'sheets-recovery',
+  isValid: (r) => !!(r?.wb || r?.docs?.length),
+  restore: async (r) => {
+    backstage.close();
+    for (const d of r.docs || [{ wb: r.wb, name: r.name }]) { if (!(await prepareSlot())) return; loadWorkbook(d.wb, d.name); setDirty(true); }
+  },
+};
+function openSettings() {
+  backstage.close();
+  settingsDialog({ appId: 'sheets', ribbon, sections: [{ title: 'AstroSheets', rows: [
+    settingRow('Abrir archivos en pestañas', 'Cada libro en su pestaña. Si lo desactivas, abrir un archivo sustituye al libro actual (como antes).', settingSwitch(useTabs, (v) => { useTabs = v; setPref('tabs', v); })),
+    settingRow('Panel lateral', 'Hojas, tabla de datos y opciones de la hoja (también con el botón de la barra de estado).', settingSwitch(sideState.open, (v) => { if (v !== sideState.open) toggleSide(); })),
+  ] }] });
 }
 
 /* ============================================================ Backstage */
@@ -2380,7 +2491,7 @@ function backstageSections() {
     { id: 'new', label: 'Nuevo', icon: 'file-plus', render: (main) => main.append(h('h1', {}, 'Nuevo libro'), h('div', { class: 'sub' }, 'Plantillas listas con fórmulas, formato y gráficos.'),
       h('div', { class: 'tpl-grid' }, SHEET_TEMPLATES.map((t) => h('div', { class: 'tpl', onclick: () => newFromTemplate(t) }, h('div', { class: 'thumb sheet-thumb' }, templateThumb(t)), h('div', { class: 'name' }, t.name), h('div', { class: 'desc' }, t.desc))))) },
     { id: 'open', label: 'Abrir', icon: 'folder-open', action: openDialog },
-    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('sheets', openPath) },
+    { id: 'recent', label: 'Recientes', icon: 'clock', render: recentSection('sheets', openPath, recoveryAccess(() => RECOVERY)) },
     { id: 'save', label: 'Guardar', icon: 'save', action: save },
     { id: 'saveas', label: 'Guardar como', icon: 'save-all', render: (main) => main.append(h('h1', {}, 'Guardar como'), h('div', { class: 'sub' }, 'Elige el formato del archivo.'), h('div', { class: 'export-grid' },
       exportCard({ icon: 'sheet', title: 'Libro AstroSheets (.asx)', desc: 'Conserva hojas, gráficos y formato condicional.', onClick: () => { backstage.close(); saveAs('asx'); } }),
@@ -2391,6 +2502,7 @@ function backstageSections() {
       exportCard({ icon: 'file-text', title: 'CSV', desc: 'Valores de la hoja activa.', color: 'linear-gradient(135deg,#334155,#64748b)', onClick: () => { backstage.close(); saveAs('csv', { exportOnly: true }); } }))) },
     { id: 'print', label: 'Imprimir', icon: 'printer', action: () => { buildPrint(); setTimeout(() => window.print(), 50); } },
     '-',
+    { id: 'options', label: 'Opciones', icon: 'settings', action: openSettings },
     { id: 'about', label: 'Acerca de', icon: 'info', action: () => aboutDialog('sheets') },
   ];
 }
@@ -2420,6 +2532,8 @@ function openPalette() {
     { label: 'Mostrar columnas ocultas', icon: 'eye', run: showAllCols },
     { label: 'Buscar y reemplazar', icon: 'search', kbd: 'Ctrl+F', run: findDialog },
     { label: 'Cambiar tema claro/oscuro', icon: 'sun-moon', run: async () => { await cycleTheme(); renderCharts(true); } },
+    { label: 'Opciones', icon: 'settings', run: openSettings },
+    { label: 'Nuevo libro en otra pestaña', icon: 'plus', run: newDoc },
     { label: 'Acerca de AstroSheets', icon: 'info', run: () => aboutDialog('sheets') },
   ]);
 }
@@ -2429,16 +2543,21 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (editing && !['s'].includes(k)) return;
   const act2 = { s: () => save(), o: openDialog, n: () => backstage.open('new'), p: () => (e.shiftKey ? openPalette() : (buildPrint(), window.print())), f: findDialog, h: findDialog,
-    z: () => (e.shiftKey ? redo() : undo()), y: redo, '=': () => setZoom(zoom + 0.1), '-': () => setZoom(zoom - 0.1), '0': () => setZoom(1) }[k];
+    z: () => (e.shiftKey ? redo() : undo()), y: redo,
+    w: () => closeDoc(curDoc), tab: () => docs.length > 1 && switchDoc((curDoc + (e.shiftKey ? docs.length - 1 : 1)) % docs.length), '=': () => setZoom(zoom + 0.1), '-': () => setZoom(zoom - 0.1), '0': () => setZoom(1) }[k];
   if (act2 && !(k === 'z' && document.activeElement !== wrap && document.activeElement !== document.body)) { e.preventDefault(); act2(); }
 });
 wrap.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1)); } }, { passive: false });
 window.addEventListener('resize', debounce(() => updateSelection(), 100));
 
 /* ============================================================ Arranque */
-enableFileDrop(async (f) => { if (await confirmDiscard()) openFile(f); });
+enableFileDrop((f) => openFile(f));
 astro.onOpenFile(openPath);
-setInterval(() => { if (dirty) astro.store.set('sheets-recovery', { wb, name: meta.name, time: Date.now() }); }, 15000);
+setInterval(() => {
+  const list = docs.map((d, i) => (i === curDoc ? { wb, name: meta.name, dirty } : { wb: d.wb, name: d.meta?.name, dirty: d.dirty })).filter((d) => d.dirty && d.wb);
+  if (list.length) astro.store.set('sheets-recovery', { docs: list.map((d) => ({ wb: d.wb, name: d.name })), name: list.map((d) => d.name).join(', '), time: Date.now() });
+}, 15000);
+useTabs = (await getPrefs({ tabs: true })).tabs !== false;
 loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título'));
 {
   // Panel lateral: se recuerda abierto o cerrado; la primera vez se abre si la ventana es ancha
@@ -2450,14 +2569,8 @@ loadWorkbook(SHEET_TEMPLATES[0].build(), _t('Sin título'));
 }
 const pendingPath = await astro.pendingFile();
 if (pendingPath) openPath(pendingPath);
-else {
-  const rec = await astro.store.get('sheets-recovery');
-  if (rec?.wb) {
-    const ok = await modal({ title: 'Recuperar libro', icon: 'life-buoy', body: h('p', { style: { margin: 0 } }, `Encontramos una versión sin guardar de «${rec.name}» del ${new Date(rec.time).toLocaleString(locale())}. ¿Quieres recuperarla?`),
-      actions: [{ label: 'Descartar', value: false }, { label: 'Recuperar', primary: true, value: true }] });
-    if (ok) { loadWorkbook(rec.wb, rec.name); setDirty(true); } else astro.store.set('sheets-recovery', null);
-  } else backstage.open('new');
-}
+// Sin diálogo de recuperación al abrir: ver startDocApp (shared/ui.js)
+await startDocApp({ ribbon, backstage, isDirty: () => docs.some((_, i) => docDirty(i)), getName: () => meta.name, save, skipStart: !!pendingPath, confirmClose: confirmCloseAll, ...RECOVERY });
 void escapeHTML; void FUNCTIONS;
 // Ganchos para las pruebas automáticas (scripts/selftest.cjs).
 globalThis.__astroTest = {
@@ -2468,4 +2581,6 @@ globalThis.__astroTest = {
   createTable, removeTable, setFooter, setColumn, setFilter, clearFilters, sortTable, addTableRow, renameTable,
   setGridSize, hideSheet, setSheetColor, moveSheetTo, duplicateSheet, switchSheet, addSheet, hideCols, showAllCols,
   insertRows, deleteRows, insertCols, deleteCols, openSide, toggleSide, sideState, undo, hidden: () => [...hidR],
+  docs: () => docs.map((_, i) => ({ name: docName(i), dirty: docDirty(i), path: docPath(i) })), cur: () => curDoc, switchDoc, closeDoc, newDoc,
+  newFromTemplate: (id) => newFromTemplate(SHEET_TEMPLATES.find((t) => t.id === id)), isDirty: () => dirty, meta: () => ({ ...meta }),
 };
