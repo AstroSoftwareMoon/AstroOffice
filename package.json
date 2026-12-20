@@ -21,7 +21,7 @@
     "start:clip": "node scripts/build.mjs clip --dev && electron dist/clip/main.js",
     "start:photo": "node scripts/build.mjs photo --dev && electron dist/photo/main.js",
     "start:installer": "node scripts/build.mjs installer --dev && electron dist/installer/main.js",
-    "test": "node scripts/test-formulas.mjs && node scripts/selftest.cjs",
+    "test": "node scripts/test-formulas.mjs && node scripts/selftest.cjs && node scripts/test-docs.cjs",
     "start:mail": "node scripts/build.mjs mail --dev && electron dist/mail/main.js",
     "start:agenda": "node scripts/build.mjs agenda --dev && electron dist/agenda/main.js",
     "start:pdf": "node scripts/build.mjs pdf --dev && electron dist/pdf/main.js",
@@ -32,7 +32,8 @@
     "start:vault": "node scripts/build.mjs vault --dev && electron dist/vault/main.js",
     "start:ai": "node scripts/build.mjs ai --dev && electron dist/ai/main.js",
     "start:draw": "node scripts/build.mjs draw --dev && electron dist/draw/main.js",
-    "start:audio": "node scripts/build.mjs audio --dev && electron dist/audio/main.js"
+    "start:audio": "node scripts/build.mjs audio --dev && electron dist/audio/main.js",
+    "test:docs": "node scripts/test-docs.cjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
