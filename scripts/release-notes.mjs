@@ -4,6 +4,14 @@ import { APPS } from '../src/shared/brand.js';
 const v = process.argv[2] || '1.0.0';
 // Novedades por versión (la 1.0.0 usa la presentación general).
 const CHANGES = {
+  '1.0.9': [
+    '🚪 AstroWriter, AstroSheets y AstroSlides **ya no preguntan al abrir si quieres recuperar un archivo**. Si cerrabas con «Salir sin guardar», la copia automática se quedaba y el aviso salía en cada arranque. Ahora la app se abre directamente y la copia solo se ofrece tras un cierre inesperado, una vez y en una barra discreta que no bloquea nada. Aunque elijas «No guardar», la copia sigue en Archivo → Recientes por si acaso.',
+    '💾 Al cerrar con cambios sin guardar ahora puedes elegir **Guardar**, No guardar o Cancelar (antes solo se podía salir sin guardar o cancelar).',
+    '🗂️ AstroSheets: **varios libros abiertos a la vez en pestañas**, en la barra de título. Cada uno conserva su deshacer; al cerrar una pestaña con cambios te pregunta si quieres guardar; Ctrl+Tab cambia de pestaña y Ctrl+W la cierra. Con un solo libro todo se ve como siempre, y en Opciones se pueden desactivar.',
+    '⚙️ Nueva ventana de **Opciones** (Archivo → Opciones) en AstroWriter, AstroSheets y AstroSlides: tema, idioma, empezar con las plantillas o con un documento en blanco, y la cinta de opciones visible o contraída para ganar espacio.',
+    '🖱️ El **icono de la app** de la barra de título abre el menú Archivo.',
+    '💡 Gracias a fadi123go por las ideas del [issue #3](https://github.com/AstroSoftwareMoon/AstroOffice/issues/3).',
+  ],
   '1.0.8': [
     '📊 AstroSheets: nueva **tabla de datos** (una por hoja, opcional). Selecciona tus datos y pulsa «Convertir en tabla»: la cabecera tiene un menú para **ordenar y filtrar**, cada columna puede tener un **tipo** (número, moneda, porcentaje, fecha o **lista de opciones** con desplegable en la celda) y avisa de los valores que no encajan, **valores únicos**, columnas ocultas, filas alternas, columna resaltada, **fila de totales**, **fórmula de columna** y la fila activa como **formulario**. Al escribir justo debajo, la tabla crece sola.',
     '🧮 AstroSheets: fórmulas con el **nombre de la columna**, con la misma sintaxis que las tablas de Excel: `=SUMA(Ventas[Importe])` suma toda la columna y `=[@Precio]*[@Unidades]` usa la misma fila. Si cambias el nombre de una cabecera, las fórmulas se actualizan.',
@@ -73,6 +81,14 @@ const CHANGES = {
 };
 // Resumen en inglés de las novedades (desde la 1.0.4).
 const CHANGES_EN = {
+  '1.0.9': [
+    '🚪 AstroWriter, AstroSheets and AstroSlides **no longer ask to recover a file every time they open**. If you closed with “Exit without saving”, the automatic backup stayed behind and the prompt came back on every launch. Now the app opens straight away, and a backup is only offered after an unexpected close, once, in a small bar that doesn\'t block anything. Even if you choose “Don\'t save”, the backup is still in File → Recent, just in case.',
+    '💾 Closing with unsaved changes now offers **Save**, Don\'t save or Cancel (before, you could only exit without saving or cancel).',
+    '🗂️ AstroSheets: **several workbooks open at once in tabs**, in the title bar. Each keeps its own undo, closing a tab with changes asks whether to save, Ctrl+Tab switches tabs and Ctrl+W closes one. With a single workbook everything looks as before, and tabs can be turned off in Options.',
+    '⚙️ A new **Options** window (File → Options) in AstroWriter, AstroSheets and AstroSlides: theme, language, start with the templates or a blank document, and the ribbon visible or collapsed for more room.',
+    '🖱️ The **app icon** in the title bar opens the File menu.',
+    '💡 Thanks to fadi123go for the ideas in [issue #3](https://github.com/AstroSoftwareMoon/AstroOffice/issues/3).',
+  ],
   '1.0.8': [
     '📊 AstroSheets: a new **data table** (one per sheet, optional). Select your data and click “Convert to table”: the header has a menu to **sort and filter**, each column can have a **type** (number, currency, percent, date or an **option list** with an in-cell dropdown) and flags values that don\'t fit, **unique values**, hidden columns, banded rows, a highlighted column, a **totals row**, **column formulas** and the active row as a **form**. Typing right below the table extends it.',
     '🧮 AstroSheets: formulas with the **column name**, using the same syntax as Excel tables: `=SUM(Sales[Amount])` adds up the whole column and `=[@Price]*[@Units]` uses the same row. Renaming a header updates the formulas.',
